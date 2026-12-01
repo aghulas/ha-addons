@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "2.1.0",
-  "commit": "51348c1",
+  "version": "2.1.1",
+  "commit": "9d2b100",
   "messages": 707,
   "csv_lines": 1059,
   "loaded_by_ebusd": 1119,
-  "sidecar_sha256": "c0699092417ca87bf25a0e76eff0bb648be2ca88e86712b37068cda95138afd0"
+  "sidecar_sha256": "d819b9f1f78a6725df6d84ad0738487543da4a0264ac8f07442e2b4205c62b05"
  },
  "languages": [
   "en",
@@ -2726,8 +2726,8 @@
     "fr": "Adresse chaudière"
    },
    "description": {
-    "en": "heating-specialist parameters: address of the boiler in the cascade",
-    "fr": "paramètres du niveau chauffagiste : adresse de la chaudière dans la cascade"
+    "en": "heating-specialist parameters: address of the boiler in the cascade; the byte at EEPROM 0x51 (seventh data byte, not decoded) is the check byte of the block 0x1b to 0x50",
+    "fr": "paramètres du niveau chauffagiste : adresse de la chaudière dans la cascade ; l'octet en EEPROM 0x51 (septième octet de données, non décodé) est l'octet de contrôle du bloc 0x1b à 0x50"
    },
    "read": true,
    "passive": false,
@@ -2736,6 +2736,7 @@
    "evidence": [
     "bc-installer-parameters",
     "on-site-displays-2026-11-29",
+    "bc-parameter-block-check-byte",
     "vendor-codes"
    ],
    "compose": false,
@@ -5128,7 +5129,8 @@
    "poll": "passive",
    "poll_basis": "passive",
    "evidence": [
-    "bc1-boiler-status"
+    "bc1-boiler-status",
+    "boiler-status-demand-bits"
    ],
    "compose": true,
    "fields": [
@@ -5382,9 +5384,13 @@
        "fr": "Marche"
       }
      },
+     "description": {
+      "en": "follows the power request of the cascade manager, not the burner: on from the request to its end, also with the burner off (the name is historical)",
+      "fr": "suit la demande de puissance du manager de cascade, pas le brûleur : actif de la demande à sa fin, même brûleur arrêté (le nom est historique)"
+     },
      "label": {
-      "en": "Burner",
-      "fr": "Brûleur"
+      "en": "Power request taken",
+      "fr": "Demande de puissance prise en compte"
      },
      "kind": "state"
     },
@@ -5438,9 +5444,13 @@
        "fr": "Marche"
       }
      },
+     "description": {
+      "en": "follows the power request of the cascade manager, not the fan: on before the burner starts, off in post-purge (the name is historical)",
+      "fr": "suit la demande de puissance du manager de cascade, pas le ventilateur : actif avant le démarrage du brûleur, inactif en post-ventilation (le nom est historique)"
+     },
      "label": {
-      "en": "Fan",
-      "fr": "Ventilateur"
+      "en": "Power requested",
+      "fr": "Puissance demandée"
      },
      "kind": "state"
     },
@@ -5684,7 +5694,8 @@
    "poll": "passive",
    "poll_basis": "passive",
    "evidence": [
-    "bc1-boiler-status"
+    "bc1-boiler-status",
+    "boiler-status-demand-bits"
    ],
    "compose": true,
    "fields": [
@@ -5938,9 +5949,13 @@
        "fr": "Marche"
       }
      },
+     "description": {
+      "en": "follows the power request of the cascade manager, not the burner: on from the request to its end, also with the burner off (the name is historical)",
+      "fr": "suit la demande de puissance du manager de cascade, pas le brûleur : actif de la demande à sa fin, même brûleur arrêté (le nom est historique)"
+     },
      "label": {
-      "en": "Burner",
-      "fr": "Brûleur"
+      "en": "Power request taken",
+      "fr": "Demande de puissance prise en compte"
      },
      "kind": "state"
     },
@@ -5994,9 +6009,13 @@
        "fr": "Marche"
       }
      },
+     "description": {
+      "en": "follows the power request of the cascade manager, not the fan: on before the burner starts, off in post-purge (the name is historical)",
+      "fr": "suit la demande de puissance du manager de cascade, pas le ventilateur : actif avant le démarrage du brûleur, inactif en post-ventilation (le nom est historique)"
+     },
      "label": {
-      "en": "Fan",
-      "fr": "Ventilateur"
+      "en": "Power requested",
+      "fr": "Puissance demandée"
      },
      "kind": "state"
     },
@@ -10047,8 +10066,8 @@
     "fr": "Adresse chaudière"
    },
    "description": {
-    "en": "heating-specialist parameters: address of the boiler in the cascade",
-    "fr": "paramètres du niveau chauffagiste : adresse de la chaudière dans la cascade"
+    "en": "heating-specialist parameters: address of the boiler in the cascade; the byte at EEPROM 0x51 (seventh data byte, not decoded) is the check byte of the block 0x1b to 0x50",
+    "fr": "paramètres du niveau chauffagiste : adresse de la chaudière dans la cascade ; l'octet en EEPROM 0x51 (septième octet de données, non décodé) est l'octet de contrôle du bloc 0x1b à 0x50"
    },
    "read": true,
    "passive": false,
@@ -10057,6 +10076,7 @@
    "evidence": [
     "bc-installer-parameters",
     "on-site-displays-2026-11-29",
+    "bc-parameter-block-check-byte",
     "vendor-codes"
    ],
    "compose": false,
@@ -61668,7 +61688,8 @@
    "poll_basis": "passive",
    "evidence": [
     "broadcast-kastatus",
-    "on-site-displays-2026-11-29"
+    "on-site-displays-2026-11-29",
+    "boiler-status-demand-bits"
    ],
    "compose": false,
    "fields": [
@@ -61922,9 +61943,13 @@
        "fr": "Marche"
       }
      },
+     "description": {
+      "en": "follows the power request of the cascade manager, not the burner: on from the request to its end, also with the burner off (the name is historical)",
+      "fr": "suit la demande de puissance du manager de cascade, pas le brûleur : actif de la demande à sa fin, même brûleur arrêté (le nom est historique)"
+     },
      "label": {
-      "en": "Burner",
-      "fr": "Brûleur"
+      "en": "Power request taken",
+      "fr": "Demande de puissance prise en compte"
      },
      "kind": "state"
     },
@@ -61978,9 +62003,13 @@
        "fr": "Marche"
       }
      },
+     "description": {
+      "en": "follows the power request of the cascade manager, not the fan: on before the burner starts, off in post-purge (the name is historical)",
+      "fr": "suit la demande de puissance du manager de cascade, pas le ventilateur : actif avant le démarrage du brûleur, inactif en post-ventilation (le nom est historique)"
+     },
      "label": {
-      "en": "Fan",
-      "fr": "Ventilateur"
+      "en": "Power requested",
+      "fr": "Puissance demandée"
      },
      "kind": "state"
     },
