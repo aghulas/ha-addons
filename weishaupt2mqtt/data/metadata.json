@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "2.0.1",
-  "commit": "bab724b",
-  "messages": 692,
-  "csv_lines": 1044,
-  "loaded_by_ebusd": 1104,
-  "sidecar_sha256": "af0d6ac3c3b3804bf0a5536d2eacd427008509e8204c60519a2d44b800bfa453"
+  "version": "2.1.0",
+  "commit": "51348c1",
+  "messages": 707,
+  "csv_lines": 1059,
+  "loaded_by_ebusd": 1119,
+  "sidecar_sha256": "c0699092417ca87bf25a0e76eff0bb648be2ca88e86712b37068cda95138afd0"
  },
  "languages": [
   "en",
@@ -13702,6 +13702,219 @@
     }
    ]
   },
+  "fs1/SystemDay": {
+   "circuit": "fs1",
+   "name": "SystemDay",
+   "address": "35",
+   "device": "room1",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, day of the month",
+    "fr": "Horloge, jour du mois"
+   },
+   "description": {
+    "en": "clock of the room unit, day of the month",
+    "fr": "horloge de la commande à distance, jour du mois"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN"
+    }
+   ]
+  },
+  "fs1/SystemMonth": {
+   "circuit": "fs1",
+   "name": "SystemMonth",
+   "address": "35",
+   "device": "room1",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, month",
+    "fr": "Horloge, mois"
+   },
+   "description": {
+    "en": "clock of the room unit, month",
+    "fr": "horloge de la commande à distance, mois"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+     },
+     "value_labels": {
+      "1": {
+       "en": "January",
+       "fr": "Janvier"
+      },
+      "2": {
+       "en": "February",
+       "fr": "Février"
+      },
+      "3": {
+       "en": "March",
+       "fr": "Mars"
+      },
+      "4": {
+       "en": "April",
+       "fr": "Avril"
+      },
+      "5": {
+       "en": "May",
+       "fr": "Mai"
+      },
+      "6": {
+       "en": "June",
+       "fr": "Juin"
+      },
+      "7": {
+       "en": "July",
+       "fr": "Juillet"
+      },
+      "8": {
+       "en": "August",
+       "fr": "Août"
+      },
+      "9": {
+       "en": "September",
+       "fr": "Septembre"
+      },
+      "10": {
+       "en": "October",
+       "fr": "Octobre"
+      },
+      "11": {
+       "en": "November",
+       "fr": "Novembre"
+      },
+      "12": {
+       "en": "December",
+       "fr": "Décembre"
+      }
+     },
+     "description": {
+      "en": "month of the year",
+      "fr": "mois de l'année"
+     }
+    }
+   ]
+  },
+  "fs1/SystemYear": {
+   "circuit": "fs1",
+   "name": "SystemYear",
+   "address": "35",
+   "device": "room1",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, year",
+    "fr": "Horloge, année"
+   },
+   "description": {
+    "en": "clock of the room unit, year on two digits",
+    "fr": "horloge de la commande à distance, année sur deux chiffres"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN"
+    }
+   ]
+  },
+  "fs1/SystemHour": {
+   "circuit": "fs1",
+   "name": "SystemHour",
+   "address": "35",
+   "device": "room1",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, hour",
+    "fr": "Horloge, heure"
+   },
+   "description": {
+    "en": "clock of the room unit, hour",
+    "fr": "horloge de la commande à distance, heure"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN"
+    }
+   ]
+  },
+  "fs1/SystemMinute": {
+   "circuit": "fs1",
+   "name": "SystemMinute",
+   "address": "35",
+   "device": "room1",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, minute",
+    "fr": "Horloge, minute"
+   },
+   "description": {
+    "en": "clock of the room unit, minute",
+    "fr": "horloge de la commande à distance, minute"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN"
+    }
+   ]
+  },
   "fs1/ErrorId": {
    "circuit": "fs1",
    "name": "ErrorId",
@@ -14917,8 +15130,8 @@
     "fr": "Durée d'anticipation de l'optimisation au démarrage"
    },
    "description": {
-    "en": "lead time of the optimised switch-on, in minutes (steps of 15)",
-    "fr": "durée d'anticipation de l'optimisation au démarrage, en minutes (par pas de 15)"
+    "en": "lead time of the optimised switch-on, in minutes (steps of 15); 0 = off",
+    "fr": "durée d'anticipation de l'optimisation au démarrage, en minutes (par pas de 15) ; 0 = arrêt"
    },
    "read": true,
    "passive": false,
@@ -35676,6 +35889,219 @@
     }
    ]
   },
+  "fs2/SystemDay": {
+   "circuit": "fs2",
+   "name": "SystemDay",
+   "address": "75",
+   "device": "room2",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, day of the month",
+    "fr": "Horloge, jour du mois"
+   },
+   "description": {
+    "en": "clock of the room unit, day of the month",
+    "fr": "horloge de la commande à distance, jour du mois"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN"
+    }
+   ]
+  },
+  "fs2/SystemMonth": {
+   "circuit": "fs2",
+   "name": "SystemMonth",
+   "address": "75",
+   "device": "room2",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, month",
+    "fr": "Horloge, mois"
+   },
+   "description": {
+    "en": "clock of the room unit, month",
+    "fr": "horloge de la commande à distance, mois"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+     },
+     "value_labels": {
+      "1": {
+       "en": "January",
+       "fr": "Janvier"
+      },
+      "2": {
+       "en": "February",
+       "fr": "Février"
+      },
+      "3": {
+       "en": "March",
+       "fr": "Mars"
+      },
+      "4": {
+       "en": "April",
+       "fr": "Avril"
+      },
+      "5": {
+       "en": "May",
+       "fr": "Mai"
+      },
+      "6": {
+       "en": "June",
+       "fr": "Juin"
+      },
+      "7": {
+       "en": "July",
+       "fr": "Juillet"
+      },
+      "8": {
+       "en": "August",
+       "fr": "Août"
+      },
+      "9": {
+       "en": "September",
+       "fr": "Septembre"
+      },
+      "10": {
+       "en": "October",
+       "fr": "Octobre"
+      },
+      "11": {
+       "en": "November",
+       "fr": "Novembre"
+      },
+      "12": {
+       "en": "December",
+       "fr": "Décembre"
+      }
+     },
+     "description": {
+      "en": "month of the year",
+      "fr": "mois de l'année"
+     }
+    }
+   ]
+  },
+  "fs2/SystemYear": {
+   "circuit": "fs2",
+   "name": "SystemYear",
+   "address": "75",
+   "device": "room2",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, year",
+    "fr": "Horloge, année"
+   },
+   "description": {
+    "en": "clock of the room unit, year on two digits",
+    "fr": "horloge de la commande à distance, année sur deux chiffres"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN"
+    }
+   ]
+  },
+  "fs2/SystemHour": {
+   "circuit": "fs2",
+   "name": "SystemHour",
+   "address": "75",
+   "device": "room2",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, hour",
+    "fr": "Horloge, heure"
+   },
+   "description": {
+    "en": "clock of the room unit, hour",
+    "fr": "horloge de la commande à distance, heure"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN"
+    }
+   ]
+  },
+  "fs2/SystemMinute": {
+   "circuit": "fs2",
+   "name": "SystemMinute",
+   "address": "75",
+   "device": "room2",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, minute",
+    "fr": "Horloge, minute"
+   },
+   "description": {
+    "en": "clock of the room unit, minute",
+    "fr": "horloge de la commande à distance, minute"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN"
+    }
+   ]
+  },
   "fs2/ErrorId": {
    "circuit": "fs2",
    "name": "ErrorId",
@@ -36921,8 +37347,8 @@
     "fr": "Durée d'anticipation de l'optimisation au démarrage"
    },
    "description": {
-    "en": "lead time of the optimised switch-on, in minutes (steps of 15)",
-    "fr": "durée d'anticipation de l'optimisation au démarrage, en minutes (par pas de 15)"
+    "en": "lead time of the optimised switch-on, in minutes (steps of 15); 0 = off",
+    "fr": "durée d'anticipation de l'optimisation au démarrage, en minutes (par pas de 15) ; 0 = arrêt"
    },
    "read": true,
    "passive": false,
@@ -48567,6 +48993,219 @@
     }
    ]
   },
+  "fs3/SystemDay": {
+   "circuit": "fs3",
+   "name": "SystemDay",
+   "address": "f5",
+   "device": "room3",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, day of the month",
+    "fr": "Horloge, jour du mois"
+   },
+   "description": {
+    "en": "clock of the room unit, day of the month",
+    "fr": "horloge de la commande à distance, jour du mois"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN"
+    }
+   ]
+  },
+  "fs3/SystemMonth": {
+   "circuit": "fs3",
+   "name": "SystemMonth",
+   "address": "f5",
+   "device": "room3",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, month",
+    "fr": "Horloge, mois"
+   },
+   "description": {
+    "en": "clock of the room unit, month",
+    "fr": "horloge de la commande à distance, mois"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+     },
+     "value_labels": {
+      "1": {
+       "en": "January",
+       "fr": "Janvier"
+      },
+      "2": {
+       "en": "February",
+       "fr": "Février"
+      },
+      "3": {
+       "en": "March",
+       "fr": "Mars"
+      },
+      "4": {
+       "en": "April",
+       "fr": "Avril"
+      },
+      "5": {
+       "en": "May",
+       "fr": "Mai"
+      },
+      "6": {
+       "en": "June",
+       "fr": "Juin"
+      },
+      "7": {
+       "en": "July",
+       "fr": "Juillet"
+      },
+      "8": {
+       "en": "August",
+       "fr": "Août"
+      },
+      "9": {
+       "en": "September",
+       "fr": "Septembre"
+      },
+      "10": {
+       "en": "October",
+       "fr": "Octobre"
+      },
+      "11": {
+       "en": "November",
+       "fr": "Novembre"
+      },
+      "12": {
+       "en": "December",
+       "fr": "Décembre"
+      }
+     },
+     "description": {
+      "en": "month of the year",
+      "fr": "mois de l'année"
+     }
+    }
+   ]
+  },
+  "fs3/SystemYear": {
+   "circuit": "fs3",
+   "name": "SystemYear",
+   "address": "f5",
+   "device": "room3",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, year",
+    "fr": "Horloge, année"
+   },
+   "description": {
+    "en": "clock of the room unit, year on two digits",
+    "fr": "horloge de la commande à distance, année sur deux chiffres"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN"
+    }
+   ]
+  },
+  "fs3/SystemHour": {
+   "circuit": "fs3",
+   "name": "SystemHour",
+   "address": "f5",
+   "device": "room3",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, hour",
+    "fr": "Horloge, heure"
+   },
+   "description": {
+    "en": "clock of the room unit, hour",
+    "fr": "horloge de la commande à distance, heure"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN"
+    }
+   ]
+  },
+  "fs3/SystemMinute": {
+   "circuit": "fs3",
+   "name": "SystemMinute",
+   "address": "f5",
+   "device": "room3",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Clock, minute",
+    "fr": "Horloge, minute"
+   },
+   "description": {
+    "en": "clock of the room unit, minute",
+    "fr": "horloge de la commande à distance, minute"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "raw-probe-2026-12-01"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN"
+    }
+   ]
+  },
   "fs3/ErrorId": {
    "circuit": "fs3",
    "name": "ErrorId",
@@ -49827,8 +50466,8 @@
     "fr": "Durée d'anticipation de l'optimisation au démarrage"
    },
    "description": {
-    "en": "lead time of the optimised switch-on, in minutes (steps of 15)",
-    "fr": "durée d'anticipation de l'optimisation au démarrage, en minutes (par pas de 15)"
+    "en": "lead time of the optimised switch-on, in minutes (steps of 15); 0 = off",
+    "fr": "durée d'anticipation de l'optimisation au démarrage, en minutes (par pas de 15) ; 0 = arrêt"
    },
    "read": true,
    "passive": false,
