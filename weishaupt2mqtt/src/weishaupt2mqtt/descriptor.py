@@ -1,0 +1,650 @@
+"""The regulation descriptor: what the bridge can regulate, read and write, as one machine-readable document.
+
+Published retained on `<base_topic>/bridge/descriptor`, beside the schema-1 metadata of `bridge/metadata`, which is
+not changed. The descriptor has its own numbering (`schema: 1`); the topic tells the two documents apart. It names
+the regulations (a control loop: setpoint, measured value, actuator), and for each parameter where its value is read
+(`read.topic`, `read.key`) and where it is written (`write.topic`, `write.key`), so that a client needs no table of
+its own. It says what can be written in principle on this installation, not what is open at the moment (the write
+switches are in `bridge/info`, which it points at), and it is not a safety control: the bridge checks every write
+whatever the descriptor says. The format is `docs/regulation-descriptor.md`.
+
+It describes every device whose circuit answers on the bus: the room units, the heating modules, the system
+manager and the boilers, with every value the reading loop publishes in a `<circuit>/state` topic, and their weekly
+programs. No Home Assistant dependency.
+
+What is built from what:
+
+- the parameters, their units, ranges, value lists, menus and manual codes: the metadata of the definitions
+  release (`Model`, and the raw document for what `Model` does not keep);
+- which message is the setpoint, the measured value and the actuator of a loop, and which values belong to it:
+  `LOOPS` below, held by hand per type of device, because the metadata does not say it;
+- which heating module drives the circuit of a room unit: the option `room_unit_modules` of the configuration,
+  empty by default, because that is a fact of the installation;
+- whether a setting is open to writes: the write specs of the running bridge (`WriteSpec`), so that the descriptor
+  announces a write as open only where the bridge accepts one (metadata conditions *and* a write definition ebusd
+  loaded);
+- the reading period and the age of what is read: the intervals of the configuration, as the reading loop uses them.
+
+The fault memory of a boiler is a block of `faults`: a `history` read on `<circuit>/faults` (most recent first,
+the reading loop puts it in order from the memory's pointer), and a catalogue of the codes shared by the boilers
+(`fault_catalogues`, from the vendor code list `wtc-gb-faults` or the descriptions of the fault counters). The fault
+counters are also values of `<circuit>/state`, and are described there as well. No block has an `active` link, so
+no catalogue entry carries a `value`: the pending fault of the manager (`ka/ErrorStatus`) stays a `state`, until a
+pending-fault value has been seen on a real bus (open point of the spec).
+"""
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
+from typing import Any
+
+from . import __version__, faults
+from .config import Config
+from .guard import MIN_INTERVAL
+from .model import Device, Field, Group, Message, Model, single_setting
+from .programs import SLOTS, Program
+from .writes import RISKS, TYPES, WriteSpec, linked
+
+SCHEMA = 1
+BRIDGE_NAME = "weishaupt2mqtt"
+TOPIC = "bridge/descriptor"
+PROGRAM_FORMAT = "weekly_intervals"
+PROGRAM_STEP_MINUTES = 15
+# The reading class of a message (`poll` in the metadata) and the interval of the configuration it is read at.
+INTERVALS = {"passive": "poll_passive_interval", "cyclic": "poll_cyclic_interval", "on_demand": "poll_program_interval"}
+PASSIVE_MAX_AGE = 3600  # the age up to which the reading loop takes what ebusd heard (`WeishauptEngine.poll_messages`)
+# A manual's code at the end of a label, `Flow temperature (i35)`: an info code `i<n>` or a parameter code `P<n>`.
+_VENDOR_CODE = re.compile(r"\s*\(([iP]\d+)\)\s*$")
+
+
+@dataclass(frozen=True)
+class Loop:
+    """One control loop of a type of device. The metadata knows devices, circuits and menus, not loops: which
+    message is the setpoint, which the measured value, which values belong to the loop and which outputs steer
+    it, is written here.
+
+    A loop point (`setpoint`, `measured`, a `watch` entry, an actuator) is one value: a message of one field, or
+    one field of a message of several, written `<circuit>/<Message>#<field>` here. `setpoint_setting` is always a
+    whole message: a field of another kind is read-only (decision Q8). An actuator is a `(role, point)` pair.
+
+    In the texts, `{c}` is the circuit of a device that has one, `{n}` the number at the end of the identifier of
+    the device (`room2`: 2), `{m}` the circuit of the heating module the configuration gives a room unit."""
+
+    id: str
+    kind: str  # heating_circuit, cascade, heat_generator, room, ventilation, dhw, other
+    label: dict[str, str]
+    setpoint: str | None = None  # the setpoint in force (a point)
+    setpoint_setting: str | None = None  # the setting one changes to move it (a message, never a field)
+    measured: str | None = None  # a point
+    actuators: tuple[tuple[str, str], ...] = ()  # (role, point)
+    watch: tuple[str, ...] = ()  # points
+    # Followed, and steered, only when the configuration names the module of the room unit.
+    linked_watch: tuple[str, ...] = ()
+    linked_actuators: tuple[tuple[str, str], ...] = ()
+    # Which live values, states and settings are those of the loop: the ones of these circuits, of these menus
+    # only when the device has several loops, and the messages named whatever their menu.
+    circuits: tuple[str, ...] = ("{c}",)
+    menus: tuple[str, ...] = ()
+    names: tuple[str, ...] = ()
+    programs: tuple[str, ...] = ()  # the circuits whose programs, when the installation follows them, are its own
+
+
+# Per type of device (`devices[].type` of the metadata). The circuit names of the system manager (`ka`, its own
+# heating circuit `em1`) and of the boilers the cascade follows are those of the definitions. Nothing here names an
+# installation: which module serves which room unit is the option `room_unit_modules`. Which value is a setpoint,
+# a measured value or an actuator is read from the manuals and is marked "to validate" in the spec.
+LOOPS: dict[str, tuple[Loop, ...]] = {
+    "room": (
+        Loop(
+            id="heating_circuit_{n}",
+            kind="heating_circuit",
+            label={"en": "Heating circuit {n}", "fr": "Circuit de chauffage {n}"},
+            setpoint="{c}/RoomSetpointTemp",  # normal, setback or frost protection, as the program has it now
+            setpoint_setting="{c}/RoomNormalTemp",
+            measured="{c}/RoomTemp",
+            # The pump and the mixer are outputs of the module that drives this circuit: steered only when the
+            # configuration names it (`room_unit_modules`); the room unit reports none of its own.
+            watch=("{c}/SupplyHCSetTemp", "{c}/HeatDemandTemp", "{c}/OutsideTemp"),
+            linked_watch=("{m}/SupplyHCTemp", "{m}/HcMode"),
+            linked_actuators=(("pump", "{m}/HcMode#pump"), ("open", "{m}/HcMode#valveopening"),
+                              ("close", "{m}/HcMode#valveclosing")),
+            programs=("{c}",),
+        ),
+    ),
+    "module": (
+        Loop(
+            id="module_circuit_{n}",
+            kind="heating_circuit",
+            label={"en": "Heating circuit of heating module {n}", "fr": "Circuit de chauffage du module d'extension {n}"},
+            setpoint="{c}/SupplyHCSetTemp",  # computed by the room unit: no setting; a direct read of the module
+            measured="{c}/SupplyHCTemp",
+            # The pump and the two mixer outputs are fields of the exchange with the room unit (à valider).
+            actuators=(("pump", "{c}/HcMode#pump"), ("open", "{c}/HcMode#valveopening"),
+                       ("close", "{c}/HcMode#valveclosing")),
+            watch=("{c}/HcMode",),
+        ),
+    ),
+    "manager": (
+        Loop(
+            id="cascade",
+            kind="cascade",
+            label={"en": "Boiler cascade", "fr": "Cascade de chaudières"},
+            setpoint="ka/HeatDemandTemp",  # the system setpoint, from the demands of the circuits: no setting
+            measured="ka/DeCoupleTemp",  # sensor B22, hydraulic separator or secondary side of the exchanger
+            actuators=(("modulation", "ka/ModulationStatus"),),  # the burner modulation the manager asks for (à valider)
+            watch=("ka/Boiler1Status", "ka/Boiler1Power", "ka/Boiler2Status", "ka/Boiler2Power", "ka/ErrorStatus",
+                   "ka/OutsideTemp", "bc1/SupplyTemp", "bc1/ReturnTemp", "bc2/SupplyTemp", "bc2/ReturnTemp"),
+            circuits=("ka",),
+            menus=("process", "boilers", "cascade", "separator", "buffer"),
+        ),
+        Loop(
+            id="dhw",
+            kind="dhw",
+            label={"en": "Domestic hot water", "fr": "Eau chaude sanitaire"},
+            setpoint="ka/DHWSetValue",  # normal, reduced or legionella protection, as the program has it now
+            setpoint_setting="ka/DHWSetpoint",
+            measured="ka/DHWTemp",  # sensor B3
+            # The hot water pump is the field `dhwpump` of the status each boiler sends the manager (à valider:
+            # that this bit is the cylinder loading pump).
+            actuators=(("pump", "ka/Boiler1Status#dhwpump"), ("pump", "ka/Boiler2Status#dhwpump")),
+            watch=("ka/Boiler1Status", "ka/Boiler2Status"),
+            circuits=("ka",),
+            menus=("dhw",),
+            names=("ka/DHWSetValue", "ka/DHWTemp"),
+            programs=("em1",),  # the hot water and circulation programs of the manager
+        ),
+        Loop(
+            id="manager_circuit",
+            kind="heating_circuit",
+            label={"en": "Heating circuit of the system manager", "fr": "Circuit de chauffage du manager de cascade"},
+            # Flow setpoint, flow temperature, pump and mixer are all fields of the exchange with the room unit:
+            # the manager's own circuit has no direct read of its own (à valider; em1 may send "no sensor" there).
+            setpoint="em1/HcMode#supplyhcsettemp",
+            measured="em1/HcMode#supplyhctemp",
+            actuators=(("pump", "em1/HcMode#pump"), ("open", "em1/HcMode#valveopening"),
+                       ("close", "em1/HcMode#valveclosing")),
+            watch=("em1/HcMode",),
+            circuits=("em1", "ka"),
+            menus=("circuit", "settings", "flow"),
+        ),
+    ),
+    "boiler": (
+        Loop(
+            id="boiler_{n}",
+            kind="heat_generator",
+            label={"en": "Boiler {n}", "fr": "Chaudière {n}"},
+            setpoint="{c}/PowerDemand#heatdemandtemp",  # the flow temperature the manager asks of this boiler (à valider)
+            measured="{c}/SupplyTemp",
+            actuators=(("modulation", "{c}/Operation#load"),),  # the burner load (à valider)
+            watch=("{c}/ReturnTemp", "{c}/PowerDemand", "{c}/Operation"),
+        ),
+    ),
+}
+MEMBER_KINDS = ("live", "setting", "state")  # of a loop; counters and diagnostics belong to the device only
+
+
+def loops_of(device: Device, modules: dict[str, str]) -> list[Loop]:
+    """The loops of a device, their texts filled in. `modules`: room unit circuit -> circuit of the heating module
+    that drives its circuit (the option `room_unit_modules`); a loop follows and steers `linked_*` only for a
+    circuit in it."""
+    circuit = device.circuits[0].circuit
+    number = re.search(r"\d+$", device.id)
+    words = {"c": circuit, "n": number.group() if number else "", "m": modules.get(circuit, "")}
+
+    def text(value: str | None) -> str | None:
+        return None if value is None else value.format(**words)
+
+    def texts(values: tuple[str, ...]) -> tuple[str, ...]:
+        return tuple(value.format(**words) for value in values)
+
+    def roles(values: tuple[tuple[str, str], ...]) -> tuple[tuple[str, str], ...]:
+        return tuple((role, point.format(**words)) for role, point in values)
+
+    out = []
+    for loop in LOOPS.get(device.type, ()):
+        watch = texts(loop.watch) + (texts(loop.linked_watch) if words["m"] else ())
+        actuators = roles(loop.actuators) + (roles(loop.linked_actuators) if words["m"] else ())
+        out.append(replace(
+            loop, id=text(loop.id), label={lang: text(value) for lang, value in loop.label.items()},
+            setpoint=text(loop.setpoint), setpoint_setting=text(loop.setpoint_setting),
+            measured=text(loop.measured), actuators=actuators, watch=tuple(dict.fromkeys(watch)),
+            linked_watch=(), linked_actuators=(), circuits=texts(loop.circuits),
+            names=texts(loop.names), programs=texts(loop.programs)))
+    return out
+
+
+def owner(message: Message, loops: list[Loop]) -> Loop | None:
+    """The loop a message belongs to: one that names it, else the first whose circuits and menus hold it. None
+    for a counter or a diagnostic (software version, selected entry of a fault log), and for a value of no loop
+    (the summer-time dates of the manager)."""
+    if message.kind not in MEMBER_KINDS:
+        return None
+    for loop in loops:
+        if message.key in loop.names:
+            return loop
+    for loop in loops:
+        if message.circuit in loop.circuits and (not loop.menus or message.menu in loop.menus):
+            return loop
+    return None
+
+
+def pointer(*tokens: str) -> str:
+    """The JSON Pointer (RFC 6901) of a value under these keys: `/PowerDemand/status`."""
+    return "".join("/" + token.replace("~", "~0").replace("/", "~1") for token in tokens)
+
+
+def point(key: str, parameters: dict[str, dict[str, Any]]) -> str | dict[str, str] | None:
+    """A loop or watch point from a resolved text: `<circuit>/<Message>` is a whole parameter (a key of
+    `parameters`), `<circuit>/<Message>#<field>` one of its fields. Returns the JSON the format takes (a string,
+    or `{parameter, field}`) when the value is described, None otherwise: the parameter must be there, and a
+    field must be one the parameter shows."""
+    parameter, _, field = key.partition("#")
+    described = parameters.get(parameter)
+    if described is None:
+        return None
+    if not field:
+        return parameter
+    return {"parameter": parameter, "field": field} if any(f["name"] == field for f in described["fields"]) else None
+
+
+def split_vendor_code(label: dict[str, str]) -> tuple[str | None, dict[str, str]]:
+    """(`i35`, the label without it) when every language of the label ends with the same code of the manual in
+    brackets; (None, the label as it is) otherwise."""
+    found = {lang: _VENDOR_CODE.search(text) for lang, text in label.items()}
+    codes = {match.group(1) for match in found.values() if match}
+    if not label or len(codes) != 1 or not all(found.values()):
+        return None, dict(label)
+    return codes.pop(), {lang: text[: found[lang].start()] for lang, text in label.items()}
+
+
+def vendor_codes(raw: dict[str, Any] | None, label: dict[str, str] | None) -> tuple[list[dict[str, str]], dict[str, str]]:
+    """(the codes of the manuals, the label without a code written in it) of a message or of a field. The codes
+    are those of `vendor_codes` in the metadata (definitions 1.4.1 and later), each with the manual it comes from
+    (`source`): a value named in two manuals carries both. Before those definitions, and for a value they give no
+    code, it is the code written at the end of the label, when there is one, with no source."""
+    written, plain = split_vendor_code(label or {})
+    codes: list[dict[str, str]] = []
+    for entry in (raw or {}).get("vendor_codes") or []:
+        if isinstance(entry, dict) and entry.get("code"):
+            code: dict[str, str] = {"code": entry["code"]}
+            if entry.get("source"):
+                code["source"] = entry["source"]
+            codes.append(code)
+    if not codes and written:
+        codes = [{"code": written}]
+    return codes, plain
+
+
+def reading_period(config: Config, poll: str | None) -> float | None:
+    """Seconds between two reads of a message of this reading class, as the reading loop paces them: a whole
+    number of passes, one pass every `poll_passive_interval` (`MqttBridge._due`). None for a message the bridge
+    never reads. A pass also lasts the time of its reads, so the real period is a little longer; and the state
+    topic is published again only when a value changed."""
+    name = INTERVALS.get(poll or "")
+    if name is None:
+        return None
+    passes = max(1, int(getattr(config, name) / max(1.0, config.poll_passive_interval)))
+    period = passes * config.poll_passive_interval
+    return period if period > 0 else None
+
+
+def max_age(config: Config, poll: str | None) -> int | None:
+    """Seconds: the age up to which a read of this class takes the value ebusd holds instead of asking the device
+    (`read -m`, as `WeishauptEngine.poll_messages` sets it). ebusd is a cache between the bridge and the bus."""
+    if poll == "passive":
+        return PASSIVE_MAX_AGE
+    name = INTERVALS.get(poll or "")
+    return None if name is None else int(getattr(config, name))
+
+
+def write_state(message: Message, spec: WriteSpec | None) -> str | None:
+    """`open`: the bridge accepts the write. `closed_here`: the definitions prove it, this bridge refuses it (ebusd
+    loaded no write definition or cannot send it, the setting has no range, or it is of a kind this version does
+    not write).
+    `read_only`: a setting this device reads from the store of another one (`shared_with`): it is changed there,
+    and a write here would be acknowledged and not kept.
+    `unknown`: a setting without write conditions, which the definitions do not tell read-only by nature from
+    never proven. None for a value that is not a setting and has no write conditions: nothing is said."""
+    if message.shared_with and message.kind == "setting":
+        return "read_only"
+    if message.write is not None:
+        return "open" if spec is not None else "closed_here"
+    return "unknown" if message.kind == "setting" else None
+
+
+def program_write_state(model: Model, group: Group, programs: dict[str, Program]) -> str:
+    """The write state of a weekly program, in the words of a setting. `read_only`: the device reads the program
+    from the store of another one (`shared_with`), where it is written. `open`: the bridge accepts to write it.
+    `closed_here`: the definitions prove the write of its 21 slots, this bridge refuses it (ebusd loaded no write
+    definition of a slot, or cannot send it). `unproven`: a slot has no write conditions, and a program is a
+    setting by nature."""
+    members = [model.messages[key] for key in group.members]
+    if any(m.shared_with for m in members):
+        return "read_only"
+    if group.key in programs:
+        return "open"
+    return "closed_here" if all(m.write is not None for m in members) else "unproven"
+
+
+def _number(value: float) -> int | float:
+    return int(value) if float(value).is_integer() else float(value)
+
+
+def _resolution(fld: Field) -> float | None:
+    """The smallest step of a 16-bit number, from its divisor (a negative divisor -N is a multiplier). None for the
+    other types: their resolution is that of the ebusd type, not of a divisor."""
+    if fld.type not in TYPES:
+        return None
+    divisor = fld.divisor or 1
+    return float(-divisor) if divisor < 0 else 1.0 / divisor
+
+
+def _field(message: Message, fld: Field, spec: WriteSpec | None, single: bool,
+           raw: dict[str, Any] | None = None) -> dict[str, Any]:
+    """`raw`: the field as the metadata document has it, for what `Field` does not keep (its manual codes)."""
+    out: dict[str, Any] = {"name": fld.name}
+    if not single:  # one of several values of a message: its own place in the state, name, kind and manual code
+        out["key"] = pointer(message.name, fld.name)
+        codes, label = vendor_codes(raw, fld.label)
+        if label:
+            out["label"] = label
+        if codes:
+            out["vendor_codes"] = codes
+        if fld.kind != message.kind:
+            out["kind"] = fld.kind
+    out["type"] = fld.type
+    if fld.unit:
+        out["unit"] = fld.unit
+    elif fld.kind == "live" and not fld.values:
+        out["unit"] = None  # a measured number the definitions give no unit; never "" (that says no dimension)
+    if fld.values:
+        # keyed by what the state publishes (the ebusd name of the entry), not by the raw value of the register
+        labels = fld.value_labels or {}
+        out["value_labels"] = {name: dict(labels.get(raw) or {lang: name for lang in message.label})
+                               for raw, name in fld.values.items()}
+        return out
+    if spec is not None and single and spec.values is None:
+        minimum, maximum, step = spec.minimum, spec.maximum, spec.step  # what the bridge enforces
+    else:
+        minimum, maximum, step = fld.minimum, fld.maximum, fld.step
+        conditions = message.write
+        if (minimum is None or maximum is None) and conditions is not None \
+                and conditions.minimum is not None and conditions.maximum is not None:
+            minimum, maximum, step = conditions.minimum, conditions.maximum, conditions.step
+        if step is None:
+            step = _resolution(fld)
+    for name, value in (("min", minimum), ("max", maximum), ("step", step)):
+        if value is not None:
+            out[name] = _number(value)
+    return out
+
+
+def _write(message: Message, spec: WriteSpec | None, specs: dict[str, WriteSpec], base: str) -> dict[str, Any] | None:
+    """The write binding of a setting the metadata proves writable: where the write goes, at which level, and what
+    it is held to. It is there for a setting the running bridge refuses all the same (`write_state` says so): the
+    topic and the level are those the write would take. None for a message without write conditions, or of a kind
+    this version does not write as a setting."""
+    conditions = message.write
+    if conditions is None or single_setting(message) is None or message.shared_with:
+        return None
+    installer = conditions.risk == "regulation"
+    out: dict[str, Any] = {
+        "topic": f"{base}/{message.circuit}/installer/set" if installer else f"{base}/{message.circuit}/set",
+        "key": pointer(message.name),
+        "mqtt_level": "installer" if installer else "user",
+    }
+    if conditions.risk in RISKS:
+        out["risk"] = conditions.risk
+    out["confirm_required"] = installer
+    out["result_topic"] = f"{base}/{message.circuit}/result"
+    if conditions.proof:
+        out["proof"] = conditions.proof
+    if spec is not None:
+        out["target"] = spec.register_id  # the least time between two writes is per register
+        above, below = linked(spec, specs)  # the settings the bridge reads before the write, and holds it to
+        bounds = {name: other.key for name, other in (("above", above), ("below", below)) if other is not None}
+        if bounds:
+            out["linked_bounds"] = bounds
+    return out
+
+
+def _parameter(model: Model, message: Message, config: Config, specs: dict[str, WriteSpec], base: str,
+               regulation: str | None, raw: dict[str, Any] | None = None) -> dict[str, Any]:
+    """`raw`: the message as the metadata document has it, for its manual codes and those of its fields."""
+    spec = specs.get(message.key)
+    codes, label = vendor_codes(raw, message.label)
+    shown = [fld for fld in message.fields if fld.shown]
+    raw_fields = {entry.get("name"): entry for entry in (raw or {}).get("fields", [])}
+    if not codes and len(shown) == 1:  # one value: the manual may give its code on the field
+        codes = vendor_codes(raw_fields.get(shown[0].name), shown[0].label)[0]
+    out: dict[str, Any] = {
+        "name": message.name,
+        "vendor_codes": codes,
+        "device": message.device,
+    }
+    if regulation:
+        out["regulation"] = regulation
+    out["group"] = _group_id(model, message)
+    out["label"] = label
+    if message.description:
+        out["description"] = dict(message.description)
+    out["kind"] = message.kind
+    # One value: `key` points at it. Several: `key` points at the object that holds them, each field at its own.
+    out["read"] = {"topic": f"{base}/{message.circuit}/state", "key": pointer(message.name)}
+    period, age = reading_period(config, message.poll), max_age(config, message.poll)
+    if period is not None:
+        out["read"]["cadence_s"] = _number(period)
+    if age is not None:
+        out["read"]["max_age_s"] = age
+    state = write_state(message, spec)
+    if state is not None:
+        out["write_state"] = state
+    write = _write(message, spec, specs, base)
+    if write is not None:
+        out["write"] = write
+    out["fields"] = [_field(message, fld, spec, len(shown) == 1, raw_fields.get(fld.name)) for fld in shown]
+    return out
+
+
+def _group_id(model: Model, message: Message) -> str:
+    """Menus belong to a type of device (`room`, `manager`), and two types use the same menu names."""
+    return f"{model.device_of(message).type}/{message.menu}"
+
+
+def _published(message: Message) -> bool:
+    """Whether the reading loop publishes the message in `<circuit>/state` (`WeishauptEngine.poll_messages`): not
+    the slots of a program, not the slots of a fault memory, and only a message with a reading class that ebusd
+    can read or hear (the date and time broadcast is written only)."""
+    return (message.kind != "program_slot" and message.family != "fault_history"
+            and message.poll in INTERVALS and (message.read or message.passive)
+            and any(fld.shown for fld in message.fields))
+
+
+def _program(model: Model, group: Group, programs: dict[str, Program], config: Config, base: str,
+             regulation: str | None, described: set[str]) -> dict[str, Any]:
+    """`described`: the circuits the document describes. A program kept by a device that is not there is
+    read-only all the same, and names no other program."""
+    shared = model.shared_group(group)
+    if shared is not None and shared.circuit not in described:
+        shared = None
+    state = program_write_state(model, group, programs)
+    read: dict[str, Any] = {"topic": f"{base}/{group.circuit}/program/{group.id}"}
+    period = reading_period(config, "on_demand")  # the programs are read in the pass of the settings
+    if period is not None:
+        read["cadence_s"] = _number(period)
+    read["max_age_s"] = int(config.program_cache_age)
+    out: dict[str, Any] = {"id": group.key}
+    if regulation:
+        out["regulation"] = regulation
+    out.update({
+        "label": dict(group.label),
+        "format": PROGRAM_FORMAT,
+        "shared_with": shared.key if shared else None,
+        "stored_only": group.stored_only,
+        "constraints": {"step_minutes": PROGRAM_STEP_MINUTES, "max_intervals_per_day": SLOTS},
+        "read": read,
+        "write_state": state,
+    })
+    if state in ("open", "closed_here"):  # closed here: the binding the write would take
+        out["write"] = {"topic": f"{base}/{group.circuit}/program/{group.id}/set", "mqtt_level": "user",
+                        "result_topic": f"{base}/{group.circuit}/result"}
+    return out
+
+
+def build(model: Model, raw_metadata: dict[str, Any], config: Config, *, circuits: Iterable[str],
+          specs: dict[str, WriteSpec], programs: dict[str, Program], max_per_hour: int) -> dict[str, Any]:
+    """The descriptor of the running bridge. `circuits`: those present on the bus (a device, and a regulation, is
+    described only when its circuit answers); `specs` and `programs`: what the bridge accepts to write;
+    `max_per_hour`: the hourly write limit in force. `raw_metadata` gives what `Model` does not keep (checksum,
+    review status, menu sources, manual codes). Nothing of the moment goes in: not the write switches, not the
+    writes left within the hour."""
+    base = config.base_topic.strip("/")
+    present = set(circuits)
+    definitions = raw_metadata.get("definitions", {})
+    bridge: dict[str, Any] = {"name": BRIDGE_NAME, "version": __version__, "content_version": model.version}
+    if model.commit:
+        bridge["commit"] = model.commit
+    if re.fullmatch(r"[0-9a-f]{64}", str(definitions.get("sidecar_sha256", ""))):
+        bridge["sidecar_sha256"] = definitions["sidecar_sha256"]
+    # a write on the topic of the other level is refused, and an installer write needs its switch and a confirmation
+    bridge["access_levels"] = "enforced"
+    bridge["write_limit"] = {"max_per_hour": int(max_per_hour), "min_interval_s": _number(MIN_INTERVAL)}
+    info = f"{base}/bridge/info"
+    enabled = {"topic": info, "key": pointer("writes", "enabled")}
+    bridge["write_switches"] = {
+        "user": [enabled],
+        "installer": [enabled, {"topic": info, "key": pointer("writes", "installer_enabled")}],
+    }
+
+    raw_messages = raw_metadata.get("messages", {})
+    devices: list[dict[str, Any]] = []
+    parameters: dict[str, dict[str, Any]] = {}
+    program_list: list[dict[str, Any]] = []
+    loops: list[tuple[Device, Loop, list[str], list[str]]] = []  # device, loop, its parameters, its programs
+    # A device is described when one of its circuits answers and the reading loop publishes one of its values.
+    # Its parameters come first, for all the devices: a loop may follow a value of another device.
+    for device in model.devices.values():
+        circuits = {c.circuit for c in device.circuits} & present
+        messages = [m for m in model.messages.values() if m.circuit in circuits and _published(m)]
+        if not messages:
+            continue
+        devices.append({
+            "id": device.id,
+            "label": dict(device.label),
+            "bus": {"protocol": "ebus",
+                    "circuits": [{"circuit": c.circuit, "address": c.address} for c in device.circuits]},
+        })
+        own = loops_of(device, config.room_unit_modules)
+        members: dict[str, list[str]] = {loop.id: [] for loop in own}
+        for message in messages:
+            loop = owner(message, own)
+            if loop is not None:
+                members[loop.id].append(message.key)
+            parameters[message.key] = _parameter(model, message, config, specs, base, loop.id if loop else None,
+                                                 raw_messages.get(message.key))
+        followed: dict[str, list[str]] = {loop.id: [] for loop in own}
+        for group in model.groups.values():
+            if group.family != "program" or group.circuit not in circuits:
+                continue
+            # a program the device stores without following it is listed, and is not a program of a loop; nor is
+            # one whose loop is not described, none of its values being read
+            loop = None if group.stored_only else next(
+                (o for o in own if group.circuit in o.programs and members[o.id]), None)
+            program_list.append(_program(model, group, programs, config, base, loop.id if loop else None, present))
+            if loop is not None:
+                followed[loop.id].append(group.key)
+        loops += [(device, loop, members[loop.id], followed[loop.id]) for loop in own]
+
+    def known(key: str | None) -> str | dict[str, str] | None:
+        return point(key, parameters) if key is not None else None
+
+    # The links between two names of one value, and to where a value is kept: named only when the target is
+    # described (the parameter is read on the bus). `same_as` on `em1/…` points at the manager's own `ka/…`.
+    for key, parameter in parameters.items():
+        message = model.messages[key]
+        if message.same_as and message.same_as in parameters:
+            parameter["same_as"] = message.same_as
+        if message.shared_with and message.shared_with in parameters:
+            parameter["shared_with"] = message.shared_with
+
+    def cadence_of(spot: str | dict[str, str] | None) -> int | float | None:
+        key = spot["parameter"] if isinstance(spot, dict) else spot
+        return parameters[key]["read"].get("cadence_s") if key else None
+
+    # The fault memory: a block per present device whose circuit has a fault-history group (the boilers), all
+    # sharing one catalogue of codes. Built only when a catalogue could be read, so `catalogue_ref` leads
+    # somewhere. The reading loop publishes `<circuit>/faults` for these same circuits.
+    fault_history_circuits = {g.circuit for g in model.groups.values() if g.family == "fault_history"} & present
+    fault_catalogue = (faults.catalogue(model, raw_metadata, sorted(fault_history_circuits))
+                       if fault_history_circuits else [])
+    fault_blocks: list[dict[str, Any]] = []
+
+    regulations: list[dict[str, Any]] = []
+    for device, loop, members, followed in loops:
+        if not members:  # none of its circuits answers
+            continue
+        measured = known(loop.measured)
+        actuators = [{"role": role, **(spot if isinstance(spot, dict) else {"parameter": spot})}
+                     for role, raw in loop.actuators if (spot := point(raw, parameters)) is not None]
+        entry: dict[str, Any] = {
+            "id": loop.id,
+            "device": device.id,
+            "kind": loop.kind,
+            "label": dict(loop.label),
+            "loop": {"setpoint": known(loop.setpoint),
+                     "setpoint_setting": known(loop.setpoint_setting),  # always a whole message (Q8), so a string
+                     "measured": measured,
+                     "actuators": actuators},
+        }
+        cadence = cadence_of(measured)
+        if cadence is not None:
+            entry["cadence_s"] = cadence  # the period of the measured value; a setting is read far less often
+        watch = [spot for raw in loop.watch if (spot := point(raw, parameters)) is not None]
+        entry["watch"] = watch  # the points of a device that is there
+        entry["parameters"] = members
+        entry["programs"] = followed
+        entry["faults"] = []
+        circuit = device.circuits[0].circuit
+        if fault_catalogue and circuit in fault_history_circuits:
+            block_id = f"{device.id}/faults"
+            fault_blocks.append({
+                "id": block_id,
+                "device": device.id,
+                "catalogue_ref": faults.CATALOGUE_ID,
+                "history": {"topic": f"{base}/{circuit}/faults"},
+            })
+            entry["faults"] = [block_id]
+        regulations.append(entry)
+
+    cited = {p["group"] for p in parameters.values()}
+    parents = {f"{kind}/{menu.id}": f"{kind}/{menu.parent}" for kind, menus in model.menus.items()
+               for menu in menus if menu.parent}
+    for group_id in list(cited):  # a group named brings the groups it is nested in
+        while group_id in parents and parents[group_id] not in cited:
+            group_id = parents[group_id]
+            cited.add(group_id)
+    sources = {(kind, menu.get("id")): menu.get("source") for kind, menus in raw_metadata.get("menus", {}).items()
+               for menu in menus}
+    groups: list[dict[str, Any]] = []
+    for kind, menus in model.menus.items():
+        for menu in menus:
+            if f"{kind}/{menu.id}" not in cited:
+                continue
+            group: dict[str, Any] = {"id": f"{kind}/{menu.id}", "label": dict(menu.label)}
+            if menu.parent:
+                group["parent"] = f"{kind}/{menu.parent}"
+            if sources.get((kind, menu.id)):
+                group["source"] = sources[(kind, menu.id)]
+            groups.append(group)
+
+    out: dict[str, Any] = {"schema": SCHEMA, "bridge": bridge, "languages": list(model.languages)}
+    if isinstance(raw_metadata.get("status"), dict):
+        out["status"] = dict(raw_metadata["status"])
+    out.update(devices=devices, regulations=regulations, groups=groups, parameters=parameters)
+    if program_list:
+        out["programs"] = program_list
+    if fault_blocks:
+        out["faults"] = fault_blocks
+        out["fault_catalogues"] = {faults.CATALOGUE_ID: fault_catalogue}
+    return out
