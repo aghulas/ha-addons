@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "2.2.0",
-  "commit": "27749ea",
+  "version": "2.1.1",
+  "commit": "9d2b100",
   "messages": 707,
   "csv_lines": 1059,
   "loaded_by_ebusd": 1119,
-  "sidecar_sha256": "399b7523f39a554e4cb5a1e11b53a65747917c4c6a7fb9b64ff5ce4b2fee9bff"
+  "sidecar_sha256": "d819b9f1f78a6725df6d84ad0738487543da4a0264ac8f07442e2b4205c62b05"
  },
  "languages": [
   "en",
@@ -2039,7 +2039,6 @@
    "poll_basis": "record",
    "evidence": [
     "bc-live-values",
-    "bc-live-value-units",
     "vendor-codes"
    ],
    "compose": false,
@@ -2083,7 +2082,6 @@
      "name": "ionisation",
      "type": "UCH",
      "divisor": 10,
-     "unit": "µA",
      "description": {
       "en": "ionisation signal",
       "fr": "signal d'ionisation"
@@ -2146,7 +2144,6 @@
    "evidence": [
     "boiler-firing-values",
     "on-site-displays-2026-11-29",
-    "bc-live-value-units",
     "vendor-codes"
    ],
    "compose": false,
@@ -2168,7 +2165,6 @@
     {
      "name": "fanspeedset",
      "type": "UCH",
-     "unit": "1/s",
      "description": {
       "en": "set fan speed",
       "fr": "vitesse de consigne du ventilateur"
@@ -2182,7 +2178,6 @@
     {
      "name": "fanspeedactual",
      "type": "UCH",
-     "unit": "1/s",
      "description": {
       "en": "actual fan speed in 1/s (info value i23 shows six times this value)",
       "fr": "vitesse réelle du ventilateur en 1/s (la valeur d'information i23 affiche six fois cette valeur)"
@@ -9384,7 +9379,6 @@
    "poll_basis": "record",
    "evidence": [
     "bc-live-values",
-    "bc-live-value-units",
     "vendor-codes"
    ],
    "compose": false,
@@ -9428,7 +9422,6 @@
      "name": "ionisation",
      "type": "UCH",
      "divisor": 10,
-     "unit": "µA",
      "description": {
       "en": "ionisation signal",
       "fr": "signal d'ionisation"
@@ -9491,7 +9484,6 @@
    "evidence": [
     "boiler-firing-values",
     "on-site-displays-2026-11-29",
-    "bc-live-value-units",
     "vendor-codes"
    ],
    "compose": false,
@@ -9513,7 +9505,6 @@
     {
      "name": "fanspeedset",
      "type": "UCH",
-     "unit": "1/s",
      "description": {
       "en": "set fan speed",
       "fr": "vitesse de consigne du ventilateur"
@@ -9527,7 +9518,6 @@
     {
      "name": "fanspeedactual",
      "type": "UCH",
-     "unit": "1/s",
      "description": {
       "en": "actual fan speed in 1/s (info value i23 shows six times this value)",
       "fr": "vitesse réelle du ventilateur en 1/s (la valeur d'information i23 affiche six fois cette valeur)"
