@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Literal
 
-from . import __version__, clock, faults
+from . import __version__, clock, descriptor, faults
 from .config import Config
 from .ebusd import (
     EbusdClient,
@@ -117,7 +117,8 @@ class WeishauptEngine:
         self._load_persisted_switches()
 
         self.info: EbusdInfo | None = None
-        self.present_circuits: list[str] = []
+        self.present_circuits: list[str] = []  # circuits ebusd can read (it holds their definitions)
+        self.waiting_circuits: list[str] = []  # circuits ebusd lists but cannot read yet
         self.own_address: str | None = None
         self.checksum_capability: str = "unknown"
         self.specs: dict[str, WriteSpec] = {}
@@ -204,47 +205,96 @@ class WeishauptEngine:
                     break
                 slave_addresses = new_slaves
 
-        present_devices = self.model.present_devices(slave_addresses)
-        circuits: list[str] = []
-        for dev in present_devices.values():
-            for c in dev.circuits:
-                if c.circuit not in circuits:
-                    circuits.append(c.circuit)
-        if "broadcast" not in circuits and "broadcast" in {m.circuit for m in self.model.messages.values()}:
-            circuits.append("broadcast")
-        self.present_circuits = circuits
-
         for addr in self.info.addresses.values():
             if addr.own and addr.role == "master":
                 self.own_address = addr.address
                 break
 
+        self.present_circuits = []
+        await self._take_circuits()
+        await self._load_definitions()
+
+    def _listed_circuits(self) -> list[str]:
+        """Circuits of the devices whose slave address ebusd lists, and the broadcasts. Listed is not readable:
+        ebusd lists an address it saw on the bus before its scan of the device has loaded a file for it."""
+        assert self.info is not None
+        slave_addresses = {
+            a.address for a in self.info.addresses.values() if a.role == "slave" and not a.own
+        }
+        circuits: list[str] = []
+        for dev in self.model.present_devices(slave_addresses).values():
+            for c in dev.circuits:
+                if c.circuit not in circuits:
+                    circuits.append(c.circuit)
+        if "broadcast" not in circuits and "broadcast" in {m.circuit for m in self.model.messages.values()}:
+            circuits.append("broadcast")
+        return circuits
+
+    async def _readable(self, circuit: str) -> bool:
+        """Whether ebusd holds read definitions of the circuit (`find -f -c`, nothing sent to the bus). Without
+        them it answers every read of the circuit `ERR: element not found`, before sending anything."""
+        try:
+            return bool(await self.client.definitions(circuit))
+        except EbusdConnectionError:
+            raise
+        except EbusdError as err:
+            _LOGGER.debug("Could not list the definitions of %s: %s", circuit, err)
+            return False
+
+    async def _take_circuits(self) -> list[str]:
+        """Add to `present_circuits` the listed circuits ebusd can now read; the others wait (`waiting_circuits`)
+        and are asked again at each refresh of the devices. Returns the circuits added."""
+        listed = self._listed_circuits()
+        new: list[str] = []
+        for circuit in listed:
+            # the broadcasts are defined apart from any device (`broadcast.csv`) and read as before, unasked
+            if circuit not in self.present_circuits and (circuit == "broadcast" or await self._readable(circuit)):
+                self.present_circuits.append(circuit)
+                new.append(circuit)
+        waiting = [circuit for circuit in listed if circuit not in self.present_circuits]
+        if waiting != self.waiting_circuits:
+            if waiting:
+                _LOGGER.info("ebusd lists %s but holds no definitions of them yet (its scan of the device has not "
+                             "succeeded): not read until it does", waiting)
+            self.waiting_circuits = waiting
+        return new
+
+    async def _load_definitions(self) -> None:
+        """Take the write definitions ebusd loaded for the present circuits, then probe the checksum if it is not
+        known yet (a known answer is kept: a probe that fails once must not refuse the writes)."""
         loaded: dict[str, list[Any]] = {}
         for circuit in self.present_circuits:
             try:
                 loaded[circuit] = await self.client.definitions(circuit, write=True)
+            except EbusdConnectionError:
+                raise
             except EbusdError as err:
                 _LOGGER.debug("Could not load write definitions for %s: %s", circuit, err)
                 loaded[circuit] = []
-
         self._take_definitions(loaded)
+        if self.checksum_capability == "unknown":
+            await self._probe_checksum()
 
-        # Probe run-time checksum capability without writing to the bus
+    async def _probe_checksum(self) -> None:
+        """Whether ebusd computes the run-time checksum, without writing to the bus. `unknown` while no write
+        definition is loaded (ebusd has not scanned the devices yet): probed again at each refresh until known."""
         probe_spec = self.specs.get(PROBE_SETTING) or next(iter(self.specs.values()), None)
-        if probe_spec is not None and probe_spec.key in self.placeholders:
-            try:
-                val = probe_spec.minimum + probe_spec.step
-                if val > probe_spec.maximum:
-                    val = probe_spec.minimum
-                correct = await self.client.probe_write(probe_spec.telegram(val))
-                placeholder = await self.client.probe_write(
-                    probe_spec.placeholder_telegram(val, self.placeholders[probe_spec.key])
-                )
-                self.checksum_capability = capability(correct, placeholder)
-            except EbusdError as err:
-                _LOGGER.warning("Checksum capability probe failed: %s", err)
-                self.checksum_capability = "unknown"
-        else:
+        if probe_spec is None or probe_spec.key not in self.placeholders:
+            self.checksum_capability = "unknown"
+            return
+        try:
+            val = probe_spec.minimum + probe_spec.step
+            if val > probe_spec.maximum:
+                val = probe_spec.minimum
+            correct = await self.client.probe_write(probe_spec.telegram(val))
+            placeholder = await self.client.probe_write(
+                probe_spec.placeholder_telegram(val, self.placeholders[probe_spec.key])
+            )
+            self.checksum_capability = capability(correct, placeholder)
+        except EbusdConnectionError:
+            raise
+        except EbusdError as err:
+            _LOGGER.warning("Checksum capability probe failed: %s", err)
             self.checksum_capability = "unknown"
 
     def _take_definitions(self, loaded: dict[str, list[Any]]) -> None:
@@ -271,25 +321,17 @@ class WeishauptEngine:
         if not self.ebusd_reachable:
             _LOGGER.info("ebusd answers again")
         self.ebusd_reachable = True
-        slave_addresses = {
-            a.address for a in self.info.addresses.values() if a.role == "slave" and not a.own
-        }
-        present_devices = self.model.present_devices(slave_addresses)
-        new_circuits: list[str] = []
-        for dev in present_devices.values():
-            for c in dev.circuits:
-                if c.circuit not in self.present_circuits:
-                    self.present_circuits.append(c.circuit)
-                    new_circuits.append(c.circuit)
-        if new_circuits:
-            loaded: dict[str, list[Any]] = {}
-            for circuit in self.present_circuits:
-                try:
-                    loaded[circuit] = await self.client.definitions(circuit, write=True)
-                except EbusdError:
-                    loaded[circuit] = []
-            self._take_definitions(loaded)
-            _LOGGER.info("Discovered new circuits: %s (total %s)", new_circuits, self.present_circuits)
+        try:
+            new_circuits = await self._take_circuits()
+            if new_circuits:
+                await self._load_definitions()
+                _LOGGER.info("Discovered new circuits: %s (total %s)", new_circuits, self.present_circuits)
+            elif self.checksum_capability == "unknown":
+                await self._probe_checksum()
+        except EbusdConnectionError as err:
+            _LOGGER.warning("ebusd does not answer: %s", err)
+            self.ebusd_reachable = False
+            return []
         return new_circuits
 
     def touch(self) -> None:
@@ -326,6 +368,7 @@ class WeishauptEngine:
             "bus_signal": bool(self.ebusd_reachable and self.info and self.info.signal),
             "health": self.health(),
             "circuits": list(self.present_circuits),
+            "circuits_waiting": list(self.waiting_circuits),
             "writes": {
                 "enabled": self.guard.writes_enabled,
                 "installer_enabled": self.guard.installer_writes_enabled,
@@ -351,6 +394,43 @@ class WeishauptEngine:
                 msg["mqtt_level"] = "readonly"
         return meta
 
+    def _can_send(self, circuit: str) -> bool:
+        """Whether a register write of this circuit can go out on this installation at all (`_telegram_for`): not
+        to the boiler automats, and only through an ebusd that computes the run-time checksum, or a stock one the
+        configuration allows."""
+        if circuit in BOILER_CIRCUITS:
+            return False
+        if self.checksum_capability == "present":
+            return True
+        return self.checksum_capability == "absent" and self.config.allow_stock_ebusd
+
+    def descriptor(self) -> dict[str, Any]:
+        """Payload for `weishaupt/bridge/descriptor`: the regulation descriptor of the devices whose circuits are
+        present, with what this bridge accepts to write on this installation, the write switches and the hourly
+        budget apart (see `descriptor.build`). A setting `write_setting` refuses for good is left out of the write specs given: one
+        ebusd cannot send (`_can_send`), one that needs ebusd's own address 31 when it has another."""
+        specs = {
+            key: spec for key, spec in self.specs.items()
+            if self._can_send(spec.circuit)
+            and not (spec.ebusd_source is None and self.own_address and self.own_address != "31")
+        }
+        programs = {key: program for key, program in self.programs.items() if self._can_send(program.circuit)}
+        return descriptor.build(
+            self.model,
+            self.raw_metadata,
+            self.config,
+            circuits=self.present_circuits,
+            specs=specs,
+            programs=programs,
+            max_per_hour=self.guard.max_per_hour,
+        )
+
+    def _of_present(self, circuits: list[str] | None) -> list[str]:
+        """The present circuits, or those of `circuits` that are present, in the order they were found."""
+        if circuits is None:
+            return list(self.present_circuits)
+        return [circuit for circuit in self.present_circuits if circuit in circuits]
+
     async def _poll_read(self, circuit: str, name: str, max_age: int) -> tuple[str, ...]:
         """One read of the reading loop: not while a clock broadcast is about to go out. An ebusd that does not
         answer is marked unreachable and ends the pass (EbusdConnectionError)."""
@@ -362,10 +442,11 @@ class WeishauptEngine:
             self.ebusd_reachable = False
             raise
 
-    async def poll_messages(self, poll_classes: tuple[str, ...]) -> list[str]:
-        """Poll messages matching `poll_classes` across present circuits. Returns changed circuits."""
+    async def poll_messages(self, poll_classes: tuple[str, ...], circuits: list[str] | None = None) -> list[str]:
+        """Poll messages matching `poll_classes` across present circuits (or `circuits` of them). Returns changed
+        circuits."""
         changed: list[str] = []
-        for circuit in self.present_circuits:
+        for circuit in self._of_present(circuits):
             circuit_state = self.states.setdefault(circuit, {})
             circuit_changed = False
             for msg in self.model.messages.values():
@@ -403,10 +484,11 @@ class WeishauptEngine:
                 changed.append(circuit)
         return changed
 
-    async def poll_programs(self) -> list[tuple[str, str]]:
-        """Read weekly schedules for present circuits. Returns changed `(circuit, program_id)` pairs."""
+    async def poll_programs(self, circuits: list[str] | None = None) -> list[tuple[str, str]]:
+        """Read weekly schedules for present circuits (or `circuits` of them). Returns changed
+        `(circuit, program_id)` pairs."""
         changed: list[tuple[str, str]] = []
-        for circuit in self.present_circuits:
+        for circuit in self._of_present(circuits):
             groups = self._groups_by_circuit.get(circuit, {})
             for prog_id, group in groups.items():
                 days_map: dict[str, list[str]] = {}
@@ -457,31 +539,42 @@ class WeishauptEngine:
                     changed.append((circuit, prog_id))
         return changed
 
-    async def poll_faults(self) -> list[str]:
-        """Read boiler fault history and counters (`bc1`, `bc2`). Returns changed circuits."""
+    async def poll_faults(self, circuits: list[str] | None = None) -> list[str]:
+        """Read boiler fault history and counters (`bc1`, `bc2`, when present, or of `circuits`). Returns changed
+        circuits."""
         changed: list[str] = []
-        for circuit in self.present_circuits:
+        for circuit in self._of_present(circuits):
             if circuit not in BOILER_CIRCUITS:
                 continue
-            raw_map: dict[str, tuple[str, ...]] = {}
-            for msg in self.model.messages.values():
-                if msg.circuit != circuit:
-                    continue
-                if msg.family in ("fault_history", "fault_counters") or msg.name == "FaultPointer":
-                    try:
-                        raw_map[msg.key] = await self._poll_read(circuit, msg.name, self.config.faults_cache_age)
-                    except EbusdConnectionError:
-                        raise
-                    except EbusdError:
-                        continue
-
             hist_group = next(
                 (g for g in self.model.groups.values() if g.circuit == circuit and g.family == "fault_history"),
                 None,
             )
-            pointer_vals = raw_map.get(f"{circuit}/FaultPointer")
-            pointer = pointer_vals[0] if pointer_vals else None
-            history_list = faults.history(self.model, raw_map.get, hist_group, pointer) if hist_group else []
+            # The pointer that says the last slot written is a message of its own (`FaultHistoryPointer` in these
+            # definitions), named by the group; its key, not its value, is what `faults.history` reads.
+            pointer_name = hist_group.pointer.message if hist_group and hist_group.pointer else None
+            raw_map: dict[str, tuple[str, ...]] = {}
+            for msg in self.model.messages.values():
+                if msg.circuit != circuit:
+                    continue
+                if msg.family == "fault_history":  # the slots of the memory: asked of the device only now and then
+                    max_age = int(self.config.faults_cache_age)
+                elif msg.family == "fault_counter" or msg.name == pointer_name:
+                    # the counters and the pointer are also values of `<circuit>/state`; read them at the age the
+                    # reading loop uses, so ebusd answers from the same cache and the descriptor stays truthful
+                    max_age = (3600 if msg.passive else int(self.config.poll_cyclic_interval)
+                               if msg.poll == "cyclic" else int(self.config.poll_program_interval))
+                else:
+                    continue
+                try:
+                    raw_map[msg.key] = await self._poll_read(circuit, msg.name, max_age)
+                except EbusdConnectionError:
+                    raise
+                except EbusdError:
+                    continue
+
+            pointer_key = f"{circuit}/{pointer_name}" if pointer_name else None
+            history_list = faults.history(self.model, raw_map.get, hist_group, pointer_key) if hist_group else []
             counters_list = faults.counters(self.model, raw_map.get, circuit)
 
             payload = {
