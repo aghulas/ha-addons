@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "2.4.1",
-  "commit": "52fbf89",
-  "messages": 772,
-  "csv_lines": 1124,
-  "loaded_by_ebusd": 1184,
-  "sidecar_sha256": "a4c5639d9e26c25f36a462c3094d8cfbb71c3a071e3a93925dfcd78ea487f126"
+  "version": "2.5.0",
+  "commit": "d4b0089",
+  "messages": 781,
+  "csv_lines": 1133,
+  "loaded_by_ebusd": 1193,
+  "sidecar_sha256": "b1d9286b184a3a0e2f2448d1c04349ec47679378eea7a3a8dbe5282b69c1b074"
  },
  "languages": [
   "en",
@@ -5645,6 +5645,341 @@
     }
    ]
   },
+  "ob/Load": {
+   "circuit": "ob",
+   "name": "Load",
+   "address": "08",
+   "device": "oil-boiler",
+   "menu": "info",
+   "kind": "live",
+   "label": {
+    "en": "Burner load (i11)",
+    "fr": "Puissance du brûleur (i11)"
+   },
+   "description": {
+    "en": "burner load (info value i11)",
+    "fr": "puissance du brûleur (valeur d'information i11)",
+    "de": "Brennerleistung (Anlagenwert i11)",
+    "nl": "vermogen (installatiewaarde i11)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "cyclic",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc-ob-third-party-reads"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "divisor": 10,
+     "unit": "kW",
+     "description": {
+      "en": "power",
+      "fr": "puissance",
+      "de": "Leistung",
+      "nl": "vermogen"
+     }
+    }
+   ]
+  },
+  "ob/OutsideWeightedTemp": {
+   "circuit": "ob",
+   "name": "OutsideWeightedTemp",
+   "address": "08",
+   "device": "oil-boiler",
+   "menu": "info",
+   "kind": "live",
+   "label": {
+    "en": "Weighted outside temperature (i12)",
+    "fr": "Température extérieure pondérée (i12)"
+   },
+   "description": {
+    "en": "outside temperature, weighted over time (info value i12)",
+    "fr": "température extérieure pondérée (valeur d'information i12)",
+    "de": "gedämpfte Außentemperatur (Anlagenwert i12)",
+    "nl": "gedempte buitentemperatuur (installatiewaarde i12)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "cyclic",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc-ob-third-party-reads"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "SIN",
+     "divisor": 10,
+     "unit": "°C",
+     "description": {
+      "en": "temperature",
+      "fr": "température",
+      "de": "Temperatur",
+      "nl": "temperatuur"
+     }
+    }
+   ]
+  },
+  "ob/HeatDemandTemp": {
+   "circuit": "ob",
+   "name": "HeatDemandTemp",
+   "address": "08",
+   "device": "oil-boiler",
+   "menu": "info",
+   "kind": "live",
+   "label": {
+    "en": "Flow setpoint (i13)",
+    "fr": "Consigne de température départ (i13)"
+   },
+   "description": {
+    "en": "flow setpoint (info value i13)",
+    "fr": "consigne de température départ (valeur d'information i13)",
+    "de": "Vorlaufsolltemperatur (Anlagenwert i13)",
+    "nl": "gewenste vertrektemperatuur (installatiewaarde i13)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "cyclic",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc-ob-third-party-reads"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "divisor": 10,
+     "unit": "°C",
+     "description": {
+      "en": "temperature",
+      "fr": "température",
+      "de": "Temperatur",
+      "nl": "temperatuur"
+     }
+    }
+   ]
+  },
+  "ob/FlueGasTemp": {
+   "circuit": "ob",
+   "name": "FlueGasTemp",
+   "address": "08",
+   "device": "oil-boiler",
+   "menu": "info_sensors",
+   "kind": "live",
+   "label": {
+    "en": "Flue gas temperature (i31)",
+    "fr": "Température des fumées (i31)"
+   },
+   "description": {
+    "en": "flue gas temperature (info value i31)",
+    "fr": "température des fumées (valeur d'information i31)",
+    "de": "Abgastemperatur (Anlagenwert i31)",
+    "nl": "rookgastemperatuur (installatiewaarde i31)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "cyclic",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc-ob-third-party-reads"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "SIN",
+     "divisor": 10,
+     "unit": "°C",
+     "description": {
+      "en": "temperature",
+      "fr": "température",
+      "de": "Temperatur",
+      "nl": "temperatuur"
+     }
+    }
+   ]
+  },
+  "ob/OutsideTemp": {
+   "circuit": "ob",
+   "name": "OutsideTemp",
+   "address": "08",
+   "device": "oil-boiler",
+   "menu": "info_sensors",
+   "kind": "live",
+   "label": {
+    "en": "Outside temperature (i33)",
+    "fr": "Température extérieure (i33)"
+   },
+   "description": {
+    "en": "outside temperature (info value i33)",
+    "fr": "température extérieure (valeur d'information i33)",
+    "de": "Außentemperatur (Anlagenwert i33)",
+    "nl": "buitentemperatuur (installatiewaarde i33)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "cyclic",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc-ob-third-party-reads"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "SIN",
+     "divisor": 10,
+     "unit": "°C",
+     "description": {
+      "en": "temperature",
+      "fr": "température",
+      "de": "Temperatur",
+      "nl": "temperatuur"
+     }
+    }
+   ]
+  },
+  "ob/DHWTemp": {
+   "circuit": "ob",
+   "name": "DHWTemp",
+   "address": "08",
+   "device": "oil-boiler",
+   "menu": "info_sensors",
+   "kind": "live",
+   "label": {
+    "en": "Hot-water temperature (i34)",
+    "fr": "Température ECS (i34)"
+   },
+   "description": {
+    "en": "domestic hot water temperature (info value i34)",
+    "fr": "température ECS (valeur d'information i34)",
+    "de": "Warmwassertemperatur (Anlagenwert i34)",
+    "nl": "warmwatertemperatuur (installatiewaarde i34)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "cyclic",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc-ob-third-party-reads"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "SIN",
+     "divisor": 10,
+     "unit": "°C",
+     "description": {
+      "en": "temperature",
+      "fr": "température",
+      "de": "Temperatur",
+      "nl": "temperatuur"
+     }
+    }
+   ]
+  },
+  "ob/PumpStatus": {
+   "circuit": "ob",
+   "name": "PumpStatus",
+   "address": "08",
+   "device": "oil-boiler",
+   "menu": "info",
+   "kind": "state",
+   "label": {
+    "en": "Pump (register 466)",
+    "fr": "Circulateur (registre 466)"
+   },
+   "description": {
+    "en": "pump, 0 off and 1 on (register 466); which pump is not established",
+    "fr": "circulateur, 0 arrêt et 1 marche (registre 466) ; quel circulateur n'est pas établi",
+    "de": "Pumpe, 0 aus und 1 ein (Register 466); welche Pumpe, ist nicht festgestellt",
+    "nl": "pomp, 0 uit en 1 aan (register 466); welke pomp is niet vastgesteld"
+   },
+   "read": true,
+   "passive": false,
+   "poll": null,
+   "poll_basis": null,
+   "evidence": [
+    "wtc-ob-third-party-reads"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN"
+    }
+   ]
+  },
+  "ob/ErrorStatus": {
+   "circuit": "ob",
+   "name": "ErrorStatus",
+   "address": "08",
+   "device": "oil-boiler",
+   "menu": "info",
+   "kind": "state",
+   "label": {
+    "en": "Fault code",
+    "fr": "Code défaut"
+   },
+   "description": {
+    "en": "error status, 0 when no error is pending",
+    "fr": "code défaut, 0 en l'absence de défaut",
+    "de": "Fehlercode, 0 wenn kein Fehler ansteht",
+    "nl": "foutcode, 0 als er geen fout aanwezig is"
+   },
+   "read": true,
+   "passive": false,
+   "poll": null,
+   "poll_basis": null,
+   "evidence": [
+    "wtc-ob-third-party-reads"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN"
+    }
+   ]
+  },
+  "ob/SupplyMaxTemp": {
+   "circuit": "ob",
+   "name": "SupplyMaxTemp",
+   "address": "08",
+   "device": "oil-boiler",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Maximum flow temperature (P31)",
+    "fr": "Température de départ maximale (P31)"
+   },
+   "description": {
+    "en": "maximum flow temperature (parameter P31)",
+    "fr": "température de départ maximale (paramètre P31)",
+    "de": "maximale Vorlauftemperatur (Parameter P31)",
+    "nl": "maximale vertrektemperatuur (parameter P31)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "record",
+   "evidence": [
+    "wtc-ob-third-party-reads"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "divisor": 10,
+     "unit": "°C",
+     "description": {
+      "en": "temperature",
+      "fr": "température",
+      "de": "Temperatur",
+      "nl": "temperatuur"
+     }
+    }
+   ]
+  },
   "ob/FlueGasSafetyTemp": {
    "circuit": "ob",
    "name": "FlueGasSafetyTemp",
@@ -6736,8 +7071,8 @@
       "nl": "teller vlamuitval, volgens het firmwaresymbool"
      },
      "label": {
-      "en": "Flame losses (by the symbol)",
-      "fr": "Pertes de flamme (selon le symbole)"
+      "en": "Flame losses",
+      "fr": "Disparitions de flamme"
      },
      "kind": "counter"
     },
@@ -7149,8 +7484,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -7543,8 +7878,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -7937,8 +8272,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -8331,8 +8666,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -8725,8 +9060,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -9119,8 +9454,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -9513,8 +9848,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -9907,8 +10242,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -10301,8 +10636,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -10695,8 +11030,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -11089,8 +11424,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -11483,8 +11818,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -11877,8 +12212,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -12271,8 +12606,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -12665,8 +13000,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -13059,8 +13394,8 @@
        "fr": "Stabilisation de flamme"
       },
       "7": {
-       "en": "Control release",
-       "fr": "Libération du régulateur"
+       "en": "Control release (burner in operation)",
+       "fr": "Libération du régulateur (brûleur en service)"
       },
       "8": {
        "en": "Post purge",
@@ -24307,10 +24642,10 @@
     "fr": "Variante de régulation"
    },
    "description": {
-    "en": "control variation of the heating circuit (parameter 315): 0 constant flow temperature, 1 outside temperature",
-    "fr": "variante de régulation du circuit de chauffage (paramètre 315) : 0 température de départ constante, 1 en fonction de la température extérieure",
-    "de": "Regelvariante des Heizkreises (Parameter 315): 0 konstante Vorlauftemperatur, 1 außentemperaturgeführt",
-    "nl": "regelvariante van de stookkring (parameter 315): 0 constante vertrektemperatuur, 1 weersafhankelijk"
+    "en": "control variation of the heating circuit (parameter 315): 0 constant flow temperature, 1 outside temperature, 2 outside and room temperature, 3 room temperature",
+    "fr": "variante de régulation du circuit de chauffage (paramètre 315) : 0 départ constant, 1 extérieur, 2 extérieur et ambiance, 3 ambiance",
+    "de": "Regelvariante des Heizkreises (Parameter 315): 0 konstante Vorlauftemperatur, 1 außentemperaturgeführt, 2 außentemperatur- und raumgeführt, 3 raumgeführt",
+    "nl": "regelvariante van de stookkring (parameter 315): 0 constante vertrektemperatuur, 1 weersafhankelijk, 2 weersafhankelijk en ruimtegestuurd, 3 ruimtegestuurd"
    },
    "read": true,
    "passive": false,
@@ -24318,6 +24653,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-control-variation",
+    "service-tool-control-variation-decouple-max",
     "vendor-codes"
    ],
    "write": {
@@ -24325,9 +24661,7 @@
     "runtime_checksum": true,
     "risk": "regulation",
     "proof": "change-observed",
-    "open": [
-     "meaning"
-    ]
+    "open": []
    },
    "vendor_codes": [
     {
@@ -47260,10 +47594,10 @@
     "fr": "Variante de régulation"
    },
    "description": {
-    "en": "control variation of the heating circuit (parameter 315): 0 constant flow temperature, 1 outside temperature",
-    "fr": "variante de régulation du circuit de chauffage (paramètre 315) : 0 température de départ constante, 1 en fonction de la température extérieure",
-    "de": "Regelvariante des Heizkreises (Parameter 315): 0 konstante Vorlauftemperatur, 1 außentemperaturgeführt",
-    "nl": "regelvariante van de stookkring (parameter 315): 0 constante vertrektemperatuur, 1 weersafhankelijk"
+    "en": "control variation of the heating circuit (parameter 315): 0 constant flow temperature, 1 outside temperature, 2 outside and room temperature, 3 room temperature",
+    "fr": "variante de régulation du circuit de chauffage (paramètre 315) : 0 départ constant, 1 extérieur, 2 extérieur et ambiance, 3 ambiance",
+    "de": "Regelvariante des Heizkreises (Parameter 315): 0 konstante Vorlauftemperatur, 1 außentemperaturgeführt, 2 außentemperatur- und raumgeführt, 3 raumgeführt",
+    "nl": "regelvariante van de stookkring (parameter 315): 0 constante vertrektemperatuur, 1 weersafhankelijk, 2 weersafhankelijk en ruimtegestuurd, 3 ruimtegestuurd"
    },
    "read": true,
    "passive": false,
@@ -47271,6 +47605,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-control-variation",
+    "service-tool-control-variation-decouple-max",
     "vendor-codes"
    ],
    "write": {
@@ -47278,9 +47613,7 @@
     "runtime_checksum": true,
     "risk": "regulation",
     "proof": "change-observed",
-    "open": [
-     "meaning"
-    ]
+    "open": []
    },
    "vendor_codes": [
     {
@@ -60773,10 +61106,10 @@
     "fr": "Variante de régulation"
    },
    "description": {
-    "en": "control variation of the heating circuit (parameter 315): 0 constant flow temperature, 1 outside temperature",
-    "fr": "variante de régulation du circuit de chauffage (paramètre 315) : 0 température de départ constante, 1 en fonction de la température extérieure",
-    "de": "Regelvariante des Heizkreises (Parameter 315): 0 konstante Vorlauftemperatur, 1 außentemperaturgeführt",
-    "nl": "regelvariante van de stookkring (parameter 315): 0 constante vertrektemperatuur, 1 weersafhankelijk"
+    "en": "control variation of the heating circuit (parameter 315): 0 constant flow temperature, 1 outside temperature, 2 outside and room temperature, 3 room temperature",
+    "fr": "variante de régulation du circuit de chauffage (paramètre 315) : 0 départ constant, 1 extérieur, 2 extérieur et ambiance, 3 ambiance",
+    "de": "Regelvariante des Heizkreises (Parameter 315): 0 konstante Vorlauftemperatur, 1 außentemperaturgeführt, 2 außentemperatur- und raumgeführt, 3 raumgeführt",
+    "nl": "regelvariante van de stookkring (parameter 315): 0 constante vertrektemperatuur, 1 weersafhankelijk, 2 weersafhankelijk en ruimtegestuurd, 3 ruimtegestuurd"
    },
    "read": true,
    "passive": false,
@@ -60784,6 +61117,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-control-variation",
+    "service-tool-control-variation-decouple-max",
     "vendor-codes"
    ],
    "write": {
@@ -60791,9 +61125,7 @@
     "runtime_checksum": true,
     "risk": "regulation",
     "proof": "change-observed",
-    "open": [
-     "meaning"
-    ]
+    "open": []
    },
    "vendor_codes": [
     {
@@ -73805,6 +74137,8 @@
  "open": {
   "poll": [
    "bc1/BurnerServiceHours",
+   "ob/PumpStatus",
+   "ob/ErrorStatus",
    "bc2/BurnerServiceHours",
    "em2/MixerPump",
    "em2/H1Status",
