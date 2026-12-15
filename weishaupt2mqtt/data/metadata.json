@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "2.4.0",
-  "commit": "f782d30",
+  "version": "2.4.1",
+  "commit": "52fbf89",
   "messages": 772,
   "csv_lines": 1124,
   "loaded_by_ebusd": 1184,
@@ -2782,7 +2782,7 @@
       "en": "pump run-on time after heating operation (parameter P41)",
       "fr": "durée de post-fonctionnement du circulateur après le mode chauffage (paramètre P41)",
       "de": "Pumpennachlaufzeit Heizbetrieb (Parameter P41)",
-      "nl": "pompnalooptijd verwarmingsmodus (parameter P41)"
+      "nl": "pompnalooptijd verwarming (parameter P41)"
      },
      "label": {
       "en": "Pump run-on, heating (P41)",
@@ -6050,7 +6050,7 @@
       "en": "pump continuous run, 0 or 1 (parameter P40)",
       "fr": "circulateur en marche continue, 0 ou 1 (paramètre P40)",
       "de": "Pumpendauerlauf, 0 oder 1 (Parameter P40)",
-      "nl": "continue werking van de pomp, 0 of 1 (parameter P40)"
+      "nl": "pompwerkingsstand verwarming: 0 pompnalooptijd, 1 continue werking van de pomp (parameter P40)"
      },
      "label": {
       "en": "Pump continuous run (P40)",
@@ -6095,7 +6095,7 @@
       "en": "configuration, the device type (parameter P10)",
       "fr": "configuration, le type d'appareil (paramètre P10)",
       "de": "Konfiguration, der Gerätetyp (Parameter P10)",
-      "nl": "configuratie, het toesteltype (parameter P10)"
+      "nl": "toestelconfiguratie (parameter P10)"
      },
      "label": {
       "en": "Configuration (P10)",
@@ -6373,7 +6373,7 @@
       "en": "inertia of the pump control (parameter P49)",
       "fr": "inertie de la régulation du circulateur (paramètre P49)",
       "de": "Trägheit der Pumpenregelung (Parameter P49)",
-      "nl": "traagheid van de pompregeling (parameter P49)"
+      "nl": "traagheid verschiltemperatuurregeling (parameter P49)"
      },
      "label": {
       "en": "Pump control inertia (P49)",
@@ -6420,7 +6420,7 @@
       "en": "pump run-on time after heating operation (parameter P41)",
       "fr": "durée de post-fonctionnement du circulateur après le mode chauffage (paramètre P41)",
       "de": "Pumpennachlaufzeit Heizbetrieb (Parameter P41)",
-      "nl": "pompnalooptijd verwarmingsmodus (parameter P41)"
+      "nl": "pompnalooptijd verwarming (parameter P41)"
      },
      "label": {
       "en": "Pump run-on, heating (P41)",
@@ -6593,7 +6593,7 @@
       "en": "hot-water switching difference (parameter P51): the panel shows it negative, 5 is -5 K",
       "fr": "différentiel de commutation ECS (paramètre P51) : l'afficheur l'indique en négatif, 5 vaut -5 K",
       "de": "Schaltdifferenz Warmwasser (Parameter P51): die Anzeige zeigt sie negativ, 5 ist -5 K",
-      "nl": "schakeldifferentieel warm water (parameter P51): het display toont het negatief, 5 is -5 K"
+      "nl": "schakeldifferentieel warm water (parameter P51): het display toont de waarde negatief, 5 is -5 K"
      },
      "label": {
       "en": "Hot-water switching difference (P51)",
@@ -6625,7 +6625,7 @@
       "en": "hot-water reduction in setback (parameter P53): the panel shows it negative, 15 is -15 K",
       "fr": "abaissement ECS en mode réduit (paramètre P53) : l'afficheur l'indique en négatif, 15 vaut -15 K",
       "de": "Warmwasserabsenkung im Absenkbetrieb (Parameter P53): die Anzeige zeigt sie negativ, 15 ist -15 K",
-      "nl": "verlaging warm water in verlaagde werking (parameter P53): het display toont ze negatief, 15 is -15 K"
+      "nl": "verlaging warm water in verlaagde werking (parameter P53): het display toont de waarde negatief, 15 is -15 K"
      },
      "label": {
       "en": "Hot-water setback reduction (P53)",
@@ -6683,7 +6683,7 @@
     "en": "operating statistics, EEPROM 0x33e to 0x349: failed ignitions, flame losses, service counter, oil consumption, burner hours",
     "fr": "statistiques de fonctionnement, EEPROM 0x33e à 0x349 : allumages ratés, pertes de flamme, compteur d'entretien, consommation de fioul, heures brûleur",
     "de": "Betriebsstatistik, EEPROM 0x33e bis 0x349: Fehlzündungen, Flammenausfälle, Wartungszähler, Ölverbrauch, Brennerstunden",
-    "nl": "bedrijfsstatistiek, EEPROM 0x33e tot 0x349: mislukte ontstekingen, vlamuitvallen, onderhoudsteller, stookolieteller, branderuren"
+    "nl": "bedrijfsstatistiek, EEPROM 0x33e tot 0x349: mislukte ontstekingen, vlamuitval, onderhoudsteller, stookolieteller, branderuren"
    },
    "read": true,
    "passive": false,
@@ -6733,7 +6733,7 @@
       "en": "number of flame losses, by the firmware symbol",
       "fr": "nombre de pertes de flamme, selon le symbole du micrologiciel",
       "de": "Anzahl der Flammenausfälle, nach dem Firmware-Symbol",
-      "nl": "aantal vlamuitvallen, volgens het firmwaresymbool"
+      "nl": "teller vlamuitval, volgens het firmwaresymbool"
      },
      "label": {
       "en": "Flame losses (by the symbol)",
@@ -6897,7 +6897,7 @@
     "en": "counters of fault F12 and warning W12, flow temperature above its limit, EEPROM 0x354 to 0x357",
     "fr": "compteurs du défaut F12 et de l'alarme W12, température de départ au-dessus de sa limite, EEPROM 0x354 à 0x357",
     "de": "Zähler des Fehlers F12 und der Warnung W12, Vorlauftemperatur über ihrer Grenze, EEPROM 0x354 bis 0x357",
-    "nl": "tellers van fout F12 en waarschuwing W12, vertrektemperatuur boven haar grens, EEPROM 0x354 tot 0x357"
+    "nl": "tellers van fout F12 en waarschuwing W12, vertrektemperatuur boven de grenswaarde, EEPROM 0x354 tot 0x357"
    },
    "read": true,
    "passive": false,
@@ -13330,7 +13330,7 @@
     "en": "manufacturer parameter A17 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A17 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A17 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A17 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A17 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -13362,7 +13362,7 @@
     "en": "manufacturer parameter A23 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A23 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A23 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A23 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A23 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -13394,7 +13394,7 @@
     "en": "manufacturer parameter A24 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A24 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A24 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A24 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A24 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -13426,7 +13426,7 @@
     "en": "manufacturer parameter A25 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A25 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A25 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A25 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A25 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -13458,7 +13458,7 @@
     "en": "manufacturer parameter A26 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A26 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A26 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A26 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A26 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -13490,7 +13490,7 @@
     "en": "manufacturer parameter A27 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A27 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A27 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A27 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A27 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -13522,7 +13522,7 @@
     "en": "manufacturer parameter A28 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A28 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A28 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A28 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A28 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -13554,7 +13554,7 @@
     "en": "manufacturer parameter A32 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A32 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A32 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A32 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A32 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -13586,7 +13586,7 @@
     "en": "manufacturer parameter A35 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A35 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A35 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A35 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A35 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -13618,7 +13618,7 @@
     "en": "manufacturer parameter A36 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A36 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A36 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A36 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A36 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -13650,7 +13650,7 @@
     "en": "manufacturer parameter A37 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A37 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A37 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A37 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A37 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -13682,7 +13682,7 @@
     "en": "manufacturer parameter A38 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A38 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A38 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A38 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A38 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -13714,7 +13714,7 @@
     "en": "manufacturer parameter A39 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A39 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A39 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A39 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A39 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -13746,7 +13746,7 @@
     "en": "manufacturer parameter A41 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A41 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A41 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A41 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A41 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -13778,7 +13778,7 @@
     "en": "manufacturer parameter A43 of the vendor tool, raw value, meaning not established",
     "fr": "paramètre constructeur A43 de l'outil du constructeur, valeur brute, signification non établie",
     "de": "Herstellerparameter A43 des Herstellerwerkzeugs, Rohwert, Bedeutung nicht festgestellt",
-    "nl": "fabrikantparameter A43 van het servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
+    "nl": "fabrikantparameter A43 van de servicetool van de fabrikant, ruwe waarde, betekenis niet vastgesteld"
    },
    "read": true,
    "passive": false,
@@ -18975,7 +18975,7 @@
       "en": "pump run-on time after heating operation (parameter P41)",
       "fr": "durée de post-fonctionnement du circulateur après le mode chauffage (paramètre P41)",
       "de": "Pumpennachlaufzeit Heizbetrieb (Parameter P41)",
-      "nl": "pompnalooptijd verwarmingsmodus (parameter P41)"
+      "nl": "pompnalooptijd verwarming (parameter P41)"
      },
      "label": {
       "en": "Pump run-on, heating (P41)",
