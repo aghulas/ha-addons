@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 import time
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta, timezone
@@ -22,7 +23,7 @@ from .ebusd import (
     EbusdNotFound,
 )
 from .guard import WriteGuard, WriteRefused
-from .model import Field, Message, Model, loaded_circuits
+from .model import ACCEPTED_DEFINITIONS, Field, Message, Model, accepts, loaded_circuits
 from .programs import (
     DayError,
     Program,
@@ -50,6 +51,22 @@ STALL_AFTER = 300.0  # seconds without any reading activity after which the read
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+
+
+def _finite(number: int | float) -> bool:
+    """Whether a number of a command is a finite float (a JSON integer may be too large for one)."""
+    try:
+        return math.isfinite(float(number))
+    except OverflowError:
+        return False
+
+
+def _echo(value: Any) -> Any:
+    """A value of a command as a result gives it back: NaN and Infinity, which json.loads takes but strict JSON
+    has no number for, as the text that was sent (`"NaN"`, `"Infinity"`, `"-Infinity"`)."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return "NaN" if math.isnan(value) else ("Infinity" if value > 0 else "-Infinity")
+    return value
 
 
 def _parse_scalar(field: Field, raw_text: str) -> Any:
@@ -111,6 +128,10 @@ class WeishauptEngine:
         self.client = client or EbusdClient(config.ebusd_host, config.ebusd_port, timeout=config.ebusd_timeout)
         self.raw_metadata: dict[str, Any] = json.loads(Path(config.metadata_path).read_text(encoding="utf-8"))
         self.model: Model = Model.from_dict(self.raw_metadata)
+        if not accepts(self.model.version):
+            (first, beyond) = ACCEPTED_DEFINITIONS
+            _LOGGER.warning("The metadata is of the definitions %s; this bridge is made for %s to before %s",
+                            self.model.version, ".".join(map(str, first)), ".".join(map(str, beyond)))
         self.boiler_circuits: frozenset[str] = BOILER_CIRCUITS | {
             c.circuit for d in self.model.devices.values() if d.type in BOILER_TYPES for c in d.circuits}
 
@@ -463,15 +484,42 @@ class WeishauptEngine:
             self.ebusd_reachable = False
             raise
 
+    async def _read_message(self, msg: Message, max_age: int) -> tuple[str, ...]:
+        """A read of the reading loop for `msg` (`_with_fallbacks`)."""
+        return await self._with_fallbacks(msg, lambda circuit, name: self._poll_read(circuit, name, max_age))
+
+    async def _with_fallbacks(self, msg: Message, read: Any) -> tuple[str, ...]:
+        """`read(circuit, name)` of `msg` by its name; when ebusd does not know that name (it runs older definitions
+        than the metadata), where the message was read before (`Model.fallbacks`: its former name, or the broadcast
+        it was decoded as). The values are taken by position under the names of the metadata. The reading loop
+        and `refresh` read alike."""
+        try:
+            return await read(msg.circuit, msg.name)
+        except EbusdNotFound:
+            for key in self.model.fallbacks(msg):
+                circuit, name = key.split("/", 1)
+                try:
+                    return await read(circuit, name)
+                except EbusdNotFound:
+                    continue
+            raise
+
     async def poll_messages(self, poll_classes: tuple[str, ...], circuits: list[str] | None = None) -> list[str]:
         """Poll messages matching `poll_classes` across present circuits (or `circuits` of them). Returns changed
         circuits."""
         changed: list[str] = []
+        superseded = self.model.superseded(self.present_circuits)  # left empty by ebusd here: not read
         for circuit in self._of_present(circuits):
             circuit_state = self.states.setdefault(circuit, {})
             circuit_changed = False
             for msg in self.model.messages.values():
                 if msg.circuit != circuit:
+                    continue
+                if msg.key in superseded:
+                    # read before the device that takes it over was there (ebusd had not loaded its file yet): the
+                    # value stops here, it must not stay beside the message that replaces it
+                    if circuit_state.pop(msg.name, None) is not None:
+                        circuit_changed = True
                     continue
                 if msg.kind == "program_slot" or msg.family == "fault_history":
                     continue
@@ -484,7 +532,7 @@ class WeishauptEngine:
                         max_age = int(self.config.poll_cyclic_interval)
                     else:
                         max_age = int(self.config.poll_program_interval)
-                    raw = await self._poll_read(circuit, msg.name, max_age)
+                    raw = await self._read_message(msg, max_age)
                 except (EbusdNoData, EbusdNotFound):
                     continue
                 except EbusdConnectionError:
@@ -611,27 +659,52 @@ class WeishauptEngine:
                 changed.append(circuit)
         return changed
 
+    @staticmethod
+    def _choices(spec: WriteSpec) -> dict[str, Any]:
+        """What a setting takes, for a result: `values`, the ebusd names of its value list in the order of their raw
+        values (`ConstantFlow`, `Outside`… from the definitions 3.0.0), or `min` and `max` for a number."""
+        if spec.values is not None:
+            return {"values": [spec.values[raw] for raw in sorted(spec.values)]}
+        return {"min": spec.minimum, "max": spec.maximum}
+
     def _resolve_requested_value(self, spec: WriteSpec, value: Any) -> float:
         """Normalize a JSON value (number or value-list name) into the float expected by `WriteSpec`."""
+        # NaN, Infinity (which json.loads takes) and a whole number too large for a float are no value of any
+        # setting: refused before anything else
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and not _finite(value):
+            ends = self._ends(spec) if spec.values is not None else {"minimum": spec.minimum, "maximum": spec.maximum}
+            raise WriteRefused("out_of_range", value=_echo(value), **ends)
         if spec.values is not None:
             if isinstance(value, bool):
                 target_name = "on" if value else "off"
                 for raw, name in spec.values.items():
                     if name.lower() == target_name:
                         return float(raw)
-                raise WriteRefused("out_of_range", value=value, minimum=min(spec.values), maximum=max(spec.values))
+                raise WriteRefused("out_of_range", value=value, **self._ends(spec))
             if isinstance(value, str):
                 for raw, name in spec.values.items():
                     if name == value or name.lower() == value.lower():
                         return float(raw)
-                raise WriteRefused("invalid_payload", reason=f"unknown value {value!r} for {spec.name}")
-            if isinstance(value, (int, float)) and int(value) in spec.values:
+                raise WriteRefused("invalid_payload",
+                                   reason=f"unknown value {value!r} for {spec.name}, one of {self._names(spec)}")
+            # the raw value of an entry is still taken (a client of the definitions 2.x wrote ControlVariation so)
+            if isinstance(value, (int, float)) and value == int(value) and int(value) in spec.values:
                 return float(int(value))
-            raise WriteRefused("out_of_range", value=value, minimum=min(spec.values), maximum=max(spec.values))
+            raise WriteRefused("out_of_range", value=value, **self._ends(spec))
 
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise WriteRefused("invalid_payload", reason=f"expected number for {spec.name}, got {value!r}")
         return float(value)
+
+    @staticmethod
+    def _names(spec: WriteSpec) -> str:
+        return ", ".join(spec.values[raw] for raw in sorted(spec.values or {}))
+
+    @staticmethod
+    def _ends(spec: WriteSpec) -> dict[str, str]:
+        """The first and the last entry of a value list, by name, for the text of `out_of_range`."""
+        raws = sorted(spec.values or {})
+        return {"minimum": spec.values[raws[0]], "maximum": spec.values[raws[-1]]} if raws and spec.values else {}
 
     def _telegram_for(self, spec: WriteSpec, value: float) -> str:
         if self.checksum_capability == "present":
@@ -661,16 +734,25 @@ class WeishauptEngine:
         confirm: bool = False,
         correlation_id: str | None = None,
     ) -> dict[str, Any]:
-        """Execute a guarded setting write according to docs/mqtt-contract.md."""
-        key = f"{circuit}/{name}"
+        """Execute a guarded setting write according to docs/mqtt-contract.md. A setting named by the name it had
+        before a release renamed it (`renamed_from`) is the setting of its name now: `target` gives that name, and
+        `requested_as` the name of the command."""
+        asked = name
+        key = self.model.current_key(f"{circuit}/{name}") or f"{circuit}/{name}"
+        if key.split("/", 1)[0] == circuit:
+            name = key.split("/", 1)[1]
+        else:
+            key = f"{circuit}/{name}"
         base: dict[str, Any] = {
             "timestamp": _now_iso(),
             "correlation_id": correlation_id,
             "kind": "setting",
             "circuit": circuit,
             "target": name,
-            "requested": requested,
+            "requested": _echo(requested),
         }
+        if asked != name:
+            base["requested_as"] = asked
 
         msg = self.model.messages.get(key)
         if msg is None:
@@ -712,8 +794,7 @@ class WeishauptEngine:
                     "status": "confirmation_required",
                     "reason": "regulation_setting_requires_confirm",
                     "current": current_cached,
-                    "min": spec.minimum,
-                    "max": spec.maximum,
+                    **self._choices(spec),
                     "unit": spec.unit,
                 }
 
@@ -949,25 +1030,38 @@ class WeishauptEngine:
             if not isinstance(targets, list):
                 return {**base, "status": "refused", "reason": "invalid_payload", "detail": "refresh must be string or list"}
             refreshed: list[str] = []
+            # each item that could not be read, with why: none is left out without a word
+            not_refreshed: list[dict[str, Any]] = []
             for item in targets:
-                if "/" not in str(item):
+                if not isinstance(item, str) or "/" not in item:
+                    not_refreshed.append({"item": _echo(item), "reason": "invalid_payload",
+                                          "detail": "expected \"<circuit>/<message>\""})
                     continue
-                circuit, msg_name = str(item).split("/", 1)
-                msg = self.model.messages.get(f"{circuit}/{msg_name}")
+                key = self.model.current_key(item)  # a former name (`renamed_from`) is the message of now
+                msg = self.model.messages.get(key) if key else None
                 if msg is None:
+                    not_refreshed.append({"item": item, "reason": "unknown_message",
+                                          "detail": "not a message of the metadata"})
                     continue
+                circuit, msg_name = msg.circuit, msg.name
                 try:
-                    raw = await self.client.read_from_bus(circuit, msg_name)
-                except EbusdError:
+                    raw = await self._with_fallbacks(msg, self.client.read_from_bus)
+                except EbusdError as err:
+                    not_refreshed.append({"item": item, "reason": "read_failed", "detail": str(err)})
                     continue
                 valid, decoded = decode_message(msg, raw)
                 if valid:
                     self.states.setdefault(circuit, {})[msg_name] = decoded
                     self.states[circuit]["_updated"] = _now_iso()
                     refreshed.append(f"{circuit}/{msg_name}")
+                else:
+                    not_refreshed.append({"item": item, "reason": "read_failed",
+                                          "detail": "the device answered no valid value"})
             changed["refreshed"] = refreshed
 
         result: dict[str, Any] = {**base, "status": "ok", "changed": changed}
+        if "refresh" in payload and not_refreshed:
+            result["not_refreshed"] = not_refreshed
         if "sync_clock" in payload:
             if payload["sync_clock"] is not True:
                 return {**base, "status": "refused", "reason": "invalid_payload", "detail": "sync_clock must be true",

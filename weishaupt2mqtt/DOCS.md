@@ -2,7 +2,7 @@
 
 This add-on reads a Weishaupt WTC / Kromschröder WCM heating system over eBUS and publishes it on
 MQTT under `weishaupt/…`. It bundles ebusd (the build `v26.1-weishaupt.2`, not reachable from
-outside the add-on), the Weishaupt definitions `weishaupt-2.5.0` and the bridge
+outside the add-on), the Weishaupt definitions `weishaupt-3.0.1` and the bridge
 [weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt), whose README is the full manual:
 topics, writing, undoing, limits. This page covers the add-on only.
 
@@ -19,10 +19,11 @@ OS on a 64-bit ARM board with the Mosquitto broker add-on.
 - An eBUS adapter reachable **over the network**. The add-on gets no serial device.
 - The **Mosquitto broker** add-on and the MQTT integration.
 - No other ebusd on the same adapter: stop the eBUSd add-on if it uses it.
-- If you want the integration ha-weishaupt: take its version 1.5.0 or later, which is added once
-  this add-on runs (*Add integration → Weishaupt → Weishaupt2MQTT (MQTT bridge)*). Earlier
-  versions cannot create their entry with this add-on alone. An existing entry is switched from
-  its *⋮ → Reconfigure* menu.
+- If you want the integration ha-weishaupt: take its version 2.0.0 or later, which is added once
+  this add-on runs (*Add integration → Weishaupt → Weishaupt2MQTT (MQTT bridge)*). From 0.2.0 the
+  add-on bundles the definitions 3.x, which versions before 2.0.0 do not read; versions before
+  1.5.0 cannot create their entry with this add-on alone either. An existing entry is switched
+  from its *⋮ → Reconfigure* menu.
 
 ## Set up
 
@@ -35,7 +36,7 @@ OS on a 64-bit ARM board with the Mosquitto broker add-on.
    ```text
    Supervisor token detected, checking for MQTT service...
    Waiting for internal ebusd on 127.0.0.1:8888...
-   … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 2.5.0, circuits=[…], checksum=present
+   … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 3.0.1, circuits=[…], checksum=present
    ```
 
    `circuits=` lists the device codes found (`bc1`, `bc2`, `ka`, `em1`–`em3`, `fs1`–`fs3`; `ob` in

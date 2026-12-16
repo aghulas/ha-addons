@@ -34,11 +34,44 @@ METADATA_FILE = Path(__file__).parent / "metadata.json"
 # breaking changes bump the first number.
 # 2.0 scales one value: SwitchOnRuntime is in minutes with a negative divisor (-15: ebusd multiplies, value = raw x 15,
 # see WriteSpec.multiplier); the schema stays 1 and nothing else changes.
-ACCEPTED_DEFINITIONS = ">=0.6.0, <3.0"
+# 3.0 keeps schema 1 and renames or retypes: ControlVariation of the room units becomes a value list (written by
+# name), the holiday years become HolidayStartYear / HolidayEndYear (`renamed_from` on the message), and the status
+# the boiler status broadcast (`broadcast/KaStatus`) carried is decoded as a message of its own device where one sends
+# it: `ka/Status` under a system manager, with four fields renamed, and `ob/Status` on an oil boiler (`SUPERSEDED`).
+# The bridge reads 2.x and 3.x metadata alike: what changes is in the metadata it is given.
+ACCEPTED_DEFINITIONS = (0, 6), (4, 0)  # first version accepted, first version no longer accepted
+# A broadcast message that the definitions decode as a message of a device on an installation where that device is
+# there: ebusd then fills the device's message and leaves the broadcast one empty. Not a rename (`renamed_from`
+# cannot say it: the broadcast message is still the one of a boiler without a system manager), so it is held here.
+# Each entry: broadcast key -> the messages that take it over, each with its own fields.
+SUPERSEDED: dict[str, tuple[str, ...]] = {
+    "broadcast/KaStatus": ("ka/Status", "ob/Status"),
+}
+# The fields of `broadcast/KaStatus` that `ka/Status` names otherwise (definitions 3.0.0): the same bits and bytes,
+# named for what the system manager sends in them. The other fields keep their names. Under a system manager, an
+# ebusd that runs definitions before 3.0.0 decodes the manager's status as `broadcast/KaStatus`: the bridge then
+# reads it there for `ka/Status` (`Model.fallbacks`), field by field in this order, which this table vouches for.
+KASTATUS_FIELDS_UNDER_MANAGER = {
+    "flame": "boilerdemand",
+    "dhwpump": "dhwload",
+    "supplytemp": "decoupletemp",
+    "supplysettemp": "heatdemandtemp",
+}
+TAKEN_OVER_UNDER_MANAGER = ("ka/Status", "broadcast/KaStatus", KASTATUS_FIELDS_UNDER_MANAGER)
 
 ON_OFF = {"0": "off", "1": "on"}
 NAME_SEPARATOR = " – "
 WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+
+def accepts(version: str) -> bool:
+    """Whether this bridge reads the metadata of this definitions release (`ACCEPTED_DEFINITIONS`)."""
+    try:
+        parts = tuple(int(part) for part in version.split(".")[:2])
+    except ValueError:
+        return False
+    first, beyond = ACCEPTED_DEFINITIONS
+    return first <= parts < beyond
 
 
 def slug(text: str) -> str:
@@ -361,6 +394,62 @@ class Model:
         model.group_entities = _group_entities(model)
         model.setting_entities = _setting_entities(model)
         return model
+
+    def current_key(self, key: str) -> str | None:
+        """The key of a message by its key now, or by the key it had before a release renamed it (`renamed_from`):
+        `fs1/HolidayStartThird` is `fs1/HolidayStartYear` from 3.0.0 on. None for a key the metadata does not know.
+        A key that names a message now is that message, whatever another one was called before."""
+        if key in self.messages:
+            return key
+        return next((m.key for m in self.messages.values() if m.renamed_from == key), None)
+
+    def superseded(self, circuits: set[str] | list[str]) -> set[str]:
+        """The broadcast messages ebusd leaves empty on this installation (`SUPERSEDED`): those another message of
+        the metadata takes over, on a circuit that is there. Empty with metadata before 3.0.0, which has none of
+        the messages that take over."""
+        present = set(circuits)
+        return {key for key, takers in SUPERSEDED.items() if key in self.messages
+                and any(t in self.messages and self.messages[t].circuit in present for t in takers)}
+
+    def former_names(self, circuit: str, state: dict[str, Any], circuits: set[str] | list[str]) -> list[str]:
+        """The keys of a `<circuit>/state` object (`Message`, or `Message.field`) that hold a value under a name the
+        metadata no longer gives it: a message renamed (`renamed_from`), a field renamed (`renamed_from`, and the
+        four `ka/Status` fields `KASTATUS_FIELDS_UNDER_MANAGER` names), a broadcast message another one takes over
+        on this installation (`superseded`). Every other key is left alone, a message the metadata no longer knows
+        included: only what this metadata publishes under another name is named."""
+        out: list[str] = []
+        superseded = self.superseded(circuits)
+        for name, value in state.items():
+            key = f"{circuit}/{name}"
+            if key in superseded or (key not in self.messages and self.current_key(key) is not None):
+                out.append(name)
+                continue
+            message = self.messages.get(key)
+            if message is None or not isinstance(value, dict):
+                continue
+            now = {f.name for f in message.fields}
+            former = {f.renamed_from for f in message.fields if f.renamed_from}
+            if key == TAKEN_OVER_UNDER_MANAGER[0]:
+                former |= {old for old, new in TAKEN_OVER_UNDER_MANAGER[2].items() if new in now}
+            out += [f"{name}.{f}" for f in value if f in former and f not in now]
+        return out
+
+    def fallbacks(self, message: Message) -> tuple[str, ...]:
+        """Where else to read a message when ebusd does not know it (`ERR: element not found`): ebusd runs
+        definitions older than the metadata. Its former key (`renamed_from`, same values), and for `ka/Status`
+        the status broadcast an older ebusd decodes it as (`TAKEN_OVER_UNDER_MANAGER`), when its fields line up
+        with those of `ka/Status`. Read by position, published under the names of the metadata."""
+        out: list[str] = []
+        if message.renamed_from and message.renamed_from not in self.messages:
+            out.append(message.renamed_from)
+        key, broadcast, renamed = TAKEN_OVER_UNDER_MANAGER
+        if message.key == key and broadcast in self.messages:
+            theirs = self.messages[broadcast].fields
+            if len(theirs) == len(message.fields) and all(
+                    renamed.get(t.name, t.name) == o.name and t.type == o.type and t.skip == o.skip
+                    for t, o in zip(theirs, message.fields)):
+                out.append(broadcast)
+        return tuple(out)
 
     def device_of(self, message: Message) -> Device:
         return self.devices[message.device]
