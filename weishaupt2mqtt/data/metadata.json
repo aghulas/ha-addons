@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "3.1.0",
-  "commit": "5b90073",
-  "messages": 790,
-  "csv_lines": 1143,
-  "loaded_by_ebusd": 1204,
-  "sidecar_sha256": "f4d7779f292cdda05ebc99206d6266244c1b9b11772203709201dcf227588994"
+  "version": "3.1.2",
+  "commit": "bb6ddee",
+  "messages": 792,
+  "csv_lines": 1145,
+  "loaded_by_ebusd": 1206,
+  "sidecar_sha256": "7dff6ef3481d3d96ee998c124f9d8509d3bdc8a25bc77f3217d152bc93f124ce"
  },
  "languages": [
   "en",
@@ -8175,6 +8175,226 @@
       "de": "Temperatur",
       "nl": "temperatuur"
      }
+    }
+   ]
+  },
+  "ob/SensorValues": {
+   "circuit": "ob",
+   "name": "SensorValues",
+   "address": "08",
+   "device": "oil-boiler",
+   "menu": "info_sensors",
+   "kind": "live",
+   "label": {
+    "en": "Temperatures and pressures (i30, i31, i36, i37, i19, i16)",
+    "fr": "Températures et pressions (i30, i31, i36, i37, i19, i16)",
+    "de": "Temperaturen und Drücke (i30, i31, i36, i37, i19, i16)",
+    "nl": "Temperaturen en drukken (i30, i31, i36, i37, i19, i16)"
+   },
+   "description": {
+    "en": "info values i30, i31, i36, i37, i19 and i16, XRAM 0xe316 to 0xe31c",
+    "fr": "valeurs d'information i30, i31, i36, i37, i19 et i16, XRAM 0xe316 à 0xe31c",
+    "de": "Anlagenwerte i30, i31, i36, i37, i19 und i16, XRAM 0xe316 bis 0xe31c",
+    "nl": "installatiewaarden i30, i31, i36, i37, i19 en i16, XRAM 0xe316 tot 0xe31c"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "cyclic",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc-ob-third-party-reads",
+    "wtc-ob-xram-reads"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "supplytemp",
+     "type": "SCH",
+     "unit": "°C",
+     "description": {
+      "en": "flow temperature (info value i30)",
+      "fr": "température de départ (valeur d'information i30)",
+      "de": "Vorlauftemperatur (Anlagenwert i30)",
+      "nl": "vertrektemperatuur (installatiewaarde i30)"
+     },
+     "label": {
+      "en": "Flow temperature, whole degrees (i30)",
+      "fr": "Température de départ, degrés entiers (i30)",
+      "de": "Vorlauftemperatur, ganze Grad (i30)",
+      "nl": "Vertrektemperatuur, hele graden (i30)"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "fluegastemp",
+     "type": "SCH",
+     "unit": "°C",
+     "description": {
+      "en": "flue gas temperature (info value i31)",
+      "fr": "température des fumées (valeur d'information i31)",
+      "de": "Abgastemperatur (Anlagenwert i31)",
+      "nl": "rookgastemperatuur (installatiewaarde i31)"
+     },
+     "label": {
+      "en": "Flue gas temperature, whole degrees (i31)",
+      "fr": "Température des fumées, degrés entiers (i31)",
+      "de": "Abgastemperatur, ganze Grad (i31)",
+      "nl": "Rookgastemperatuur, hele graden (i31)"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "returntemp",
+     "type": "SCH",
+     "unit": "°C",
+     "description": {
+      "en": "return temperature (info value i36)",
+      "fr": "température retour (valeur d'information i36)",
+      "de": "Rücklauftemperatur (Anlagenwert i36)",
+      "nl": "teruglooptemperatuur (installatiewaarde i36)"
+     },
+     "label": {
+      "en": "Return temperature, whole degrees (i36)",
+      "fr": "Température retour, degrés entiers (i36)",
+      "de": "Rücklauftemperatur, ganze Grad (i36)",
+      "nl": "Teruglooptemperatuur, hele graden (i36)"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "combustionairtemp",
+     "type": "SCH",
+     "unit": "°C",
+     "description": {
+      "en": "combustion air temperature (info value i37)",
+      "fr": "température de l'air comburant (valeur d'information i37)",
+      "de": "Verbrennungslufttemperatur (Anlagenwert i37)",
+      "nl": "verbrandingsluchttemperatuur (installatiewaarde i37)"
+     },
+     "label": {
+      "en": "Combustion air temperature (i37)",
+      "fr": "Température de l'air comburant (i37)",
+      "de": "Verbrennungslufttemperatur (i37)",
+      "nl": "Verbrandingsluchttemperatuur (i37)"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "systempressure",
+     "type": "UCH",
+     "divisor": 10,
+     "unit": "bar",
+     "description": {
+      "en": "system pressure (info value i19); moves by 0.1 to 0.2 bar with the pump on or off, so a step of that size is no leak",
+      "fr": "pression de l'installation (valeur d'information i19) ; varie de 0,1 à 0,2 bar selon que le circulateur tourne ou non, un écart de cette taille n'est donc pas une fuite",
+      "de": "Anlagendruck (Anlagenwert i19); ändert sich um 0,1 bis 0,2 bar mit laufender oder stehender Pumpe, ein Sprung dieser Größe ist also kein Leck",
+      "nl": "installatiedruk (installatiewaarde i19); verandert 0,1 tot 0,2 bar met de pomp aan of uit, dus een sprong van die grootte is geen lek"
+     },
+     "label": {
+      "en": "System pressure (i19)",
+      "fr": "Pression de l'installation (i19)",
+      "de": "Anlagendruck (i19)",
+      "nl": "Installatiedruk (i19)"
+     },
+     "kind": "live"
+    },
+    {
+     "name": "combustionchamberpressure",
+     "type": "UCH",
+     "divisor": 10,
+     "unit": "mbar",
+     "description": {
+      "en": "combustion-chamber pressure (info value i16)",
+      "fr": "pression du foyer (valeur d'information i16)",
+      "de": "Feuerraumdruck (Anlagenwert i16)",
+      "nl": "vuurhaarddruk (installatiewaarde i16)"
+     },
+     "label": {
+      "en": "Combustion-chamber pressure (i16)",
+      "fr": "Pression du foyer (i16)",
+      "de": "Feuerraumdruck (i16)",
+      "nl": "Vuurhaarddruk (i16)"
+     },
+     "kind": "live"
+    }
+   ]
+  },
+  "ob/PumpLoad": {
+   "circuit": "ob",
+   "name": "PumpLoad",
+   "address": "08",
+   "device": "oil-boiler",
+   "menu": "info_sensors",
+   "kind": "live",
+   "label": {
+    "en": "Heating pump rating (i22)",
+    "fr": "Puissance circulateur chauffage (i22)",
+    "de": "Pumpenleistung Heizbetrieb (i22)",
+    "nl": "Pompvermogen verwarming (i22)"
+   },
+   "description": {
+    "en": "heating pump rating set value (info value i22), XRAM 0xe245: 0 with the pump off, the rating of parameter P44 just after the pump started with the burner off",
+    "fr": "consigne de puissance du circulateur de chauffage (valeur d'information i22), XRAM 0xe245 : 0 circulateur arrêté, la puissance du paramètre P44 juste après le démarrage du circulateur, brûleur arrêté",
+    "de": "Sollwert der Leistung der Heizungspumpe (Anlagenwert i22), XRAM 0xe245: 0 bei ausgeschalteter Pumpe, die Leistung von Parameter P44 kurz nach dem Anlaufen der Pumpe bei ausgeschaltetem Brenner",
+    "nl": "gewenst vermogen van de verwarmingspomp (installatiewaarde i22), XRAM 0xe245: 0 met de pomp uit, het vermogen van parameter P44 net na het starten van de pomp met de brander uit"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "cyclic",
+   "poll_basis": "default",
+   "evidence": [
+    "wtc-ob-third-party-reads",
+    "wtc-ob-history-statistics"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "UCH",
+     "unit": "%",
+     "label": {
+      "en": "Heating pump rating (i22)",
+      "fr": "Puissance circulateur chauffage (i22)",
+      "de": "Pumpenleistung Heizbetrieb (i22)",
+      "nl": "Pompvermogen verwarming (i22)"
+     },
+     "kind": "live"
     }
    ]
   },
