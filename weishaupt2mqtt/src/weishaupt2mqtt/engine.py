@@ -40,9 +40,10 @@ from .writes import WriteSpec, capability, linked, write_specs
 _LOGGER = logging.getLogger(__name__)
 PROBE_SETTING = "ka/BlockingTime"
 # Device types of the boiler automats (`devices[].type` of the metadata): nothing is ever written to them, whatever
-# the definitions or ebusd allow. `boiler_circuits` of the engine are their circuits, and always these three.
-BOILER_TYPES = frozenset({"boiler", "oil_boiler"})
-BOILER_CIRCUITS = frozenset({"bc1", "bc2", "ob"})
+# the definitions or ebusd allow. `boiler_circuits` of the engine are their circuits, and always these five: the gas
+# boilers WTC-GB, the oil boiler WTC-OB, the gas automats of the WTC-A series (`gas_boiler_a`, definitions 3.1).
+BOILER_TYPES = frozenset({"boiler", "oil_boiler", "gas_boiler_a"})
+BOILER_CIRCUITS = frozenset({"bc1", "bc2", "ob", "ga12", "ga315"})
 CLOCK_KEY = "broadcast/Datetime"
 CLOCK_REGISTER = "fe:0700"  # key of the clock broadcast in the write guard
 CLOCK_QUIET = 1.0  # seconds before second 00 during which the reading loop sends nothing to ebusd
@@ -82,7 +83,11 @@ def _parse_scalar(field: Field, raw_text: str) -> Any:
         num = float(text)
     except ValueError:
         return text
+    # `absent` first (the value the device sends for no sensor), then `absent_below` (a value below it is none sent;
+    # one equal to it is a reading)
     if field.absent is not None and abs(num - field.absent) < 1e-6:
+        return None
+    if field.absent_below is not None and num < field.absent_below:
         return None
     if num.is_integer() and (field.divisor is None or field.divisor == 1 or field.divisor < 0) and (field.step is None or field.step >= 1):
         return int(num)
@@ -145,6 +150,7 @@ class WeishauptEngine:
         self.info: EbusdInfo | None = None
         self.present_circuits: list[str] = []  # circuits ebusd can read (it holds their definitions)
         self.waiting_circuits: list[str] = []  # circuits ebusd lists but cannot read yet
+        self._status_unread: list[str] = []  # status messages not read: a manager with an automat of its own status
         self.own_address: str | None = None
         self.checksum_capability: str = "unknown"
         self.specs: dict[str, WriteSpec] = {}
@@ -285,6 +291,12 @@ class WeishauptEngine:
         taken = {self.model.address_of(circuit) for circuit in self.present_circuits}
         waiting = [circuit for circuit in listed
                    if circuit not in self.present_circuits and self.model.address_of(circuit) not in taken]
+        unread = sorted(self.model.status_not_established(self.present_circuits))
+        if unread and unread != self._status_unread:
+            _LOGGER.warning("A system manager and a boiler automat with a status of its own are on the bus: ebusd "
+                            "decodes the manager's status broadcast with the boiler's meaning. This combination is not "
+                            "established; %s not read", ", ".join(unread))
+        self._status_unread = unread
         if waiting != self.waiting_circuits:
             if waiting:
                 _LOGGER.info("ebusd lists %s but holds no definitions of them yet (its scan of the device has not "

@@ -43,9 +43,10 @@ ACCEPTED_DEFINITIONS = (0, 6), (4, 0)  # first version accepted, first version n
 # A broadcast message that the definitions decode as a message of a device on an installation where that device is
 # there: ebusd then fills the device's message and leaves the broadcast one empty. Not a rename (`renamed_from`
 # cannot say it: the broadcast message is still the one of a boiler without a system manager), so it is held here.
-# Each entry: broadcast key -> the messages that take it over, each with its own fields.
+# Each entry: broadcast key -> the messages that take it over, each with its own fields. From the definitions 3.1 the
+# gas automats of the WTC-A series (`ga12`, `ga315`, one of them loaded at 08) take it over too.
 SUPERSEDED: dict[str, tuple[str, ...]] = {
-    "broadcast/KaStatus": ("ka/Status", "ob/Status"),
+    "broadcast/KaStatus": ("ka/Status", "ob/Status", "ga12/Status", "ga315/Status"),
 }
 # The fields of `broadcast/KaStatus` that `ka/Status` names otherwise (definitions 3.0.0): the same bits and bytes,
 # named for what the system manager sends in them. The other fields keep their names. Under a system manager, an
@@ -58,6 +59,12 @@ KASTATUS_FIELDS_UNDER_MANAGER = {
     "supplysettemp": "heatdemandtemp",
 }
 TAKEN_OVER_UNDER_MANAGER = ("ka/Status", "broadcast/KaStatus", KASTATUS_FIELDS_UNDER_MANAGER)
+# The status the system manager broadcasts from f1 (`ka/Status`) and the boiler automats whose file defines a status
+# of its own for the same telegram (`ob/Status` from 2.4.0, `ga12/Status` and `ga315/Status` from 3.1). ebusd keeps
+# one of them: on a bus with the manager and such an automat it loads the automat's file first and refuses
+# `ka/Status` (the last message of `15.w.ka` from 3.1; up to 3.0.2 the manager's file stopped there). The manager's
+# status then comes as the automat's message, with the boiler's meaning: neither is read (`Model.superseded`).
+OWN_STATUS_UNDER_MANAGER = ("ka/Status", ("ob/Status", "ga12/Status", "ga315/Status"))
 
 ON_OFF = {"0": "off", "1": "on"}
 NAME_SEPARATOR = " – "
@@ -99,6 +106,9 @@ class Field:
     description: dict[str, str] | None = None  # the translated comment of the definitions (shown by the panel)
     absent: float | None = None  # the value the device sends when the sensor is not fitted, when the metadata says
     renamed_from: str | None = None  # the field's former name, when a release renamed it (definitions 0.6.0 and later)
+    # a value strictly below it means the device sent none (a value that varies, so `absent` cannot name it), when the
+    # metadata says (definitions 3.0.2 and later: `roomtemp` of `HcMode`, -50.0)
+    absent_below: float | None = None
 
     @property
     def shown(self) -> bool:
@@ -404,12 +414,26 @@ class Model:
         return next((m.key for m in self.messages.values() if m.renamed_from == key), None)
 
     def superseded(self, circuits: set[str] | list[str]) -> set[str]:
-        """The broadcast messages ebusd leaves empty on this installation (`SUPERSEDED`): those another message of
-        the metadata takes over, on a circuit that is there. Empty with metadata before 3.0.0, which has none of
-        the messages that take over."""
+        """The status messages not read on this installation. The broadcast messages ebusd leaves empty
+        (`SUPERSEDED`): those another message of the metadata takes over, on a circuit that is there. And under a
+        system manager with a boiler automat that has a status of its own (`OWN_STATUS_UNDER_MANAGER`): ebusd
+        refuses `ka/Status` and gives the manager's status to the automat's message, decoded with the boiler's
+        meaning; neither is the state of its device. Empty with metadata before 3.0.0, which has none of these
+        messages."""
         present = set(circuits)
-        return {key for key, takers in SUPERSEDED.items() if key in self.messages
-                and any(t in self.messages and self.messages[t].circuit in present for t in takers)}
+        out = {key for key, takers in SUPERSEDED.items() if key in self.messages
+               and any(t in self.messages and self.messages[t].circuit in present for t in takers)}
+        return out | self.status_not_established(present)
+
+    def status_not_established(self, circuits: set[str] | list[str]) -> set[str]:
+        """`ka/Status` and the status of a boiler automat (`OWN_STATUS_UNDER_MANAGER`) where both circuits are
+        there: no installation of that kind is on record, and ebusd keeps one message for the telegram of both."""
+        present = set(circuits)
+        manager, automats = OWN_STATUS_UNDER_MANAGER
+        if manager not in self.messages or self.messages[manager].circuit not in present:
+            return set()
+        theirs = {k for k in automats if k in self.messages and self.messages[k].circuit in present}
+        return theirs | {manager} if theirs else set()
 
     def former_names(self, circuit: str, state: dict[str, Any], circuits: set[str] | list[str]) -> list[str]:
         """The keys of a `<circuit>/state` object (`Message`, or `Message.field`) that hold a value under a name the
@@ -465,19 +489,18 @@ class Model:
 
         Two devices of the metadata may answer at one address (from 2.4.0 the gas boiler `bc1` and the oil boiler
         `ob`, both at `08`): ebusd loads the file of one of them, chosen by the identification the device gives.
-        `loaded` maps an address to the circuits of the files ebusd loaded for it (`loaded_circuits`); where it
-        names one of the circuits that share the address, only the device of that circuit is present there. An
-        address with no loaded file yet keeps every device that may answer at it."""
-        shared = Counter(c.address for d in self.devices.values() for c in d.circuits)
+        `loaded` maps an address to the circuits of the files ebusd loaded for it (`loaded_circuits`). Where ebusd
+        names a file at an address, only the devices of the circuits of that file are present there: a device counts
+        only when ebusd loaded the file of its circuit at its address. At `08` that file may be upstream's `hc`,
+        which ebusd loads for an automat software the definitions have no file of: no device of the metadata is
+        present there then. An address with no file named yet keeps every device that may answer at it; the
+        engine then takes a circuit only once ebusd holds definitions of it (`find`)."""
 
         def answers(c: Circuit) -> bool:
             if c.address not in slave_addresses:
                 return False
-            if shared[c.address] < 2 or not loaded:
-                return True
-            here = loaded.get(c.address) or set()
-            rivals = {o.circuit for d in self.devices.values() for o in d.circuits if o.address == c.address}
-            return c.circuit in here or not (here & rivals)
+            here = (loaded or {}).get(c.address)
+            return c.circuit in here if here else True
 
         present = {key: device for key, device in self.devices.items() if any(answers(c) for c in device.circuits)}
         if present:
@@ -507,7 +530,8 @@ def _message(key: str, data: dict[str, Any]) -> Message:
     fields = tuple(
         Field(f["name"], f["type"], index, f.get("kind", data["kind"]), f.get("label"), f.get("unit"),
               f.get("divisor"), f.get("values"), f.get("value_labels"), bool(f.get("skip")), bool(f.get("guard")),
-              f.get("min"), f.get("max"), f.get("step"), f.get("description"), f.get("absent"), f.get("renamed_from"))
+              f.get("min"), f.get("max"), f.get("step"), f.get("description"), f.get("absent"), f.get("renamed_from"),
+              f.get("absent_below"))
         for index, f in enumerate(data["fields"]))
     write = data.get("write")
     conditions = None if write is None else WriteConditions(
@@ -575,19 +599,33 @@ def _value_entities(model: Model) -> tuple[ValueEntity, ...]:
             name = label if single or not message.compose else composed
             drafts.append([message, fld, single, name, composed])
     device_type = {m.key: model.device_of(m).type for m in model.messages.values()}
+    scope = _name_scopes(model)
     # a field whose name is already used on its device is prefixed with the label of its message
     for _ in range(2):
-        used = Counter((message.device, name["en"]) for message, _, _, name, _ in drafts)
+        used = Counter((scope[message.circuit], name["en"]) for message, _, _, name, _ in drafts)
         for draft in drafts:
             message, _, single, name, composed = draft
-            if used[(message.device, name["en"])] > 1 and not single:
+            if used[(scope[message.circuit], name["en"])] > 1 and not single:
                 draft[3] = composed
     entities = []
     for message, fld, single, name, _ in drafts:
         key = f"{device_type[message.key]}_{message.name.lower()}" + ("" if single else f"_{fld.name.lower()}")
         entities.append(ValueEntity(message, fld, key, name))
-    _check_unique(entities)
+    _check_unique(entities, scope)
     return tuple(entities)
+
+
+def _name_scopes(model: Model) -> dict[str, str]:
+    """Circuit -> where the names of its values must be unique: its device, or the circuit alone where another
+    circuit of the device is at the same address. Those are files of which ebusd loads one (`gas_boiler_a`: `ga12`
+    or `ga315` at 08, definitions 3.1), never on the bus together; the circuits of the system manager (`ka` at 15,
+    `em1` at 50) are, and share one scope."""
+    out: dict[str, str] = {}
+    for device in model.devices.values():
+        at = Counter(c.address for c in device.circuits)
+        for c in device.circuits:
+            out[c.circuit] = f"{device.id}/{c.circuit}" if at[c.address] > 1 else device.id
+    return out
 
 
 def single_setting(message: Message) -> Field | None:
@@ -625,18 +663,19 @@ def _group_entities(model: Model) -> tuple[GroupEntity, ...]:
             continue
         prefix = "program" if group.family == "program" else model.devices[group.device].type
         entities.append(GroupEntity(group, f"{prefix}_{group.id}", group.label))
-    _check_unique(entities)
+    _check_unique(entities, _name_scopes(model))
     return tuple(entities)
 
 
-def _check_unique(entities) -> None:
+def _check_unique(entities, scope: dict[str, str]) -> None:
     names: dict[str, dict[str, str]] = {}
     for entity in entities:
         known = names.setdefault(entity.translation_key, entity.name)
         if known != entity.name:
             raise ValueError(f"translation key {entity.translation_key}: {known} and {entity.name}")
     per_device = Counter(
-        ((e.message.device if isinstance(e, ValueEntity) else e.group.device), e.name["en"]) for e in entities)
+        ((scope.get(e.message.circuit, e.message.device) if isinstance(e, ValueEntity)
+          else scope.get(e.group.circuit, e.group.device)), e.name["en"]) for e in entities)
     twice = [key for key, count in per_device.items() if count > 1]
     if twice:
         raise ValueError(f"names used twice on a device: {twice}")
