@@ -2,7 +2,7 @@
 
 This add-on reads a Weishaupt WTC / Kromschröder WCM heating system over eBUS and publishes it on
 MQTT under `weishaupt/…`. It bundles ebusd (the build `v26.1-weishaupt.2`, not reachable from
-outside the add-on), the Weishaupt definitions `weishaupt-3.2.1` and the bridge
+outside the add-on), the Weishaupt definitions `weishaupt-3.2.3` and the bridge
 [weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt), whose README is the full manual:
 topics, writing, undoing, limits. This page covers the add-on only.
 
@@ -23,8 +23,8 @@ OS on a 64-bit ARM board with the Mosquitto broker add-on.
   this add-on runs (*Add integration → Weishaupt → Weishaupt2MQTT (MQTT bridge)*). From 0.2.0 the
   add-on bundles the definitions 3.x, which versions before 2.0.0 do not read; versions before
   1.5.0 cannot create their entry with this add-on alone either. An existing entry is switched
-  from its *⋮ → Reconfigure* menu. From 0.4.0 the add-on bundles the definitions 3.2.1: update it
-  before the integration 2.3.0, or together (see [Definitions 3.2](#definitions-32)).
+  from its *⋮ → Reconfigure* menu. From 0.4.0 the add-on bundles the definitions 3.2 (3.2.3 from
+  0.4.1): update it before the integration 2.3.0, or together (see [Definitions 3.2](#definitions-32)).
 
 ## Set up
 
@@ -37,7 +37,7 @@ OS on a 64-bit ARM board with the Mosquitto broker add-on.
    ```text
    Supervisor token detected, checking for MQTT service...
    Waiting for internal ebusd on 127.0.0.1:8888...
-   … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 3.2.1, circuits=[…], checksum=present
+   … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 3.2.3, circuits=[…], checksum=present
    ```
 
    `circuits=` lists the device codes found (`bc1`, `bc2`, `ka`, `em1`–`em3`, `fs1`–`fs3`; `ob` in
@@ -71,7 +71,7 @@ counters are read once an hour, live values every 15 to 60 s.
 | `mqtt_username`, `mqtt_password` | *(empty)* | Empty: taken from the Mosquitto broker add-on. |
 | `base_topic` | `weishaupt` | First level of every topic. |
 | `writes_enabled` | `false` | Start value of the user-level write switch: room and hot-water setpoints, weekly programs. |
-| `installer_writes_enabled` | `false` | Start value of the installer-level write switch (heating curve, limits, holiday dates, cascade…). Acts only with `writes_enabled` on; each command must also carry `"confirm": true`. Counts only until the first change at run time (below). |
+| `installer_writes_enabled` | `false` | Start value of the installer-level write switch (heating curve, limits, holiday dates, cascade…). Acts only with `writes_enabled` on; each command must also carry `"confirm": true`. A change at run time lasts until the next start (below). |
 | `allow_stock_ebusd` | `false` | Only with `ebusd_external` and an official ebusd. No effect with the bundled one. |
 | `max_writes_per_hour` | `30` | Hourly write budget, 1 to 200. |
 | `clock_sync_enabled` | `false` | `true`: every 30 minutes (first time 30 minutes after the start) the bridge sets the date and time of the whole installation from the clock of Home Assistant's machine, at second 00 of a minute. It is a write: it also needs `writes_enabled`, and counts in the hourly budget. Sending was not checked on a bus in 0.1.4: watch the time on a room unit after the first one. Each attempt is on `weishaupt/bridge/journal` (`"kind": "clock"`). **Up to 0.1.3 this option stopped all reading: update before switching it on.** |
@@ -80,9 +80,17 @@ counters are read once an hour, live values every 15 to 60 s.
 | `log_level` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR`. |
 
 The two write switches can be changed while the add-on runs (the **Writes** switch of the
-integration, or a message on `weishaupt/bridge/config/set`). The add-on keeps the last state in
-its data folder, and **that state wins over the two options at the next start**:
-`weishaupt/bridge/info` shows what is in force. Switching the integration's **Writes** off also
+integration, or a message on `weishaupt/bridge/config/set`), until the next start: **at each
+start the two options decide**, whatever was switched while the add-on ran.
+`weishaupt/bridge/info` shows what is in force. Up to 0.4.0 the add-on kept a switch changed at
+run time in its data folder, and that stored state won over the options at the next start: a
+**Writes** switch turned on once stayed on after a restart or an update, even with
+`writes_enabled: false`. 0.4.1 takes it out of the data folder at start and no longer stores it;
+after updating, check that `bridge/info` → `writes.enabled` reads what the option says.
+A command published **retained** on `weishaupt/bridge/config/set` (or any other command topic) is
+not carried out either: up to 0.4.0 the broker delivered it again at each start of the add-on,
+which turned writes on again; from 0.4.1 it is cleared from the broker, with a warning in the log.
+Publish commands without `retain`. Switching the integration's **Writes** off also
 switches the installer level off; to switch it on again, publish
 `{"installer_writes_enabled": true}` on `weishaupt/bridge/config/set` (*Developer tools → Actions
 → `mqtt.publish`*).
@@ -105,6 +113,15 @@ those two sensors until it is updated.
 
 Under a system manager with a WTC-OB or a WTC-A, the manager's status (`ka/Status`) is now read
 and the boiler's own is left out; the warning that this combination is not established goes.
+
+The add-on 0.4.1 bundles 3.2.3, which changes two things since 3.2.1. On a gas boiler of the WTC-A
+series with automat software 03.15 (`ga315`), `SupplyMinTemp` (P30) and `OutsideTempCorrection`
+(P20) are now read correctly: up to 3.2.2 their request had one byte too many, and the boiler
+answered with a value that was not the parameter's (`-` for P30, −1 for P20). And the file of the
+WRSol solar controller (`tem/15..sol.SW2522`) is gone: it held nothing but an identification read
+ebusd refused as a duplicate, so after the scan of a WRSol ebusd logs `unable to load scan config
+15 … element not found`, as for any device without a file. Nothing else of what the bridge
+publishes changes.
 
 ## Stop, update, go back
 

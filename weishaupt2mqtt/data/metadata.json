@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "3.2.1",
-  "commit": "5d8fbfd",
+  "version": "3.2.3",
+  "commit": "31e37f5",
   "messages": 796,
   "csv_lines": 1149,
   "loaded_by_ebusd": 1211,
