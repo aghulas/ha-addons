@@ -1,5 +1,5 @@
 name: Weishaupt2MQTT
-version: "0.4.1"
+version: "0.4.2"
 slug: weishaupt2mqtt
 description: All-in-one Weishaupt eBUS to functional MQTT bridge (bundles ebusd, definitions, and write guards)
 url: https://github.com/aghulas/weishaupt2mqtt
@@ -31,6 +31,7 @@ options:
   clock_sync_enabled: false
   report_raw_reads: false
   room_unit_modules: ""
+  scan_addresses: "08"
   log_level: "INFO"
 schema:
   ebusd_external: bool
@@ -50,4 +51,5 @@ schema:
   clock_sync_enabled: bool
   report_raw_reads: bool
   room_unit_modules: str?
+  scan_addresses: str?
   log_level: "list(DEBUG|INFO|WARNING|ERROR)"

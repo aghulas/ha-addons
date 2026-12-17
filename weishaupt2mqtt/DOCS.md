@@ -37,6 +37,7 @@ OS on a 64-bit ARM board with the Mosquitto broker add-on.
    ```text
    Supervisor token detected, checking for MQTT service...
    Waiting for internal ebusd on 127.0.0.1:8888...
+   Address 08: definitions loaded, no scan needed.
    … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 3.2.3, circuits=[…], checksum=present
    ```
 
@@ -48,6 +49,8 @@ OS on a 64-bit ARM board with the Mosquitto broker add-on.
    `circuits_waiting` of `weishaupt/bridge/info`. Lines
    `[bus error] unable to open …` every few seconds mean ebusd does not reach the adapter.
    `ERROR: EBUS_DEVICE is required unless EBUSD_EXTERNAL=true` means step 1 was skipped.
+   `Address 08: no definitions loaded yet, scanned: …` is normal for a boiler that nothing else on
+   the bus addresses, such as a lone WTC-OB (see [Finding the boiler](#finding-the-boiler)).
 4. *Settings → Devices & services → MQTT → Configure → Listen to a topic*, `weishaupt/#`:
    `weishaupt/bridge/state` reads `online`, `weishaupt/bridge/info` lists the circuits, and one
    `weishaupt/<circuit>/state` per device follows. The first full pass over all settings and
@@ -77,6 +80,7 @@ counters are read once an hour, live values every 15 to 60 s.
 | `clock_sync_enabled` | `false` | `true`: every 30 minutes (first time 30 minutes after the start) the bridge sets the date and time of the whole installation from the clock of Home Assistant's machine, at second 00 of a minute. It is a write: it also needs `writes_enabled`, and counts in the hourly budget. Sending was not checked on a bus in 0.1.4: watch the time on a room unit after the first one. Each attempt is on `weishaupt/bridge/journal` (`"kind": "clock"`). **Up to 0.1.3 this option stopped all reading: update before switching it on.** |
 | `report_raw_reads` | `false` | `true`: the bundled ebusd starts with `--enablehex`, so that the installation report (asked by the companion's *Prepare an installation report*) can also read, as raw bytes, the requests of its fixed list that no definition covers yet. Reads only; the bridge sends nothing else as `hex`, but any other program on the add-on's loopback could. No effect with `ebusd_external`. Without it the report keeps the reads through definitions and says the others were not possible. |
 | `room_unit_modules` | *(empty)* | For the regulation descriptor (`weishaupt/bridge/descriptor`) only: which heating module drives the circuit of each room unit, by circuit, for example `fs2=em2,fs3=em3`. A fact of your installation; empty, each device is described on its own. Changes neither reads nor writes. |
+| `scan_addresses` | `08` | Addresses the add-on has ebusd scan once at start when no definitions are loaded there yet, comma-separated (`08,18`). Empty: none, ebusd finds devices by itself only. A scan reads the identification; nothing is written. No effect with `ebusd_external`. See [Finding the boiler](#finding-the-boiler). |
 | `log_level` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR`. |
 
 The two write switches can be changed while the add-on runs (the **Writes** switch of the
@@ -94,6 +98,34 @@ Publish commands without `retain`. Switching the integration's **Writes** off al
 switches the installer level off; to switch it on again, publish
 `{"installer_writes_enabled": true}` on `weishaupt/bridge/config/set` (*Developer tools → Actions
 → `mqtt.publish`*).
+
+## Finding the boiler
+
+ebusd loads the definitions of a device once it has scanned it (read its identification). It
+scans the devices it has seen on the bus, and for that it starts by asking the bus which
+participants exist. A boiler that nothing else on the bus addresses is never seen: a WTC-OB alone,
+without system manager or room unit, only broadcasts its status, and its automat at `08` got no
+definitions. The bridge then lists no boiler.
+
+From 0.4.2 the add-on checks, about half a minute after the start, that definitions are loaded at
+each address of `scan_addresses` (`08`, the boiler, by default). Where none are, it has ebusd scan
+that address once; the answer makes the boiler known and ebusd loads its file within seconds. On an
+installation where the boiler was already found, the log says `definitions loaded, no scan
+needed` and nothing is sent. Nothing else changes: ebusd is still started with `--scanconfig`, so
+it keeps asking the bus which participants exist.
+
+Why not `--scanconfig=08`, the setting the release notes give for an ebusd of your own: in ebusd
+it does not add `08` to the start, it replaces the question to the bus by a scan of `08` alone.
+Devices that make themselves known only by answering that question (room units, heating modules
+on some installations) would then never be scanned, and lose their definitions. On a simulated bus
+of the test installation where nothing else addresses them, `--scanconfig=08` lost the two room
+units that make themselves known that way; `--scanconfig` plus this scan kept them. The scan has to come early: ebusd stops scanning new devices some
+minutes after its start, so a `scan 08` sent by hand later returns the identification but loads
+no file. That is why the add-on does it at start, and why a restart of the add-on is the way to
+retry.
+
+A second boiler of a cascade at `18`, or a device elsewhere that is not found: add its address,
+for example `08,18`. Empty the option to switch the check off.
 
 ## Writing, in short
 
