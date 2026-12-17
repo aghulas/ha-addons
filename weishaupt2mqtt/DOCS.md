@@ -2,7 +2,7 @@
 
 This add-on reads a Weishaupt WTC / Kromschröder WCM heating system over eBUS and publishes it on
 MQTT under `weishaupt/…`. It bundles ebusd (the build `v26.1-weishaupt.2`, not reachable from
-outside the add-on), the Weishaupt definitions `weishaupt-3.3.0` and the bridge
+outside the add-on), the Weishaupt definitions `weishaupt-3.4.0` and the bridge
 [weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt), whose README is the full manual:
 topics, writing, undoing, limits. This page covers the add-on only.
 
@@ -24,8 +24,8 @@ OS on a 64-bit ARM board with the Mosquitto broker add-on.
   add-on bundles the definitions 3.x, which versions before 2.0.0 do not read; versions before
   1.5.0 cannot create their entry with this add-on alone either. An existing entry is switched
   from its *⋮ → Reconfigure* menu. From 0.4.0 the add-on bundles the definitions 3.2 (3.2.3 from
-  0.4.1; 3.3.0 from 0.4.2): update it before the integration 2.3.0, or together (see [Definitions 3.2](#definitions-32));
-  for the definitions 3.3.0, the integration 2.3.2.
+  0.4.1; 3.3.0 from 0.4.2; 3.4.0 from 0.4.3): update it before the integration 2.3.0, or together (see [Definitions 3.2](#definitions-32));
+  for the definitions 3.3.0, the integration 2.3.2; for 3.4.0, 2.4.0.
 
 ## Set up
 
@@ -39,12 +39,12 @@ OS on a 64-bit ARM board with the Mosquitto broker add-on.
    Supervisor token detected, checking for MQTT service...
    Waiting for internal ebusd on 127.0.0.1:8888...
    Address 08: definitions loaded, no scan needed.
-   … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 3.3.0, circuits=[…], checksum=present
+   … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 3.4.0, circuits=[…], checksum=present
    ```
 
    `circuits=` lists the device codes found (`bc1`, `bc2`, `ka`, `em1`–`em3`, `fs1`–`fs3`; `ob` in
    place of `bc1` for an oil boiler WTC-OB, read only; from 0.4.2 `bc3`, `bc4` and `em4`–`em8` on
-   larger cascades).
+   larger cascades; from 0.4.3 `sol` for a WRSol solar controller, read only).
    `circuits=['broadcast']` alone with `checksum=unknown` means no device was found yet. A line
    `ebusd lists [...] but holds no definitions of them yet` names the devices ebusd has heard but
    not identified: they are read as soon as ebusd's scan gets through, and are listed meanwhile on
@@ -162,6 +162,14 @@ The add-on 0.4.2 bundles 3.3.0 and the bridge 0.4.2: a cascade of up to four gas
 modules 4 to 8 at `53` to `57`, `em4` to `em8`, their settings read only). They are read and
 published as the others; nothing is ever written to a boiler. Everything 3.2.3 published stays
 as it was. The integration reads them from 2.3.2.
+
+The add-on 0.4.3 bundles 3.4.0 and the bridge 0.4.3: the WRSol 2.0 solar controller (software
+2522) is now read, with a file that loads after a scan (`tem/15..sol.SW2522`, circuit `sol`,
+at `15`): buffer top and bottom, collector and its daily maximum, partial and total yield, collector
+pump hours, on `weishaupt/sol/state`. Nothing is written to it. The bridge also reads, every hour,
+the counters the definitions give no polling class: the boilers' `BurnerServiceHours` appears on
+`bc1/state` and `bc2/state`. Everything 3.3.0 published stays as it was. The integration shows the
+WRSol from 2.4.0.
 
 ## Stop, update, go back
 

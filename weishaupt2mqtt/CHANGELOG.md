@@ -4,6 +4,18 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.4.3
+
+- **Definitions 3.4.0 and bridge 0.4.3: the WRSol 2.0 solar controller.** A WRSol with software
+  2522 at `15` (manufacturer TEM) is read with the file `tem/15..sol.SW2522`: buffer top and
+  bottom, collector and collector maximum every minute, partial yield (kWh), total yield (MWh) and
+  collector pump hours every hour, on `weishaupt/sol/state`. Read only: a command on `sol/set` is
+  refused. Use the integration 2.4.0 with it to see it as a device.
+- **Counters with no polling class are read.** The bridge 0.4.3 reads every hour the counters the
+  definitions give no class: the WRSol's three above, and the boilers' `BurnerServiceHours`, which
+  0.4.2 never read and now appears on `bc1/state` and `bc2/state`.
+- ebusd `v26.1-weishaupt.2` as before; `scan_addresses` as before.
+
 ## 0.4.2
 
 A boiler that nothing else on the bus addresses is now found without any setting: a WTC-OB alone
