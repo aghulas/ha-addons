@@ -4,6 +4,14 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.5.1
+
+- **Definitions 3.8.0** (compatible with 3.7.0), checked by SHA-256 against the release's
+  `sha256sums-3.8.0.txt` (archive `23cdc22c…`, metadata `007d2474…`; 973 messages): the WRSol's
+  solar pump speed `CollectorPumpSpeed` on `wrsol/state`, and the WTC-OB oil automat's own warning
+  and fault list, which labels its fault history. The integration 2.5.0 reads both.
+- **Bridge 0.4.6**: the same code as 0.4.5, ready for 3.8.0.
+
 ## 0.5.0
 
 - **USB adapters.** The add-on asks for the serial devices (`uart: true`), so a USB adapter
