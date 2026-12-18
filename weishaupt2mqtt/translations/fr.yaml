@@ -1,0 +1,64 @@
+configuration:
+  ebusd_external:
+    name: Utiliser un ebusd externe
+    description: "Ne pas démarrer l'ebusd intégré ; utiliser celui de ebusd_host et ebusd_port, qui doit avoir chargé les mêmes définitions."
+  ebus_device:
+    name: Adaptateur eBUS (chaîne de périphérique ebusd)
+    description: "L'adaptateur sous la forme --device d'ebusd, pour un adaptateur réseau (ens:<adresse>:9999). Accepte aussi un chemin USB (enh:/dev/serial/by-id/...), que Home Assistant ne vérifie pas au démarrage : à utiliser pour un adaptateur qui apparaît tard. Prime sur l'adaptateur USB ci-dessous. Laisser les deux vides pour la découverte mDNS."
+  ebus_usb_device:
+    name: Adaptateur eBUS USB
+    description: "Un adaptateur USB ou série, utilisé quand le champ adaptateur eBUS ci-dessus est vide. Le module l'attend jusqu'à 60 s au démarrage et utilise son nom /dev/serial/by-id."
+  ebus_usb_protocol:
+    name: Protocole de l'adaptateur USB
+    description: "Comment ebusd parle à l'adaptateur USB : enhanced (la plupart des adaptateurs actuels, passé en enh:<chemin>) ou standard (protocole simple)."
+  ebusd_address:
+    name: Adresse propre d'ebusd
+    description: "Adresse d'ebusd sur le bus. Garder 31."
+  ebusd_host:
+    name: Hôte d'ebusd
+    description: "Où ebusd répond. Laisser 127.0.0.1 avec l'ebusd intégré."
+  ebusd_port:
+    name: Port d'ebusd
+    description: "Port de commande d'ebusd. Laisser 8888 avec l'ebusd intégré ; il n'est jamais ouvert hors du module."
+  mqtt_host:
+    name: Broker MQTT
+    description: "Adresse du broker. core-mosquitto pour le module Mosquitto broker."
+  mqtt_port:
+    name: Port MQTT
+    description: "Port du broker. Pas de TLS."
+  mqtt_username:
+    name: Utilisateur MQTT
+    description: "Vide : repris du module Mosquitto broker."
+  mqtt_password:
+    name: Mot de passe MQTT
+    description: "Vide : repris du module Mosquitto broker."
+  base_topic:
+    name: Topic de base
+    description: "Premier niveau de chaque topic."
+  writes_enabled:
+    name: Écritures utilisateur au démarrage
+    description: "Valeur de départ de l'interrupteur d'écriture utilisateur : consignes d'ambiance et d'eau chaude, programmes hebdomadaires."
+  installer_writes_enabled:
+    name: Écritures installateur au démarrage
+    description: "Valeur de départ de l'interrupteur d'écriture installateur. N'agit qu'avec les écritures utilisateur actives ; chaque commande doit aussi porter confirm."
+  allow_stock_ebusd:
+    name: Accepter un ebusd officiel
+    description: "Seulement avec un ebusd externe de version officielle. Sans effet avec l'ebusd intégré."
+  max_writes_per_hour:
+    name: Écritures par heure
+    description: "Budget d'écritures par heure, de 1 à 200."
+  clock_sync_enabled:
+    name: Régler l'horloge de l'installation
+    description: "Toutes les 30 minutes, régler la date et l'heure de l'installation sur l'horloge de Home Assistant. C'est une écriture : il faut les écritures utilisateur."
+  report_raw_reads:
+    name: Lectures brutes pour le rapport d'installation
+    description: "Démarrer l'ebusd intégré avec --enablehex, pour que le rapport d'installation lise les requêtes qu'aucune définition ne couvre. Lectures seulement."
+  room_unit_modules:
+    name: Module de chauffage de chaque commande d'ambiance
+    description: "Pour le descripteur de régulation seulement, par exemple fs2=em2,fs3=em3. Ne change ni les lectures ni les écritures."
+  scan_addresses:
+    name: Adresses à scanner au démarrage
+    description: "Adresses qu'ebusd scanne une fois au démarrage quand aucune définition n'y est encore chargée, séparées par des virgules. Vide : aucune."
+  log_level:
+    name: Niveau de journal
+    description: "Niveau du journal du pont."

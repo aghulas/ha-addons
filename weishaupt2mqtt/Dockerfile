@@ -60,6 +60,11 @@ RUN set -e; \
 RUN pip install --no-cache-dir .
 
 COPY docker/run.sh /run.sh
-RUN chmod +x /run.sh
+COPY docker/healthcheck.sh /healthcheck.sh
+RUN chmod +x /run.sh /healthcheck.sh
+
+# Healthy while starting (up to about two minutes: ebusd's port, its first scan, the scan of scan_addresses) and
+# while the bundled ebusd answers on its loopback port; never tied to the bus signal. See docker/healthcheck.sh.
+HEALTHCHECK --interval=60s --timeout=15s --start-period=180s --retries=3 CMD ["/healthcheck.sh"]
 
 ENTRYPOINT ["/run.sh"]

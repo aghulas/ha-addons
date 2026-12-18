@@ -12,11 +12,12 @@ sensors you declare.
 
 Unofficial. Checked on one installation: two WTC-GB 250 boilers in cascade, a WCM-KA 3.0 system
 manager, two WCM-EM heating modules, two WCM-FS room units, a network eBUS adapter, Home Assistant
-OS on a 64-bit ARM board with the Mosquitto broker add-on.
+OS on a 64-bit ARM board with the Mosquitto broker add-on. A USB adapter (0.5.0) was not tried on
+a bus.
 
 ## Before you start
 
-- An eBUS adapter reachable **over the network**. The add-on gets no serial device.
+- An eBUS adapter, on the network or, from 0.5.0, on USB (see [The adapter](#the-adapter)).
 - The **Mosquitto broker** add-on and the MQTT integration.
 - No other ebusd on the same adapter: stop the eBUSd add-on if it uses it.
 - If you want the integration ha-weishaupt: take its version 2.0.0 or later, which is added once
@@ -29,9 +30,11 @@ OS on a 64-bit ARM board with the Mosquitto broker add-on.
 
 ## Set up
 
-1. **Configuration** tab: set `ebus_device` to your adapter in ebusd's form, for example
-   `ens:<address>:9999` for an enhanced-protocol network adapter. Leave the rest for a first start;
-   the broker's address and credentials are found by themselves.
+1. **Configuration** tab: name your adapter (see [The adapter](#the-adapter)): `ebus_device` in
+   ebusd's form, for example `ens:<address>:9999` for an enhanced-protocol network adapter, or a
+   USB adapter picked in `ebus_usb_device` (enhanced protocol by default, `ebus_usb_protocol`). Leave the rest for a first start; the broker's address
+   and credentials are found by themselves. On the **Info** tab, turn **Watchdog** on (see
+   [When ebusd or the bridge stops](#when-ebusd-or-the-bridge-stops)).
 2. Start the add-on. It was built on your machine at install; the first start needs no download.
 3. **Log** tab. About half a minute after the start:
 
@@ -50,7 +53,8 @@ OS on a 64-bit ARM board with the Mosquitto broker add-on.
    not identified: they are read as soon as ebusd's scan gets through, and are listed meanwhile on
    `circuits_waiting` of `weishaupt/bridge/info`. Lines
    `[bus error] unable to open …` every few seconds mean ebusd does not reach the adapter.
-   `ERROR: EBUS_DEVICE is required unless EBUSD_EXTERNAL=true` means step 1 was skipped.
+   `No eBUS adapter found by mDNS; trying again in 60 s.` means step 1 was skipped (up to 0.4.5 the
+   add-on stopped with `ERROR: EBUS_DEVICE is required unless EBUSD_EXTERNAL=true`).
    `Address 08: no definitions loaded yet, scanned: …` is normal for a boiler that nothing else on
    the bus addresses, such as a lone WTC-OB (see [Finding the boiler](#finding-the-boiler)).
 4. *Settings → Devices & services → MQTT → Configure → Listen to a topic*, `weishaupt/#`:
@@ -68,7 +72,9 @@ counters are read once an hour, live values every 15 to 60 s.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `ebus_device` | *(empty)* | The adapter, in ebusd's `--device` form. Required. |
+| `ebus_device` | *(empty)* | The adapter, in ebusd's `--device` form: a network adapter, or a USB adapter with its protocol (`enh:/dev/serial/by-id/…`, not checked by Home Assistant at start). Wins over `ebus_usb_device` when both are set. See [The adapter](#the-adapter). |
+| `ebus_usb_device` | *(none)* | A USB or serial adapter picked from the list, used when `ebus_device` is empty. From 0.5.0. |
+| `ebus_usb_protocol` | `enhanced` | How ebusd talks to `ebus_usb_device`: `enhanced` (`enh:<path>`) or `standard` (the bare path, ebusd's plain protocol). From 0.5.0. |
 | `ebusd_address` | `31` | ebusd's own bus address. Keep `31`. |
 | `ebusd_external` | `false` | `true`: use an ebusd outside the add-on (`ebusd_host`, `ebusd_port`) with these definitions loaded, instead of the bundled one. |
 | `ebusd_host`, `ebusd_port` | `127.0.0.1`, `8888` | Leave as is with the bundled ebusd. |
@@ -100,6 +106,65 @@ Publish commands without `retain`. Switching the integration's **Writes** off al
 switches the installer level off; to switch it on again, publish
 `{"installer_writes_enabled": true}` on `weishaupt/bridge/config/set` (*Developer tools → Actions
 → `mqtt.publish`*).
+
+## The adapter
+
+ebusd reaches the bus through one adapter, given in one of two options:
+
+- **`ebus_device`**, ebusd's own device string. A network adapter: `ens:<address>:9999` (enhanced
+  protocol, high speed), `enh:<address>:9999` (enhanced) or `tcp:<address>:<port>` (plain). A USB
+  adapter that speaks the enhanced protocol, as most current ones do:
+  `enh:/dev/serial/by-id/<its name>` (the path is shown in `ebus_usb_device`'s list and under
+  *Settings → System → Hardware*).
+- **`ebus_usb_device`**, a USB or serial adapter picked from the list, with
+  **`ebus_usb_protocol`**: `enhanced` (the default: the add-on passes `enh:<path>`, for most
+  current adapters) or `standard` (the bare path, ebusd's plain protocol, for older adapters). If
+  you picked a `/dev/ttyUSB…` or `/dev/ttyACM…` name and the adapter also has one under
+  `/dev/serial/by-id/`, the add-on uses that one, which does not change from one boot to the next
+  (the log says `using that stable name`).
+
+When both are set, `ebus_device` wins and the log says so. From 0.5.0 the add-on asks Home
+Assistant for the serial devices (`uart`), so a USB path works in either option; up to 0.4.5 the
+container saw no USB device at all.
+
+### A USB adapter that appears late
+
+Some USB adapters show up only some seconds after a boot. Three things help:
+
+- The add-on starts after Home Assistant Core (`startup: application`, from 0.5.0; up to 0.4.5 it
+  started before), which gives the adapter more time. The Mosquitto broker still starts before it.
+- When the adapter's node is missing at start, the add-on waits for it up to 60 s
+  (`Waiting for the USB adapter …`, then `present after N s`), and then starts ebusd anyway, which
+  keeps trying to open it.
+- Home Assistant itself checks, before starting the add-on, that the device picked in
+  `ebus_usb_device` exists. If it does not, the add-on is not started at all (a repair *failed to
+  start*, `Device '…' does not exist` in the Supervisor log) and the wait above never runs. If
+  that happens to you, clear
+  `ebus_usb_device` and write the path in `ebus_device` instead (`enh:/dev/serial/by-id/<name>`,
+  or the bare path for the standard protocol): that field is not checked, the add-on can see a
+  serial device that appears later, and the wait applies to it too.
+
+When both are empty, ebusd is started without a device and looks for an adapter by mDNS (eBUS
+Adapter Shield). The add-on runs in Home Assistant's add-on network, which multicast does not
+reach, so it will most likely find nothing: ebusd gives up after three tries, and the add-on
+starts it again every minute (`No eBUS adapter found by mDNS; trying again in 60 s.`) instead of
+stopping. Name the adapter to get past it. The add-on does not run on the host network: ebusd's
+command port, bound to the container's loopback, would then be open to every program of the host.
+
+## When ebusd or the bridge stops
+
+From 0.5.0 the add-on watches both. If the bundled ebusd or the bridge exits, the add-on stops the
+other and exits with an error, so that it shows as stopped rather than half running. With
+**Watchdog** on (the add-on's **Info** tab), the Supervisor then starts it again, ebusd and bridge
+together; without it, the add-on stays stopped until you start it. Up to 0.4.5 a dead ebusd left
+the bridge running with `weishaupt/bridge/state` `offline` (`ebusd_unreachable`) until the add-on
+was restarted by hand.
+
+The image also has a Docker health check: once the bridge has started, the bundled ebusd must
+answer on its loopback command port within 10 s, checked every minute. It does not depend on the
+bus signal (an adapter or bus problem is not mended by a restart; it shows as `no_bus_signal` in
+`weishaupt/bridge/info`), and with `ebusd_external` it always passes. A hung ebusd makes the add-on
+unhealthy, which the Supervisor's watchdog also acts on.
 
 ## Finding the boiler
 

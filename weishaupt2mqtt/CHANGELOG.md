@@ -4,6 +4,36 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.5.0
+
+- **USB adapters.** The add-on asks for the serial devices (`uart: true`), so a USB adapter
+  reaches ebusd. New options `ebus_usb_device` (pick the adapter from the list) and
+  `ebus_usb_protocol`: `enhanced` (default; the add-on passes `enh:<path>`) or `standard` (the bare
+  path). A `/dev/ttyUSB…` name is replaced by the adapter's `/dev/serial/by-id/` name when it has
+  one. `ebus_device` still takes any ebusd device string and wins when both are set, with a
+  warning in the log. Not tried with a real USB adapter.
+- **USB adapters that appear late after a boot.** The add-on starts after Home Assistant Core
+  (`startup: application`, was `services`), and waits up to 60 s for a missing adapter node before
+  starting ebusd. Home Assistant refuses to start an add-on whose `ebus_usb_device` is missing; for
+  such an adapter, write its path in `ebus_device`, which is not checked (see the documentation,
+  "A USB adapter that appears late").
+- **No adapter set: the add-on waits instead of stopping.** With both options empty, ebusd is
+  started without `--device` and looks for an adapter by mDNS; when it finds none (likely in the
+  add-on network, which multicast does not reach) the add-on tries again every minute. Up to 0.4.5
+  it stopped with `ERROR: EBUS_DEVICE is required unless EBUSD_EXTERNAL=true`.
+- **ebusd and the bridge are watched.** If either exits, the add-on stops the other and exits with
+  an error; with **Watchdog** on, the Supervisor starts it again. Up to 0.4.5 a dead ebusd left the
+  bridge running, `offline`, until a manual restart. `docker stop` now stops both at once, also
+  during the start-up wait.
+- **Docker health check.** Once the bridge runs, the bundled ebusd must answer `info` on its
+  loopback port within 10 s (every minute; three failures make the add-on unhealthy). Never tied to
+  the bus signal; always passes with `ebusd_external`.
+- **Option names and descriptions** in English and French (`translations/`).
+- The add-on's `run.sh` at the folder's root, a copy of `docker/run.sh` the image never used, is
+  gone.
+- Unchanged: bridge 0.4.5, definitions 3.7.0, ebusd `v26.1-weishaupt.2`, `scan_addresses`.
+  ebusd's command port stays bound to the container's loopback; no port is published.
+
 ## 0.4.5
 
 - **Definitions 3.7.0 and bridge 0.4.5: the WRSol under its new circuit.** The WRSol 2.0's
@@ -21,6 +51,7 @@ their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 - **Installation report, list 2**: the WRSol 2.0's memory reads, at most 120 requests, and any
   left out named.
 - ebusd `v26.1-weishaupt.2` as before; `scan_addresses` as before.
+
 
 ## 0.4.4
 

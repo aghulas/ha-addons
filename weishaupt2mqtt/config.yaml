@@ -1,5 +1,5 @@
 name: Weishaupt2MQTT
-version: "0.4.5"
+version: "0.5.0"
 slug: weishaupt2mqtt
 description: All-in-one Weishaupt eBUS to functional MQTT bridge (bundles ebusd, definitions, and write guards)
 url: https://github.com/aghulas/weishaupt2mqtt
@@ -7,15 +7,17 @@ arch:
   - aarch64
   - amd64
 init: false
-startup: services
+startup: application
 boot: auto
 services:
   - mqtt:want
+uart: true
 map:
   - data:rw
 options:
   ebusd_external: false
   ebus_device: ""
+  ebus_usb_protocol: enhanced
   ebusd_address: "31"
   ebusd_host: "127.0.0.1"
   ebusd_port: 8888
@@ -36,6 +38,8 @@ options:
 schema:
   ebusd_external: bool
   ebus_device: str?
+  ebus_usb_device: device(subsystem=tty)?
+  ebus_usb_protocol: "list(enhanced|standard)"
   ebusd_address: str
   ebusd_host: str
   ebusd_port: port

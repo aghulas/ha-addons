@@ -1,0 +1,64 @@
+configuration:
+  ebusd_external:
+    name: Use an external ebusd
+    description: "Do not start the bundled ebusd; use the one at ebusd_host and ebusd_port, which must have the same definitions loaded."
+  ebus_device:
+    name: eBUS adapter (ebusd device string)
+    description: "The adapter in ebusd's --device form, for a network adapter (ens:<address>:9999). Also takes a USB path (enh:/dev/serial/by-id/...), which Home Assistant does not check at start: use it for an adapter that appears late. Wins over the USB adapter below. Leave both empty for mDNS discovery."
+  ebus_usb_device:
+    name: USB eBUS adapter
+    description: "A USB or serial adapter, used when the eBUS adapter field above is empty. The add-on waits up to 60 s for it at start and uses its /dev/serial/by-id name."
+  ebus_usb_protocol:
+    name: USB adapter protocol
+    description: "How ebusd talks to the USB adapter: enhanced (most current adapters, sent as enh:<path>) or standard (the plain protocol)."
+  ebusd_address:
+    name: ebusd's own address
+    description: "ebusd's own bus address. Keep 31."
+  ebusd_host:
+    name: ebusd host
+    description: "Where ebusd answers. Leave 127.0.0.1 with the bundled ebusd."
+  ebusd_port:
+    name: ebusd port
+    description: "ebusd's command port. Leave 8888 with the bundled ebusd; it is never opened outside the add-on."
+  mqtt_host:
+    name: MQTT broker
+    description: "Address of the broker. core-mosquitto for the Mosquitto broker add-on."
+  mqtt_port:
+    name: MQTT port
+    description: "Port of the broker. No TLS."
+  mqtt_username:
+    name: MQTT user
+    description: "Empty: taken from the Mosquitto broker add-on."
+  mqtt_password:
+    name: MQTT password
+    description: "Empty: taken from the Mosquitto broker add-on."
+  base_topic:
+    name: Base topic
+    description: "First level of every topic."
+  writes_enabled:
+    name: User-level writes at start
+    description: "Start value of the user-level write switch: room and hot-water setpoints, weekly programs."
+  installer_writes_enabled:
+    name: Installer-level writes at start
+    description: "Start value of the installer-level write switch. Acts only with user-level writes on; each command must also carry confirm."
+  allow_stock_ebusd:
+    name: Allow an official ebusd
+    description: "Only with an external ebusd that is an official build. No effect with the bundled one."
+  max_writes_per_hour:
+    name: Writes per hour
+    description: "Hourly write budget, 1 to 200."
+  clock_sync_enabled:
+    name: Set the installation's clock
+    description: "Every 30 minutes, set the date and time of the installation from Home Assistant's clock. A write: needs user-level writes."
+  report_raw_reads:
+    name: Raw reads for the installation report
+    description: "Start the bundled ebusd with --enablehex, so that the installation report can read the requests no definition covers. Reads only."
+  room_unit_modules:
+    name: Heating module of each room unit
+    description: "For the regulation descriptor only, for example fs2=em2,fs3=em3. Changes neither reads nor writes."
+  scan_addresses:
+    name: Addresses to scan at start
+    description: "Addresses ebusd scans once at start when no definitions are loaded there yet, comma-separated. Empty: none."
+  log_level:
+    name: Log level
+    description: "Level of the bridge's log."
