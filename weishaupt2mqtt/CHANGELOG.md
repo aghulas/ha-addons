@@ -4,6 +4,21 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.4.4
+
+- **Definitions 3.5.0 and bridge 0.4.4: the heating modules' `HcMode` with its corrected
+  layout.** The room unit's part of `em1`…`em8/HcMode` is read one byte later: the requested
+  flow setpoint `supplyhcsettemp` keeps its fraction (49.301 where 3.4.0 gave 49), the room
+  temperature `roomtemp` is in whole degrees, and a room unit without a sensor gives exactly
+  -100, published as `null`. The keys of `weishaupt/em<n>/state` are the same, so the integration
+  2.4.0 shows the new values as they come. The integration 2.4.1 bundles 3.5.0 and adds the two
+  settings below.
+- **Two read-only settings of the WTC 25-A automat 03.15**: `ga315/InstallerParameters2` (P20,
+  outside sensor correction) and `InstallerParameters3` (P30, minimum flow temperature), read
+  every hour from the automat's EEPROM and published on `weishaupt/ga315/state`. Nothing is
+  written to them.
+- ebusd `v26.1-weishaupt.2` as before; `scan_addresses` as before.
+
 ## 0.4.3
 
 - **Definitions 3.4.0 and bridge 0.4.3: the WRSol 2.0 solar controller.** A WRSol with software

@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "3.4.0",
-  "commit": "620132f",
-  "messages": 965,
-  "csv_lines": 1320,
-  "loaded_by_ebusd": 1382,
-  "sidecar_sha256": "691f0e973554e475f3dcacf5b00e699261d38e68381a93ef3314cfb841168b57"
+  "version": "3.5.0",
+  "commit": "90ab70c",
+  "messages": 967,
+  "csv_lines": 1322,
+  "loaded_by_ebusd": 1384,
+  "sidecar_sha256": "76940deb70d3047e92381f41eee0945a85fe6ae33ccd88463c668889b0b94811"
  },
  "languages": [
   "en",
@@ -8275,6 +8275,140 @@
       "fr": "Vitesse maxi pompe (P43)",
       "de": "Maximale Pumpendrehzahl (P43)",
       "nl": "Maximaal pomptoerental (P43)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "ga315/InstallerParameters2": {
+   "circuit": "ga315",
+   "name": "InstallerParameters2",
+   "address": "08",
+   "device": "gas-boiler-a",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Outside sensor correction (P20, EEPROM)",
+    "fr": "Correction de la sonde extérieure (P20, EEPROM)",
+    "de": "Außenfühler-Korrektur (P20, EEPROM)",
+    "nl": "Buitenvoeler-correctie (P20, EEPROM)"
+   },
+   "description": {
+    "en": "heating-specialist parameter P20, EEPROM 0x27 to 0x32",
+    "fr": "paramètre du niveau chauffagiste P20, EEPROM 0x27 à 0x32",
+    "de": "Parameter der Fachmann-Ebene P20, EEPROM 0x27 bis 0x32",
+    "nl": "parameter van het vakmanmenu P20, EEPROM 0x27 tot 0x32"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "second-installation-ebus2mqtt",
+    "automat-firmware-tables"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "outsidetempcorrection",
+     "type": "SCH",
+     "unit": "K",
+     "description": {
+      "en": "outside sensor correction (parameter P20)",
+      "fr": "correction de la sonde extérieure (paramètre P20)",
+      "de": "Korrektur des Außenfühlers (Parameter P20)",
+      "nl": "buitenvoeler-correctie (parameter P20)"
+     },
+     "label": {
+      "en": "Outside sensor correction (P20, EEPROM)",
+      "fr": "Correction de la sonde extérieure (P20, EEPROM)",
+      "de": "Außenfühler-Korrektur (P20, EEPROM)",
+      "nl": "Buitenvoeler-correctie (P20, EEPROM)"
+     },
+     "kind": "setting"
+    }
+   ]
+  },
+  "ga315/InstallerParameters3": {
+   "circuit": "ga315",
+   "name": "InstallerParameters3",
+   "address": "08",
+   "device": "gas-boiler-a",
+   "menu": "specialist",
+   "kind": "setting",
+   "label": {
+    "en": "Minimum flow temperature (P30, EEPROM)",
+    "fr": "Température de départ minimale (P30, EEPROM)",
+    "de": "Minimale Vorlauftemperatur (P30, EEPROM)",
+    "nl": "Minimale vertrektemperatuur (P30, EEPROM)"
+   },
+   "description": {
+    "en": "heating-specialist parameter P30, EEPROM 0x33 to 0x3e",
+    "fr": "paramètre du niveau chauffagiste P30, EEPROM 0x33 à 0x3e",
+    "de": "Parameter der Fachmann-Ebene P30, EEPROM 0x33 bis 0x3e",
+    "nl": "parameter van het vakmanmenu P30, EEPROM 0x33 tot 0x3e"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "second-installation-ebus2mqtt",
+    "automat-firmware-tables"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "supplymintemp",
+     "type": "UCH",
+     "unit": "°C",
+     "description": {
+      "en": "minimum flow temperature (parameter P30)",
+      "fr": "température de départ minimale (paramètre P30)",
+      "de": "minimale Vorlauftemperatur (Parameter P30)",
+      "nl": "minimale vertrektemperatuur (parameter P30)"
+     },
+     "label": {
+      "en": "Minimum flow temperature (P30, EEPROM)",
+      "fr": "Température de départ minimale (P30, EEPROM)",
+      "de": "Minimale Vorlauftemperatur (P30, EEPROM)",
+      "nl": "Minimale vertrektemperatuur (P30, EEPROM)"
      },
      "kind": "setting"
     }
@@ -50191,7 +50325,8 @@
    "poll": "passive",
    "poll_basis": "passive",
    "evidence": [
-    "em-hcmode"
+    "em-hcmode",
+    "hcmode-layout"
    ],
    "compose": false,
    "fields": [
@@ -50268,11 +50403,9 @@
     },
     {
      "name": "supplyhcsettemp",
-     "type": "D2B",
+     "type": "SIR",
+     "divisor": 256,
      "unit": "°C",
-     "min": -50,
-     "max": 127,
-     "step": 0.5,
      "description": {
       "en": "requested flow setpoint",
       "fr": "consigne de température départ demandée",
@@ -50289,13 +50422,13 @@
     },
     {
      "name": "roomtemp",
-     "type": "D2B",
+     "type": "SCH",
      "unit": "°C",
      "description": {
-      "en": "room temperature, about -100 when the room unit sends none",
-      "fr": "température ambiante, environ -100 lorsque la commande à distance n'en envoie pas",
-      "de": "Raumtemperatur, etwa -100 wenn die Fernbedienstation keine sendet",
-      "nl": "ruimtetemperatuur, ongeveer -100 als de afstandsbedieningseenheid er geen stuurt"
+      "en": "room temperature in whole degrees, -100 when the room unit sends none",
+      "fr": "température ambiante en degrés entiers, -100 lorsque la commande à distance n'en envoie pas",
+      "de": "Raumtemperatur in ganzen Grad, -100 wenn die Fernbedienstation keine sendet",
+      "nl": "ruimtetemperatuur in hele graden, -100 als de afstandsbedieningseenheid er geen stuurt"
      },
      "label": {
       "en": "Room temperature",
@@ -57180,7 +57313,8 @@
    "poll_basis": "passive",
    "evidence": [
     "em-hcmode",
-    "larger-cascades"
+    "larger-cascades",
+    "hcmode-layout"
    ],
    "compose": false,
    "fields": [
@@ -57257,11 +57391,9 @@
     },
     {
      "name": "supplyhcsettemp",
-     "type": "D2B",
+     "type": "SIR",
+     "divisor": 256,
      "unit": "°C",
-     "min": -50,
-     "max": 127,
-     "step": 0.5,
      "description": {
       "en": "requested flow setpoint",
       "fr": "consigne de température départ demandée",
@@ -57278,13 +57410,13 @@
     },
     {
      "name": "roomtemp",
-     "type": "D2B",
+     "type": "SCH",
      "unit": "°C",
      "description": {
-      "en": "room temperature, about -100 when the room unit sends none",
-      "fr": "température ambiante, environ -100 lorsque la commande à distance n'en envoie pas",
-      "de": "Raumtemperatur, etwa -100 wenn die Fernbedienstation keine sendet",
-      "nl": "ruimtetemperatuur, ongeveer -100 als de afstandsbedieningseenheid er geen stuurt"
+      "en": "room temperature in whole degrees, -100 when the room unit sends none",
+      "fr": "température ambiante en degrés entiers, -100 lorsque la commande à distance n'en envoie pas",
+      "de": "Raumtemperatur in ganzen Grad, -100 wenn die Fernbedienstation keine sendet",
+      "nl": "ruimtetemperatuur in hele graden, -100 als de afstandsbedieningseenheid er geen stuurt"
      },
      "label": {
       "en": "Room temperature",
@@ -58632,7 +58764,8 @@
    "poll_basis": "passive",
    "evidence": [
     "em-hcmode",
-    "larger-cascades"
+    "larger-cascades",
+    "hcmode-layout"
    ],
    "compose": false,
    "fields": [
@@ -58709,11 +58842,9 @@
     },
     {
      "name": "supplyhcsettemp",
-     "type": "D2B",
+     "type": "SIR",
+     "divisor": 256,
      "unit": "°C",
-     "min": -50,
-     "max": 127,
-     "step": 0.5,
      "description": {
       "en": "requested flow setpoint",
       "fr": "consigne de température départ demandée",
@@ -58730,13 +58861,13 @@
     },
     {
      "name": "roomtemp",
-     "type": "D2B",
+     "type": "SCH",
      "unit": "°C",
      "description": {
-      "en": "room temperature, about -100 when the room unit sends none",
-      "fr": "température ambiante, environ -100 lorsque la commande à distance n'en envoie pas",
-      "de": "Raumtemperatur, etwa -100 wenn die Fernbedienstation keine sendet",
-      "nl": "ruimtetemperatuur, ongeveer -100 als de afstandsbedieningseenheid er geen stuurt"
+      "en": "room temperature in whole degrees, -100 when the room unit sends none",
+      "fr": "température ambiante en degrés entiers, -100 lorsque la commande à distance n'en envoie pas",
+      "de": "Raumtemperatur in ganzen Grad, -100 wenn die Fernbedienstation keine sendet",
+      "nl": "ruimtetemperatuur in hele graden, -100 als de afstandsbedieningseenheid er geen stuurt"
      },
      "label": {
       "en": "Room temperature",
@@ -60002,7 +60133,8 @@
    "poll_basis": "passive",
    "evidence": [
     "em-hcmode",
-    "larger-cascades"
+    "larger-cascades",
+    "hcmode-layout"
    ],
    "compose": false,
    "fields": [
@@ -60079,11 +60211,9 @@
     },
     {
      "name": "supplyhcsettemp",
-     "type": "D2B",
+     "type": "SIR",
+     "divisor": 256,
      "unit": "°C",
-     "min": -50,
-     "max": 127,
-     "step": 0.5,
      "description": {
       "en": "requested flow setpoint",
       "fr": "consigne de température départ demandée",
@@ -60100,13 +60230,13 @@
     },
     {
      "name": "roomtemp",
-     "type": "D2B",
+     "type": "SCH",
      "unit": "°C",
      "description": {
-      "en": "room temperature, about -100 when the room unit sends none",
-      "fr": "température ambiante, environ -100 lorsque la commande à distance n'en envoie pas",
-      "de": "Raumtemperatur, etwa -100 wenn die Fernbedienstation keine sendet",
-      "nl": "ruimtetemperatuur, ongeveer -100 als de afstandsbedieningseenheid er geen stuurt"
+      "en": "room temperature in whole degrees, -100 when the room unit sends none",
+      "fr": "température ambiante en degrés entiers, -100 lorsque la commande à distance n'en envoie pas",
+      "de": "Raumtemperatur in ganzen Grad, -100 wenn die Fernbedienstation keine sendet",
+      "nl": "ruimtetemperatuur in hele graden, -100 als de afstandsbedieningseenheid er geen stuurt"
      },
      "label": {
       "en": "Room temperature",
@@ -61271,7 +61401,8 @@
    "poll_basis": "passive",
    "evidence": [
     "em-hcmode",
-    "larger-cascades"
+    "larger-cascades",
+    "hcmode-layout"
    ],
    "compose": false,
    "fields": [
@@ -61348,11 +61479,9 @@
     },
     {
      "name": "supplyhcsettemp",
-     "type": "D2B",
+     "type": "SIR",
+     "divisor": 256,
      "unit": "°C",
-     "min": -50,
-     "max": 127,
-     "step": 0.5,
      "description": {
       "en": "requested flow setpoint",
       "fr": "consigne de température départ demandée",
@@ -61369,13 +61498,13 @@
     },
     {
      "name": "roomtemp",
-     "type": "D2B",
+     "type": "SCH",
      "unit": "°C",
      "description": {
-      "en": "room temperature, about -100 when the room unit sends none",
-      "fr": "température ambiante, environ -100 lorsque la commande à distance n'en envoie pas",
-      "de": "Raumtemperatur, etwa -100 wenn die Fernbedienstation keine sendet",
-      "nl": "ruimtetemperatuur, ongeveer -100 als de afstandsbedieningseenheid er geen stuurt"
+      "en": "room temperature in whole degrees, -100 when the room unit sends none",
+      "fr": "température ambiante en degrés entiers, -100 lorsque la commande à distance n'en envoie pas",
+      "de": "Raumtemperatur in ganzen Grad, -100 wenn die Fernbedienstation keine sendet",
+      "nl": "ruimtetemperatuur in hele graden, -100 als de afstandsbedieningseenheid er geen stuurt"
      },
      "label": {
       "en": "Room temperature",
@@ -62540,7 +62669,8 @@
    "poll_basis": "passive",
    "evidence": [
     "em-hcmode",
-    "larger-cascades"
+    "larger-cascades",
+    "hcmode-layout"
    ],
    "compose": false,
    "fields": [
@@ -62617,11 +62747,9 @@
     },
     {
      "name": "supplyhcsettemp",
-     "type": "D2B",
+     "type": "SIR",
+     "divisor": 256,
      "unit": "°C",
-     "min": -50,
-     "max": 127,
-     "step": 0.5,
      "description": {
       "en": "requested flow setpoint",
       "fr": "consigne de température départ demandée",
@@ -62638,13 +62766,13 @@
     },
     {
      "name": "roomtemp",
-     "type": "D2B",
+     "type": "SCH",
      "unit": "°C",
      "description": {
-      "en": "room temperature, about -100 when the room unit sends none",
-      "fr": "température ambiante, environ -100 lorsque la commande à distance n'en envoie pas",
-      "de": "Raumtemperatur, etwa -100 wenn die Fernbedienstation keine sendet",
-      "nl": "ruimtetemperatuur, ongeveer -100 als de afstandsbedieningseenheid er geen stuurt"
+      "en": "room temperature in whole degrees, -100 when the room unit sends none",
+      "fr": "température ambiante en degrés entiers, -100 lorsque la commande à distance n'en envoie pas",
+      "de": "Raumtemperatur in ganzen Grad, -100 wenn die Fernbedienstation keine sendet",
+      "nl": "ruimtetemperatuur in hele graden, -100 als de afstandsbedieningseenheid er geen stuurt"
      },
      "label": {
       "en": "Room temperature",
@@ -63809,7 +63937,8 @@
    "poll_basis": "passive",
    "evidence": [
     "em-hcmode",
-    "larger-cascades"
+    "larger-cascades",
+    "hcmode-layout"
    ],
    "compose": false,
    "fields": [
@@ -63886,11 +64015,9 @@
     },
     {
      "name": "supplyhcsettemp",
-     "type": "D2B",
+     "type": "SIR",
+     "divisor": 256,
      "unit": "°C",
-     "min": -50,
-     "max": 127,
-     "step": 0.5,
      "description": {
       "en": "requested flow setpoint",
       "fr": "consigne de température départ demandée",
@@ -63907,13 +64034,13 @@
     },
     {
      "name": "roomtemp",
-     "type": "D2B",
+     "type": "SCH",
      "unit": "°C",
      "description": {
-      "en": "room temperature, about -100 when the room unit sends none",
-      "fr": "température ambiante, environ -100 lorsque la commande à distance n'en envoie pas",
-      "de": "Raumtemperatur, etwa -100 wenn die Fernbedienstation keine sendet",
-      "nl": "ruimtetemperatuur, ongeveer -100 als de afstandsbedieningseenheid er geen stuurt"
+      "en": "room temperature in whole degrees, -100 when the room unit sends none",
+      "fr": "température ambiante en degrés entiers, -100 lorsque la commande à distance n'en envoie pas",
+      "de": "Raumtemperatur in ganzen Grad, -100 wenn die Fernbedienstation keine sendet",
+      "nl": "ruimtetemperatuur in hele graden, -100 als de afstandsbedieningseenheid er geen stuurt"
      },
      "label": {
       "en": "Room temperature",
@@ -65078,7 +65205,8 @@
    "poll_basis": "passive",
    "evidence": [
     "em-hcmode",
-    "larger-cascades"
+    "larger-cascades",
+    "hcmode-layout"
    ],
    "compose": false,
    "fields": [
@@ -65155,11 +65283,9 @@
     },
     {
      "name": "supplyhcsettemp",
-     "type": "D2B",
+     "type": "SIR",
+     "divisor": 256,
      "unit": "°C",
-     "min": -50,
-     "max": 127,
-     "step": 0.5,
      "description": {
       "en": "requested flow setpoint",
       "fr": "consigne de température départ demandée",
@@ -65176,13 +65302,13 @@
     },
     {
      "name": "roomtemp",
-     "type": "D2B",
+     "type": "SCH",
      "unit": "°C",
      "description": {
-      "en": "room temperature, about -100 when the room unit sends none",
-      "fr": "température ambiante, environ -100 lorsque la commande à distance n'en envoie pas",
-      "de": "Raumtemperatur, etwa -100 wenn die Fernbedienstation keine sendet",
-      "nl": "ruimtetemperatuur, ongeveer -100 als de afstandsbedieningseenheid er geen stuurt"
+      "en": "room temperature in whole degrees, -100 when the room unit sends none",
+      "fr": "température ambiante en degrés entiers, -100 lorsque la commande à distance n'en envoie pas",
+      "de": "Raumtemperatur in ganzen Grad, -100 wenn die Fernbedienstation keine sendet",
+      "nl": "ruimtetemperatuur in hele graden, -100 als de afstandsbedieningseenheid er geen stuurt"
      },
      "label": {
       "en": "Room temperature",

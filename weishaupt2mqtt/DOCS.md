@@ -2,7 +2,7 @@
 
 This add-on reads a Weishaupt WTC / Kromschröder WCM heating system over eBUS and publishes it on
 MQTT under `weishaupt/…`. It bundles ebusd (the build `v26.1-weishaupt.2`, not reachable from
-outside the add-on), the Weishaupt definitions `weishaupt-3.4.0` and the bridge
+outside the add-on), the Weishaupt definitions `weishaupt-3.5.0` and the bridge
 [weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt), whose README is the full manual:
 topics, writing, undoing, limits. This page covers the add-on only.
 
@@ -24,8 +24,8 @@ OS on a 64-bit ARM board with the Mosquitto broker add-on.
   add-on bundles the definitions 3.x, which versions before 2.0.0 do not read; versions before
   1.5.0 cannot create their entry with this add-on alone either. An existing entry is switched
   from its *⋮ → Reconfigure* menu. From 0.4.0 the add-on bundles the definitions 3.2 (3.2.3 from
-  0.4.1; 3.3.0 from 0.4.2; 3.4.0 from 0.4.3): update it before the integration 2.3.0, or together (see [Definitions 3.2](#definitions-32));
-  for the definitions 3.3.0, the integration 2.3.2; for 3.4.0, 2.4.0.
+  0.4.1; 3.3.0 from 0.4.2; 3.4.0 from 0.4.3; 3.5.0 from 0.4.4): update it before the integration 2.3.0, or together (see [Definitions 3.2](#definitions-32));
+  for the definitions 3.3.0, the integration 2.3.2; for 3.4.0, 2.4.0; for 3.5.0, 2.4.1.
 
 ## Set up
 
@@ -39,7 +39,7 @@ OS on a 64-bit ARM board with the Mosquitto broker add-on.
    Supervisor token detected, checking for MQTT service...
    Waiting for internal ebusd on 127.0.0.1:8888...
    Address 08: definitions loaded, no scan needed.
-   … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 3.4.0, circuits=[…], checksum=present
+   … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 3.5.0, circuits=[…], checksum=present
    ```
 
    `circuits=` lists the device codes found (`bc1`, `bc2`, `ka`, `em1`–`em3`, `fs1`–`fs3`; `ob` in
@@ -170,6 +170,14 @@ pump hours, on `weishaupt/sol/state`. Nothing is written to it. The bridge also 
 the counters the definitions give no polling class: the boilers' `BurnerServiceHours` appears on
 `bc1/state` and `bc2/state`. Everything 3.3.0 published stays as it was. The integration shows the
 WRSol from 2.4.0.
+
+The add-on 0.4.4 bundles 3.5.0 and the bridge 0.4.4. The heating modules' `HcMode` is read with
+its corrected layout: on `weishaupt/em<n>/state` the requested flow setpoint `supplyhcsettemp`
+gains a fraction and the room temperature `roomtemp` becomes whole degrees (`null` when the room
+unit has no sensor). The keys are unchanged, so the integration 2.4.0 shows the new values as they
+come. Two settings of the automat 03.15 are added, read only: `InstallerParameters2` (P20) and
+`InstallerParameters3` (P30) on `weishaupt/ga315/state`; the integration shows them from 2.4.1.
+Everything else 3.4.0 published stays as it was.
 
 ## Stop, update, go back
 
