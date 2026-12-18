@@ -4,6 +4,24 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.4.5
+
+- **Definitions 3.7.0 and bridge 0.4.5: the WRSol under its new circuit.** The WRSol 2.0's
+  circuit is `wrsol` (it was `sol`) and its tank temperatures `StorageTopTemp` /
+  `StorageBottomTemp` (they were `BufferTopTemp` / `BufferBottomTemp`): the values move from
+  `weishaupt/sol/state` to `weishaupt/wrsol/state`. The integration 2.5.0 follows the renames and
+  keeps the entities' history.
+- **`sol/state` kept as an alias (deprecated, removed with the bridge 0.6.0).** The WRSol's state is
+  also published on `weishaupt/sol/state` under the former names, read only, and `bridge/info`
+  lists `sol`: the integration 2.4 keeps its WRSol whichever is updated first.
+- **Five read-only settings of the WTC-A automats**: `ga12/InstallerParameters2` and `3`,
+  `ga315/InstallerParameters0`, `4` and `5`, read with the settings and published on
+  `weishaupt/ga12/state` / `weishaupt/ga315/state`. Nothing is written to them.
+- **Operating mode 20** (`BoilerStandby`) of the room units and heating modules.
+- **Installation report, list 2**: the WRSol 2.0's memory reads, at most 120 requests, and any
+  left out named.
+- ebusd `v26.1-weishaupt.2` as before; `scan_addresses` as before.
+
 ## 0.4.4
 
 - **Definitions 3.5.0 and bridge 0.4.4: the heating modules' `HcMode` with its corrected
