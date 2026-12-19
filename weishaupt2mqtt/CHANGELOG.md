@@ -4,6 +4,18 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.5.2
+
+- **Definitions 3.9.0** (compatible with 3.8.0, one rename), checked by SHA-256 against the
+  release's `sha256sums-3.9.0.txt` (archive `0522a297…`, metadata `58a6346a…`; 1000 messages): 25
+  read-only settings; the room units' holiday years writable (range 0 to 99), so the Christmas
+  holidays can be set through the bridge; the calorifier switching differential of the system
+  manager limited to 7 K; the room units' frost protection limit reads +1.0 as "off" (before, ebusd
+  refused that reading); `ErrorId` (register 2970, the history selector) renamed `HistorySelector`;
+  the WRSol's average pump speed and collector power on `wrsol/state`.
+- **Bridge 0.4.7**: ready for 3.9.0; passes the metadata's new field key `off` in the descriptor and
+  still refuses to write it. No test channel in this version.
+
 ## 0.5.1
 
 - **Definitions 3.8.0** (compatible with 3.7.0), checked by SHA-256 against the release's

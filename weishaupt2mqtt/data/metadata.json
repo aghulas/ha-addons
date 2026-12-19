@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "3.8.0",
-  "commit": "8945928",
-  "messages": 973,
-  "csv_lines": 1336,
-  "loaded_by_ebusd": 1398,
-  "sidecar_sha256": "611ad22ac1f909988e5e854b804dc6d9e6b53763a195040fcbb02d358fe203a0"
+  "version": "3.9.0",
+  "commit": "b02cfe0",
+  "messages": 1000,
+  "csv_lines": 1364,
+  "loaded_by_ebusd": 1426,
+  "sidecar_sha256": "042a6a38a65761a6b091bfcbe804df867aea5c66d176745ffe33cd47016cd79c"
  },
  "languages": [
   "en",
@@ -31896,6 +31896,7 @@
    "evidence": [
     "settings-writes",
     "register-write-crc",
+    "vendor-tool-write-tests-2026-12-19",
     "vendor-codes"
    ],
    "write": {
@@ -31919,7 +31920,7 @@
      "divisor": 10,
      "unit": "K",
      "min": 1,
-     "max": 20,
+     "max": 7,
      "step": 0.5,
      "description": {
       "en": "temperature difference",
@@ -33282,6 +33283,520 @@
       "nl": "temperatuur"
      },
      "absent": -100.0
+    }
+   ]
+  },
+  "ka/DHWMaxTemp": {
+   "circuit": "ka",
+   "name": "DHWMaxTemp",
+   "address": "15",
+   "device": "manager",
+   "menu": "dhw",
+   "kind": "setting",
+   "label": {
+    "en": "Hot water maximum",
+    "fr": "ECS maximum",
+    "de": "Warmwasser maximal",
+    "nl": "Warm water maximum"
+   },
+   "description": {
+    "en": "maximum hot water setpoint (Engineer DHW, register 385)",
+    "fr": "consigne maximale d'eau chaude (Engineer DHW, registre 385)",
+    "de": "maximaler Warmwassersollwert (Engineer DHW, Register 385)",
+    "nl": "maximale warmwaterinstelwaarde (Engineer DHW, register 385)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "divisor": 10,
+     "unit": "°C",
+     "description": {
+      "en": "temperature",
+      "fr": "température",
+      "de": "Temperatur",
+      "nl": "temperatuur"
+     }
+    }
+   ]
+  },
+  "ka/DHWMaxLoad": {
+   "circuit": "ka",
+   "name": "DHWMaxLoad",
+   "address": "15",
+   "device": "manager",
+   "menu": "dhw",
+   "kind": "setting",
+   "label": {
+    "en": "Maximum load for hot water",
+    "fr": "Charge max. ECS",
+    "de": "Maximale Last Warmwasser",
+    "nl": "Maximale belasting warm water"
+   },
+   "description": {
+    "en": "maximum boiler load for hot water (Engineer DHW, register 5106)",
+    "fr": "charge maximale de la chaudière pour l'eau chaude (Engineer DHW, registre 5106)",
+    "de": "maximale Kessellast für Warmwasser (Engineer DHW, Register 5106)",
+    "nl": "maximale ketelbelasting voor warm water (Engineer DHW, register 5106)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "unit": "%",
+     "description": {
+      "en": "boiler load in whole percent, two bytes",
+      "fr": "charge de la chaudière en pour cent entiers, deux octets",
+      "de": "Kessellast in ganzen Prozent, zwei Bytes",
+      "nl": "ketelbelasting in hele procenten, twee bytes"
+     }
+    }
+   ]
+  },
+  "ka/OutputMFA1Function": {
+   "circuit": "ka",
+   "name": "OutputMFA1Function",
+   "address": "15",
+   "device": "manager",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Output MFA 1 function",
+    "fr": "Fonction sortie MFA 1",
+    "de": "Funktion Ausgang MFA 1",
+    "nl": "Functie uitgang MFA 1"
+   },
+   "description": {
+    "en": "function of output MFA 1 (register 65011)",
+    "fr": "fonction de la sortie MFA 1 (registre 65011)",
+    "de": "Funktion des Ausgangs MFA 1 (Register 65011)",
+    "nl": "functie van uitgang MFA 1 (register 65011)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Fault",
+      "1": "DHWPump",
+      "2": "CirculationPump",
+      "3": "FeedPump",
+      "4": "NeutralisationPump"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Fault",
+       "fr": "Défaut",
+       "de": "Störung",
+       "nl": "Storing"
+      },
+      "1": {
+       "en": "Hot water pump",
+       "fr": "Pompe ECS",
+       "de": "Warmwasserpumpe",
+       "nl": "Warmwaterpomp"
+      },
+      "2": {
+       "en": "Circulation pump",
+       "fr": "Pompe de bouclage",
+       "de": "Zirkulationspumpe",
+       "nl": "Circulatiepomp"
+      },
+      "3": {
+       "en": "Feed pump",
+       "fr": "Pompe d'alimentation",
+       "de": "Zubringerpumpe",
+       "nl": "Toevoerpomp"
+      },
+      "4": {
+       "en": "Neutralisation pump",
+       "fr": "Pompe de neutralisation",
+       "de": "Neutralisationspumpe",
+       "nl": "Neutralisatiepomp"
+      }
+     },
+     "description": {
+      "en": "function of a configurable output of the system manager",
+      "fr": "fonction d'une sortie configurable du gestionnaire de système",
+      "de": "Funktion eines konfigurierbaren Ausgangs des Systemmanagers",
+      "nl": "functie van een configureerbare uitgang van de systeemmanager"
+     }
+    }
+   ]
+  },
+  "ka/OutputMFA2Function": {
+   "circuit": "ka",
+   "name": "OutputMFA2Function",
+   "address": "15",
+   "device": "manager",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Output MFA 2 function",
+    "fr": "Fonction sortie MFA 2",
+    "de": "Funktion Ausgang MFA 2",
+    "nl": "Functie uitgang MFA 2"
+   },
+   "description": {
+    "en": "function of output MFA 2 (register 64932)",
+    "fr": "fonction de la sortie MFA 2 (registre 64932)",
+    "de": "Funktion des Ausgangs MFA 2 (Register 64932)",
+    "nl": "functie van uitgang MFA 2 (register 64932)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Fault",
+      "1": "DHWPump",
+      "2": "CirculationPump",
+      "3": "FeedPump",
+      "4": "NeutralisationPump"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Fault",
+       "fr": "Défaut",
+       "de": "Störung",
+       "nl": "Storing"
+      },
+      "1": {
+       "en": "Hot water pump",
+       "fr": "Pompe ECS",
+       "de": "Warmwasserpumpe",
+       "nl": "Warmwaterpomp"
+      },
+      "2": {
+       "en": "Circulation pump",
+       "fr": "Pompe de bouclage",
+       "de": "Zirkulationspumpe",
+       "nl": "Circulatiepomp"
+      },
+      "3": {
+       "en": "Feed pump",
+       "fr": "Pompe d'alimentation",
+       "de": "Zubringerpumpe",
+       "nl": "Toevoerpomp"
+      },
+      "4": {
+       "en": "Neutralisation pump",
+       "fr": "Pompe de neutralisation",
+       "de": "Neutralisationspumpe",
+       "nl": "Neutralisatiepomp"
+      }
+     },
+     "description": {
+      "en": "function of a configurable output of the system manager",
+      "fr": "fonction d'une sortie configurable du gestionnaire de système",
+      "de": "Funktion eines konfigurierbaren Ausgangs des Systemmanagers",
+      "nl": "functie van een configureerbare uitgang van de systeemmanager"
+     }
+    }
+   ]
+  },
+  "ka/OutputVAFunction": {
+   "circuit": "ka",
+   "name": "OutputVAFunction",
+   "address": "15",
+   "device": "manager",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Output VA function",
+    "fr": "Fonction sortie VA",
+    "de": "Funktion Ausgang VA",
+    "nl": "Functie uitgang VA"
+   },
+   "description": {
+    "en": "function of output VA (register 65009)",
+    "fr": "fonction de la sortie VA (registre 65009)",
+    "de": "Funktion des Ausgangs VA (Register 65009)",
+    "nl": "functie van uitgang VA (register 65009)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Fault",
+      "1": "DHWPump",
+      "2": "CirculationPump",
+      "3": "FeedPump",
+      "4": "NeutralisationPump"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Fault",
+       "fr": "Défaut",
+       "de": "Störung",
+       "nl": "Storing"
+      },
+      "1": {
+       "en": "Hot water pump",
+       "fr": "Pompe ECS",
+       "de": "Warmwasserpumpe",
+       "nl": "Warmwaterpomp"
+      },
+      "2": {
+       "en": "Circulation pump",
+       "fr": "Pompe de bouclage",
+       "de": "Zirkulationspumpe",
+       "nl": "Circulatiepomp"
+      },
+      "3": {
+       "en": "Feed pump",
+       "fr": "Pompe d'alimentation",
+       "de": "Zubringerpumpe",
+       "nl": "Toevoerpomp"
+      },
+      "4": {
+       "en": "Neutralisation pump",
+       "fr": "Pompe de neutralisation",
+       "de": "Neutralisationspumpe",
+       "nl": "Neutralisatiepomp"
+      }
+     },
+     "description": {
+      "en": "function of a configurable output of the system manager",
+      "fr": "fonction d'une sortie configurable du gestionnaire de système",
+      "de": "Funktion eines konfigurierbaren Ausgangs des Systemmanagers",
+      "nl": "functie van een configureerbare uitgang van de systeemmanager"
+     }
+    }
+   ]
+  },
+  "ka/InputH1Function": {
+   "circuit": "ka",
+   "name": "InputH1Function",
+   "address": "15",
+   "device": "manager",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Input H1 function",
+    "fr": "Fonction entrée H1",
+    "de": "Funktion Eingang H1",
+    "nl": "Functie ingang H1"
+   },
+   "description": {
+    "en": "function of input H1 (register 65007)",
+    "fr": "fonction de l'entrée H1 (registre 65007)",
+    "de": "Funktion des Eingangs H1 (Register 65007)",
+    "nl": "functie van ingang H1 (register 65007)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "HeatingRelease",
+      "1": "DHWRelease",
+      "2": "SystemStandby",
+      "3": "SpecialLevel"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Heating release",
+       "fr": "Validation chauffage",
+       "de": "Heizungsfreigabe",
+       "nl": "Vrijgave verwarming"
+      },
+      "1": {
+       "en": "Hot water release",
+       "fr": "Validation ECS",
+       "de": "Warmwasserfreigabe",
+       "nl": "Vrijgave warm water"
+      },
+      "2": {
+       "en": "System standby",
+       "fr": "Installation en veille",
+       "de": "Anlage Standby",
+       "nl": "Installatie stand-by"
+      },
+      "3": {
+       "en": "Special level",
+       "fr": "Niveau spécial",
+       "de": "Sonderniveau",
+       "nl": "Speciaal niveau"
+      }
+     },
+     "description": {
+      "en": "function of the H1 input of the system manager",
+      "fr": "fonction de l'entrée H1 du gestionnaire de système",
+      "de": "Funktion des Eingangs H1 des Systemmanagers",
+      "nl": "functie van ingang H1 van de systeemmanager"
+     }
+    }
+   ]
+  },
+  "ka/InputN1Signal": {
+   "circuit": "ka",
+   "name": "InputN1Signal",
+   "address": "15",
+   "device": "manager",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Input N1 signal",
+    "fr": "Signal entrée N1",
+    "de": "Signal Eingang N1",
+    "nl": "Signaal ingang N1"
+   },
+   "description": {
+    "en": "signal of the N1 analogue input (register 64962)",
+    "fr": "signal de l'entrée analogique N1 (registre 64962)",
+    "de": "Signal des Analogeingangs N1 (Register 64962)",
+    "nl": "signaal van analoge ingang N1 (register 64962)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Voltage2To10",
+      "1": "Current4To20"
+     },
+     "value_labels": {
+      "0": {
+       "en": "2–10 V",
+       "fr": "2–10 V",
+       "de": "2–10 V",
+       "nl": "2–10 V"
+      },
+      "1": {
+       "en": "4–20 mA",
+       "fr": "4–20 mA",
+       "de": "4–20 mA",
+       "nl": "4–20 mA"
+      }
+     },
+     "description": {
+      "en": "signal of the N1 analogue input: 2 to 10 V or 4 to 20 mA",
+      "fr": "signal de l'entrée analogique N1 : 2 à 10 V ou 4 à 20 mA",
+      "de": "Signal des Analogeingangs N1: 2 bis 10 V oder 4 bis 20 mA",
+      "nl": "signaal van analoge ingang N1: 2 tot 10 V of 4 tot 20 mA"
+     }
+    }
+   ]
+  },
+  "ka/SequenceChange": {
+   "circuit": "ka",
+   "name": "SequenceChange",
+   "address": "15",
+   "device": "manager",
+   "menu": "cascade",
+   "kind": "setting",
+   "label": {
+    "en": "Sequence change",
+    "fr": "Changement de séquence",
+    "de": "Folgeumschaltung",
+    "nl": "Volgordewissel"
+   },
+   "description": {
+    "en": "sequence change of the cascade (register 65005)",
+    "fr": "changement de séquence de la cascade (registre 65005)",
+    "de": "Folgeumschaltung der Kaskade (Register 65005)",
+    "nl": "volgordewissel van de cascade (register 65005)"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Sequence1",
+      "1": "Sequence2",
+      "2": "ByTime",
+      "3": "ByLoad"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Sequence 1",
+       "fr": "Séquence 1",
+       "de": "Folge 1",
+       "nl": "Volgorde 1"
+      },
+      "1": {
+       "en": "Sequence 2",
+       "fr": "Séquence 2",
+       "de": "Folge 2",
+       "nl": "Volgorde 2"
+      },
+      "2": {
+       "en": "By time",
+       "fr": "Par durée",
+       "de": "Nach Zeit",
+       "nl": "Op tijd"
+      },
+      "3": {
+       "en": "By load",
+       "fr": "Par charge",
+       "de": "Nach Last",
+       "nl": "Op belasting"
+      }
+     },
+     "description": {
+      "en": "how the cascade changes the boiler sequence",
+      "fr": "manière dont la cascade change l'ordre des chaudières",
+      "de": "wie die Kaskade die Kesselfolge umschaltet",
+      "nl": "hoe de cascade de ketelvolgorde wisselt"
+     }
     }
    ]
   },
@@ -39195,6 +39710,123 @@
     }
    ]
   },
+  "fs1/ReducedOperation": {
+   "circuit": "fs1",
+   "name": "ReducedOperation",
+   "address": "35",
+   "device": "room1",
+   "menu": "control",
+   "kind": "setting",
+   "label": {
+    "en": "Reduced operation",
+    "fr": "Fonctionnement en réduit",
+    "de": "Absenkart",
+    "nl": "Verlaagde werking"
+   },
+   "description": {
+    "en": "reduced periods: frost protection or setback (parameter 501), read only",
+    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501), en lecture seule",
+    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501), nur lesbar",
+    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501), alleen leesbaar"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "room-unit-reduced-operation-construction",
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Antifreeze",
+      "1": "Setback"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Antifreeze",
+       "fr": "Hors-gel",
+       "de": "Frost",
+       "nl": "Vorst"
+      },
+      "1": {
+       "en": "Setback",
+       "fr": "Réduit",
+       "de": "Absenk",
+       "nl": "Verlaagd"
+      }
+     },
+     "description": {
+      "en": "temperature level of the reduced periods of a heating circuit (same list as the holiday level)",
+      "fr": "niveau de température des périodes réduites d'un circuit de chauffage (même liste que le niveau pendant les vacances)",
+      "de": "Temperaturniveau der Absenkzeiten eines Heizkreises (dieselbe Liste wie das Urlaubsniveau)",
+      "nl": "temperatuurniveau van de verlaagde perioden van een stookkring (dezelfde lijst als het vakantieniveau)"
+     }
+    }
+   ]
+  },
+  "fs1/BuildingConstruction": {
+   "circuit": "fs1",
+   "name": "BuildingConstruction",
+   "address": "35",
+   "device": "room1",
+   "menu": "control",
+   "kind": "setting",
+   "label": {
+    "en": "Building construction",
+    "fr": "Type de construction",
+    "de": "Bauweise",
+    "nl": "Bouwwijze"
+   },
+   "description": {
+    "en": "building construction, heavy or light (parameter 504), read only",
+    "fr": "type de construction, lourde ou légère (paramètre 504), en lecture seule",
+    "de": "Bauweise, schwer oder leicht (Parameter 504), nur lesbar",
+    "nl": "bouwwijze, zwaar of licht (parameter 504), alleen leesbaar"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "room-unit-reduced-operation-construction",
+    "ebusd-test-session-2026-12-18",
+    "raw-probe-2026-12-16"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Heavy",
+      "1": "Light"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Heavy",
+       "fr": "Lourde",
+       "de": "Schwer",
+       "nl": "Zwaar"
+      },
+      "1": {
+       "en": "Light",
+       "fr": "Légère",
+       "de": "Leicht",
+       "nl": "Licht"
+      }
+     },
+     "description": {
+      "en": "building construction",
+      "fr": "type de construction",
+      "de": "Bauweise",
+      "nl": "bouwwijze"
+     }
+    }
+   ]
+  },
   "fs1/OperatingMode": {
    "circuit": "fs1",
    "name": "OperatingMode",
@@ -40457,18 +41089,18 @@
     }
    ]
   },
-  "fs1/ErrorId": {
+  "fs1/HistorySelector": {
    "circuit": "fs1",
-   "name": "ErrorId",
+   "name": "HistorySelector",
    "address": "35",
    "device": "room1",
    "menu": "info",
    "kind": "diagnostic",
    "label": {
-    "en": "Selected fault-log entry",
-    "fr": "Entrée sélectionnée de l'historique des défauts",
-    "de": "Ausgewählter Eintrag der Fehlerhistorie",
-    "nl": "Geselecteerde vermelding van de foutenhistoriek"
+    "en": "History selector (entry shown)",
+    "fr": "Sélecteur de l'historique (entrée affichée)",
+    "de": "Auswahl der Fehlerhistorie (angezeigter Eintrag)",
+    "nl": "Keuze van de foutenhistoriek (getoonde vermelding)"
    },
    "description": {
     "en": "selected fault-log entry (0 = most recent)",
@@ -40481,8 +41113,10 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "survey-reads"
+    "survey-reads",
+    "vendor-tool-write-tests-2026-12-19"
    ],
+   "renamed_from": "fs1/ErrorId",
    "fields": [
     {
      "name": "value",
@@ -41699,7 +42333,9 @@
    "fields": [
     {
      "name": "value",
-     "type": "UIN"
+     "type": "UIN",
+     "min": 0,
+     "max": 99
     }
    ]
   },
@@ -41849,7 +42485,9 @@
    "fields": [
     {
      "name": "value",
-     "type": "UIN"
+     "type": "UIN",
+     "min": 0,
+     "max": 99
     }
    ]
   },
@@ -41929,10 +42567,10 @@
     "nl": "Vorstgrens"
    },
    "description": {
-    "en": "outside temperature below which the frost protection starts",
-    "fr": "température extérieure limite de la protection hors-gel",
-    "de": "Frostgrenze: Außentemperatur, unter der der Frostschutz einsetzt",
-    "nl": "vorstgrens: buitentemperatuur waaronder de vorstbeveiliging start"
+    "en": "outside temperature below which the frost protection starts; 1.0 = off",
+    "fr": "température extérieure limite de la protection hors-gel ; 1.0 = arrêt",
+    "de": "Frostgrenze: Außentemperatur, unter der der Frostschutz einsetzt; 1.0 = aus",
+    "nl": "vorstgrens: buitentemperatuur waaronder de vorstbeveiliging start; 1.0 = uit"
    },
    "read": true,
    "passive": false,
@@ -41941,6 +42579,8 @@
    "evidence": [
     "settings-writes",
     "room-units-reads",
+    "vendor-tool-write-tests-2026-12-19",
+    "frost-limit-off",
     "vendor-codes"
    ],
    "write": {
@@ -41971,7 +42611,8 @@
       "fr": "température",
       "de": "Temperatur",
       "nl": "temperatuur"
-     }
+     },
+     "off": 1.0
     }
    ]
   },
@@ -55217,6 +55858,70 @@
     }
    ]
   },
+  "fs1/RoomSensorConfig": {
+   "circuit": "fs1",
+   "name": "RoomSensorConfig",
+   "address": "35",
+   "device": "room1",
+   "menu": "control",
+   "kind": "setting",
+   "label": {
+    "en": "Room sensor",
+    "fr": "Sonde d'ambiance",
+    "de": "Raumfühler",
+    "nl": "Ruimtevoeler"
+   },
+   "description": {
+    "en": "room temperature sensor the room unit uses",
+    "fr": "sonde de température ambiante utilisée par l'unité d'ambiance",
+    "de": "vom Raumgerät verwendeter Raumtemperaturfühler",
+    "nl": "door de ruimte-eenheid gebruikte ruimtetemperatuurvoeler"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "1": "ExternalRoomSensor",
+      "2": "InternalRoomSensor",
+      "4": "SensorInBoiler"
+     },
+     "value_labels": {
+      "1": {
+       "en": "External room sensor",
+       "fr": "Sonde d'ambiance externe",
+       "de": "Externer Raumfühler",
+       "nl": "Externe ruimtevoeler"
+      },
+      "2": {
+       "en": "Internal room sensor",
+       "fr": "Sonde d'ambiance interne",
+       "de": "Interner Raumfühler",
+       "nl": "Interne ruimtevoeler"
+      },
+      "4": {
+       "en": "Unit in the boiler",
+       "fr": "Commande dans la chaudière",
+       "de": "Bedienteil im Kessel",
+       "nl": "Bediening in de ketel"
+      }
+     },
+     "description": {
+      "en": "room temperature sensor of a room unit",
+      "fr": "sonde de température ambiante d'une unité d'ambiance",
+      "de": "Raumtemperaturfühler eines Raumgeräts",
+      "nl": "ruimtetemperatuurvoeler van een ruimte-eenheid"
+     }
+    }
+   ]
+  },
   "bc3/PowerDemand": {
    "circuit": "bc3",
    "name": "PowerDemand",
@@ -67028,18 +67733,18 @@
     }
    ]
   },
-  "em1/ErrorId": {
+  "em1/HistorySelector": {
    "circuit": "em1",
-   "name": "ErrorId",
+   "name": "HistorySelector",
    "address": "50",
    "device": "manager",
    "menu": "faultlog",
    "kind": "diagnostic",
    "label": {
-    "en": "Selected fault-log entry",
-    "fr": "Entrée sélectionnée de l'historique des défauts",
-    "de": "Ausgewählter Eintrag der Fehlerhistorie",
-    "nl": "Geselecteerde vermelding van de foutenhistoriek"
+    "en": "History selector (entry shown)",
+    "fr": "Sélecteur de l'historique (entrée affichée)",
+    "de": "Auswahl der Fehlerhistorie (angezeigter Eintrag)",
+    "nl": "Keuze van de foutenhistoriek (getoonde vermelding)"
    },
    "description": {
     "en": "selected fault-log entry (0 = most recent)",
@@ -67052,8 +67757,10 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "em1-fault-log"
+    "em1-fault-log",
+    "vendor-tool-write-tests-2026-12-19"
    ],
+   "renamed_from": "em1/ErrorId",
    "fields": [
     {
      "name": "value",
@@ -68962,6 +69669,268 @@
     }
    ]
   },
+  "em2/NormalSupplyTemp": {
+   "circuit": "em2",
+   "name": "NormalSupplyTemp",
+   "address": "51",
+   "device": "module2",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Normal flow setpoint",
+    "fr": "Consigne départ normale",
+    "de": "Vorlaufsollwert Normal",
+    "nl": "Gewenste vertrektemperatuur normaal"
+   },
+   "description": {
+    "en": "normal flow temperature setpoint",
+    "fr": "consigne de température de départ normale",
+    "de": "Vorlauftemperatursollwert Normal",
+    "nl": "gewenste vertrektemperatuur normaal"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "divisor": 10,
+     "unit": "°C",
+     "description": {
+      "en": "temperature",
+      "fr": "température",
+      "de": "Temperatur",
+      "nl": "temperatuur"
+     }
+    }
+   ]
+  },
+  "em2/SetbackSupplyTemp": {
+   "circuit": "em2",
+   "name": "SetbackSupplyTemp",
+   "address": "51",
+   "device": "module2",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Setback flow setpoint",
+    "fr": "Consigne départ réduite",
+    "de": "Vorlaufsollwert Absenk",
+    "nl": "Gewenste vertrektemperatuur verlaagd"
+   },
+   "description": {
+    "en": "setback flow temperature setpoint",
+    "fr": "consigne de température de départ réduite",
+    "de": "Vorlauftemperatursollwert Absenkung",
+    "nl": "gewenste vertrektemperatuur verlaagd"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "divisor": 10,
+     "unit": "°C",
+     "description": {
+      "en": "temperature",
+      "fr": "température",
+      "de": "Temperatur",
+      "nl": "temperatuur"
+     }
+    }
+   ]
+  },
+  "em2/ReducedOperation": {
+   "circuit": "em2",
+   "name": "ReducedOperation",
+   "address": "51",
+   "device": "module2",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Reduced operation",
+    "fr": "Fonctionnement en réduit",
+    "de": "Absenkart",
+    "nl": "Verlaagde werking"
+   },
+   "description": {
+    "en": "level outside the heating times: frost protection or setback",
+    "fr": "niveau hors des périodes de chauffage : hors-gel ou réduit",
+    "de": "Niveau außerhalb der Heizzeiten: Frostschutz oder Absenkung",
+    "nl": "niveau buiten de verwarmingstijden: vorstbeveiliging of verlaagd"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Antifreeze",
+      "1": "Setback"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Antifreeze",
+       "fr": "Hors-gel",
+       "de": "Frost",
+       "nl": "Vorst"
+      },
+      "1": {
+       "en": "Setback",
+       "fr": "Réduit",
+       "de": "Absenk",
+       "nl": "Verlaagd"
+      }
+     },
+     "description": {
+      "en": "temperature level of the reduced periods of a heating circuit (same list as the holiday level)",
+      "fr": "niveau de température des périodes réduites d'un circuit de chauffage (même liste que le niveau pendant les vacances)",
+      "de": "Temperaturniveau der Absenkzeiten eines Heizkreises (dieselbe Liste wie das Urlaubsniveau)",
+      "nl": "temperatuurniveau van de verlaagde perioden van een stookkring (dezelfde lijst als het vakantieniveau)"
+     }
+    }
+   ]
+  },
+  "em2/PumpControl": {
+   "circuit": "em2",
+   "name": "PumpControl",
+   "address": "51",
+   "device": "module2",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Pump control",
+    "fr": "Commande de la pompe",
+    "de": "Pumpenansteuerung",
+    "nl": "Pompsturing"
+   },
+   "description": {
+    "en": "control of the heating-circuit pump",
+    "fr": "commande de la pompe du circuit de chauffage",
+    "de": "Ansteuerung der Heizkreispumpe",
+    "nl": "sturing van de stookkringpomp"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18",
+    "ebusd-test-session-2026-12-19"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Stepped",
+      "1": "PWM"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Stepped",
+       "fr": "Étagée",
+       "de": "Gestuft",
+       "nl": "Getrapt"
+      },
+      "1": {
+       "en": "PWM",
+       "fr": "PWM",
+       "de": "PWM",
+       "nl": "PWM"
+      }
+     },
+     "description": {
+      "en": "control of a heating-circuit pump",
+      "fr": "commande d'une pompe de circuit de chauffage",
+      "de": "Ansteuerung einer Heizkreispumpe",
+      "nl": "sturing van een stookkringpomp"
+     }
+    }
+   ]
+  },
+  "em2/SolarYieldHC": {
+   "circuit": "em2",
+   "name": "SolarYieldHC",
+   "address": "51",
+   "device": "module2",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Solar yield heating circuit",
+    "fr": "Apport solaire circuit",
+    "de": "Solarertrag Heizkreis",
+    "nl": "Zonne-opbrengst verwarmingskring"
+   },
+   "description": {
+    "en": "use of a solar yield by the heating circuit",
+    "fr": "utilisation d'un apport solaire par le circuit de chauffage",
+    "de": "Nutzung eines Solarertrags durch den Heizkreis",
+    "nl": "gebruik van een zonne-opbrengst door de stookkring"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18",
+    "ebusd-test-session-2026-12-19"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Off",
+      "1": "HeatingProgram3",
+      "2": "SupplyMax"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit"
+      },
+      "1": {
+       "en": "Heating program 3",
+       "fr": "Programme de chauffage 3",
+       "de": "Heizprogramm 3",
+       "nl": "Stookprogramma 3"
+      },
+      "2": {
+       "en": "Maximum flow",
+       "fr": "Départ max.",
+       "de": "Vorlauf max.",
+       "nl": "Vertrek max."
+      }
+     },
+     "description": {
+      "en": "use of a solar yield by a heating circuit",
+      "fr": "utilisation d'un apport solaire par un circuit de chauffage",
+      "de": "Nutzung eines Solarertrags durch einen Heizkreis",
+      "nl": "gebruik van een zonne-opbrengst door een stookkring"
+     }
+    }
+   ]
+  },
   "em3/HcMode": {
    "circuit": "em3",
    "name": "HcMode",
@@ -70360,6 +71329,268 @@
     {
      "name": "value",
      "type": "UIN"
+    }
+   ]
+  },
+  "em3/NormalSupplyTemp": {
+   "circuit": "em3",
+   "name": "NormalSupplyTemp",
+   "address": "52",
+   "device": "module3",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Normal flow setpoint",
+    "fr": "Consigne départ normale",
+    "de": "Vorlaufsollwert Normal",
+    "nl": "Gewenste vertrektemperatuur normaal"
+   },
+   "description": {
+    "en": "normal flow temperature setpoint",
+    "fr": "consigne de température de départ normale",
+    "de": "Vorlauftemperatursollwert Normal",
+    "nl": "gewenste vertrektemperatuur normaal"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "divisor": 10,
+     "unit": "°C",
+     "description": {
+      "en": "temperature",
+      "fr": "température",
+      "de": "Temperatur",
+      "nl": "temperatuur"
+     }
+    }
+   ]
+  },
+  "em3/SetbackSupplyTemp": {
+   "circuit": "em3",
+   "name": "SetbackSupplyTemp",
+   "address": "52",
+   "device": "module3",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Setback flow setpoint",
+    "fr": "Consigne départ réduite",
+    "de": "Vorlaufsollwert Absenk",
+    "nl": "Gewenste vertrektemperatuur verlaagd"
+   },
+   "description": {
+    "en": "setback flow temperature setpoint",
+    "fr": "consigne de température de départ réduite",
+    "de": "Vorlauftemperatursollwert Absenkung",
+    "nl": "gewenste vertrektemperatuur verlaagd"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "divisor": 10,
+     "unit": "°C",
+     "description": {
+      "en": "temperature",
+      "fr": "température",
+      "de": "Temperatur",
+      "nl": "temperatuur"
+     }
+    }
+   ]
+  },
+  "em3/ReducedOperation": {
+   "circuit": "em3",
+   "name": "ReducedOperation",
+   "address": "52",
+   "device": "module3",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Reduced operation",
+    "fr": "Fonctionnement en réduit",
+    "de": "Absenkart",
+    "nl": "Verlaagde werking"
+   },
+   "description": {
+    "en": "level outside the heating times: frost protection or setback",
+    "fr": "niveau hors des périodes de chauffage : hors-gel ou réduit",
+    "de": "Niveau außerhalb der Heizzeiten: Frostschutz oder Absenkung",
+    "nl": "niveau buiten de verwarmingstijden: vorstbeveiliging of verlaagd"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Antifreeze",
+      "1": "Setback"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Antifreeze",
+       "fr": "Hors-gel",
+       "de": "Frost",
+       "nl": "Vorst"
+      },
+      "1": {
+       "en": "Setback",
+       "fr": "Réduit",
+       "de": "Absenk",
+       "nl": "Verlaagd"
+      }
+     },
+     "description": {
+      "en": "temperature level of the reduced periods of a heating circuit (same list as the holiday level)",
+      "fr": "niveau de température des périodes réduites d'un circuit de chauffage (même liste que le niveau pendant les vacances)",
+      "de": "Temperaturniveau der Absenkzeiten eines Heizkreises (dieselbe Liste wie das Urlaubsniveau)",
+      "nl": "temperatuurniveau van de verlaagde perioden van een stookkring (dezelfde lijst als het vakantieniveau)"
+     }
+    }
+   ]
+  },
+  "em3/PumpControl": {
+   "circuit": "em3",
+   "name": "PumpControl",
+   "address": "52",
+   "device": "module3",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Pump control",
+    "fr": "Commande de la pompe",
+    "de": "Pumpenansteuerung",
+    "nl": "Pompsturing"
+   },
+   "description": {
+    "en": "control of the heating-circuit pump",
+    "fr": "commande de la pompe du circuit de chauffage",
+    "de": "Ansteuerung der Heizkreispumpe",
+    "nl": "sturing van de stookkringpomp"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18",
+    "ebusd-test-session-2026-12-19"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Stepped",
+      "1": "PWM"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Stepped",
+       "fr": "Étagée",
+       "de": "Gestuft",
+       "nl": "Getrapt"
+      },
+      "1": {
+       "en": "PWM",
+       "fr": "PWM",
+       "de": "PWM",
+       "nl": "PWM"
+      }
+     },
+     "description": {
+      "en": "control of a heating-circuit pump",
+      "fr": "commande d'une pompe de circuit de chauffage",
+      "de": "Ansteuerung einer Heizkreispumpe",
+      "nl": "sturing van een stookkringpomp"
+     }
+    }
+   ]
+  },
+  "em3/SolarYieldHC": {
+   "circuit": "em3",
+   "name": "SolarYieldHC",
+   "address": "52",
+   "device": "module3",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Solar yield heating circuit",
+    "fr": "Apport solaire circuit",
+    "de": "Solarertrag Heizkreis",
+    "nl": "Zonne-opbrengst verwarmingskring"
+   },
+   "description": {
+    "en": "use of a solar yield by the heating circuit",
+    "fr": "utilisation d'un apport solaire par le circuit de chauffage",
+    "de": "Nutzung eines Solarertrags durch den Heizkreis",
+    "nl": "gebruik van een zonne-opbrengst door de stookkring"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18",
+    "ebusd-test-session-2026-12-19"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Off",
+      "1": "HeatingProgram3",
+      "2": "SupplyMax"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Off",
+       "fr": "Arrêt",
+       "de": "Aus",
+       "nl": "Uit"
+      },
+      "1": {
+       "en": "Heating program 3",
+       "fr": "Programme de chauffage 3",
+       "de": "Heizprogramm 3",
+       "nl": "Stookprogramma 3"
+      },
+      "2": {
+       "en": "Maximum flow",
+       "fr": "Départ max.",
+       "de": "Vorlauf max.",
+       "nl": "Vertrek max."
+      }
+     },
+     "description": {
+      "en": "use of a solar yield by a heating circuit",
+      "fr": "utilisation d'un apport solaire par un circuit de chauffage",
+      "de": "Nutzung eines Solarertrags durch einen Heizkreis",
+      "nl": "gebruik van een zonne-opbrengst door een stookkring"
+     }
     }
    ]
   },
@@ -78450,18 +79681,18 @@
     }
    ]
   },
-  "fs2/ErrorId": {
+  "fs2/HistorySelector": {
    "circuit": "fs2",
-   "name": "ErrorId",
+   "name": "HistorySelector",
    "address": "75",
    "device": "room2",
    "menu": "info",
    "kind": "diagnostic",
    "label": {
-    "en": "Selected fault-log entry",
-    "fr": "Entrée sélectionnée de l'historique des défauts",
-    "de": "Ausgewählter Eintrag der Fehlerhistorie",
-    "nl": "Geselecteerde vermelding van de foutenhistoriek"
+    "en": "History selector (entry shown)",
+    "fr": "Sélecteur de l'historique (entrée affichée)",
+    "de": "Auswahl der Fehlerhistorie (angezeigter Eintrag)",
+    "nl": "Keuze van de foutenhistoriek (getoonde vermelding)"
    },
    "description": {
     "en": "selected fault-log entry (0 = most recent)",
@@ -78474,8 +79705,10 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "survey-reads"
+    "survey-reads",
+    "vendor-tool-write-tests-2026-12-19"
    ],
+   "renamed_from": "fs2/ErrorId",
    "fields": [
     {
      "name": "value",
@@ -79736,7 +80969,9 @@
    "fields": [
     {
      "name": "value",
-     "type": "UIN"
+     "type": "UIN",
+     "min": 0,
+     "max": 99
     }
    ]
   },
@@ -79886,7 +81121,9 @@
    "fields": [
     {
      "name": "value",
-     "type": "UIN"
+     "type": "UIN",
+     "min": 0,
+     "max": 99
     }
    ]
   },
@@ -79966,10 +81203,10 @@
     "nl": "Vorstgrens"
    },
    "description": {
-    "en": "outside temperature below which the frost protection starts",
-    "fr": "température extérieure limite de la protection hors-gel",
-    "de": "Frostgrenze: Außentemperatur, unter der der Frostschutz einsetzt",
-    "nl": "vorstgrens: buitentemperatuur waaronder de vorstbeveiliging start"
+    "en": "outside temperature below which the frost protection starts; 1.0 = off",
+    "fr": "température extérieure limite de la protection hors-gel ; 1.0 = arrêt",
+    "de": "Frostgrenze: Außentemperatur, unter der der Frostschutz einsetzt; 1.0 = aus",
+    "nl": "vorstgrens: buitentemperatuur waaronder de vorstbeveiliging start; 1.0 = uit"
    },
    "read": true,
    "passive": false,
@@ -79978,6 +81215,8 @@
    "evidence": [
     "settings-writes",
     "room-units-reads",
+    "vendor-tool-write-tests-2026-12-19",
+    "frost-limit-off",
     "vendor-codes"
    ],
    "write": {
@@ -80008,7 +81247,8 @@
       "fr": "température",
       "de": "Temperatur",
       "nl": "temperatuur"
-     }
+     },
+     "off": 1.0
     }
    ]
   },
@@ -92465,6 +93705,63 @@
     }
    ]
   },
+  "fs2/ReducedOperation": {
+   "circuit": "fs2",
+   "name": "ReducedOperation",
+   "address": "75",
+   "device": "room2",
+   "menu": "settings",
+   "kind": "setting",
+   "label": {
+    "en": "Reduced operation",
+    "fr": "Fonctionnement en réduit",
+    "de": "Absenkart",
+    "nl": "Verlaagde werking"
+   },
+   "description": {
+    "en": "level outside the heating times: frost protection or setback",
+    "fr": "niveau hors des périodes de chauffage : hors-gel ou réduit",
+    "de": "Niveau außerhalb der Heizzeiten: Frostschutz oder Absenkung",
+    "nl": "niveau buiten de verwarmingstijden: vorstbeveiliging of verlaagd"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Antifreeze",
+      "1": "Setback"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Antifreeze",
+       "fr": "Hors-gel",
+       "de": "Frost",
+       "nl": "Vorst"
+      },
+      "1": {
+       "en": "Setback",
+       "fr": "Réduit",
+       "de": "Absenk",
+       "nl": "Verlaagd"
+      }
+     },
+     "description": {
+      "en": "temperature level of the reduced periods of a heating circuit (same list as the holiday level)",
+      "fr": "niveau de température des périodes réduites d'un circuit de chauffage (même liste que le niveau pendant les vacances)",
+      "de": "Temperaturniveau der Absenkzeiten eines Heizkreises (dieselbe Liste wie das Urlaubsniveau)",
+      "nl": "temperatuurniveau van de verlaagde perioden van een stookkring (dezelfde lijst als het vakantieniveau)"
+     }
+    }
+   ]
+  },
   "bc4/PowerDemand": {
    "circuit": "bc4",
    "name": "PowerDemand",
@@ -98277,6 +99574,123 @@
     }
    ]
   },
+  "fs3/ReducedOperation": {
+   "circuit": "fs3",
+   "name": "ReducedOperation",
+   "address": "f5",
+   "device": "room3",
+   "menu": "control",
+   "kind": "setting",
+   "label": {
+    "en": "Reduced operation",
+    "fr": "Fonctionnement en réduit",
+    "de": "Absenkart",
+    "nl": "Verlaagde werking"
+   },
+   "description": {
+    "en": "reduced periods: frost protection or setback (parameter 501), read only",
+    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501), en lecture seule",
+    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501), nur lesbar",
+    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501), alleen leesbaar"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "room-unit-reduced-operation-construction",
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Antifreeze",
+      "1": "Setback"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Antifreeze",
+       "fr": "Hors-gel",
+       "de": "Frost",
+       "nl": "Vorst"
+      },
+      "1": {
+       "en": "Setback",
+       "fr": "Réduit",
+       "de": "Absenk",
+       "nl": "Verlaagd"
+      }
+     },
+     "description": {
+      "en": "temperature level of the reduced periods of a heating circuit (same list as the holiday level)",
+      "fr": "niveau de température des périodes réduites d'un circuit de chauffage (même liste que le niveau pendant les vacances)",
+      "de": "Temperaturniveau der Absenkzeiten eines Heizkreises (dieselbe Liste wie das Urlaubsniveau)",
+      "nl": "temperatuurniveau van de verlaagde perioden van een stookkring (dezelfde lijst als het vakantieniveau)"
+     }
+    }
+   ]
+  },
+  "fs3/BuildingConstruction": {
+   "circuit": "fs3",
+   "name": "BuildingConstruction",
+   "address": "f5",
+   "device": "room3",
+   "menu": "control",
+   "kind": "setting",
+   "label": {
+    "en": "Building construction",
+    "fr": "Type de construction",
+    "de": "Bauweise",
+    "nl": "Bouwwijze"
+   },
+   "description": {
+    "en": "building construction, heavy or light (parameter 504), read only",
+    "fr": "type de construction, lourde ou légère (paramètre 504), en lecture seule",
+    "de": "Bauweise, schwer oder leicht (Parameter 504), nur lesbar",
+    "nl": "bouwwijze, zwaar of licht (parameter 504), alleen leesbaar"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "room-unit-reduced-operation-construction",
+    "ebusd-test-session-2026-12-18",
+    "raw-probe-2026-12-16"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "0": "Heavy",
+      "1": "Light"
+     },
+     "value_labels": {
+      "0": {
+       "en": "Heavy",
+       "fr": "Lourde",
+       "de": "Schwer",
+       "nl": "Zwaar"
+      },
+      "1": {
+       "en": "Light",
+       "fr": "Légère",
+       "de": "Leicht",
+       "nl": "Licht"
+      }
+     },
+     "description": {
+      "en": "building construction",
+      "fr": "type de construction",
+      "de": "Bauweise",
+      "nl": "bouwwijze"
+     }
+    }
+   ]
+  },
   "fs3/OperatingMode": {
    "circuit": "fs3",
    "name": "OperatingMode",
@@ -99455,18 +100869,18 @@
     }
    ]
   },
-  "fs3/ErrorId": {
+  "fs3/HistorySelector": {
    "circuit": "fs3",
-   "name": "ErrorId",
+   "name": "HistorySelector",
    "address": "f5",
    "device": "room3",
    "menu": "info",
    "kind": "diagnostic",
    "label": {
-    "en": "Selected fault-log entry",
-    "fr": "Entrée sélectionnée de l'historique des défauts",
-    "de": "Ausgewählter Eintrag der Fehlerhistorie",
-    "nl": "Geselecteerde vermelding van de foutenhistoriek"
+    "en": "History selector (entry shown)",
+    "fr": "Sélecteur de l'historique (entrée affichée)",
+    "de": "Auswahl der Fehlerhistorie (angezeigter Eintrag)",
+    "nl": "Keuze van de foutenhistoriek (getoonde vermelding)"
    },
    "description": {
     "en": "selected fault-log entry (0 = most recent)",
@@ -99479,8 +100893,10 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "survey-reads"
+    "survey-reads",
+    "vendor-tool-write-tests-2026-12-19"
    ],
+   "renamed_from": "fs3/ErrorId",
    "fields": [
     {
      "name": "value",
@@ -100756,7 +102172,9 @@
    "fields": [
     {
      "name": "value",
-     "type": "UIN"
+     "type": "UIN",
+     "min": 0,
+     "max": 99
     }
    ]
   },
@@ -100906,7 +102324,9 @@
    "fields": [
     {
      "name": "value",
-     "type": "UIN"
+     "type": "UIN",
+     "min": 0,
+     "max": 99
     }
    ]
   },
@@ -100986,10 +102406,10 @@
     "nl": "Vorstgrens"
    },
    "description": {
-    "en": "outside temperature below which the frost protection starts",
-    "fr": "température extérieure limite de la protection hors-gel",
-    "de": "Frostgrenze: Außentemperatur, unter der der Frostschutz einsetzt",
-    "nl": "vorstgrens: buitentemperatuur waaronder de vorstbeveiliging start"
+    "en": "outside temperature below which the frost protection starts; 1.0 = off",
+    "fr": "température extérieure limite de la protection hors-gel ; 1.0 = arrêt",
+    "de": "Frostgrenze: Außentemperatur, unter der der Frostschutz einsetzt; 1.0 = aus",
+    "nl": "vorstgrens: buitentemperatuur waaronder de vorstbeveiliging start; 1.0 = uit"
    },
    "read": true,
    "passive": false,
@@ -100998,6 +102418,8 @@
    "evidence": [
     "settings-writes",
     "room-units-reads",
+    "vendor-tool-write-tests-2026-12-19",
+    "frost-limit-off",
     "vendor-codes"
    ],
    "write": {
@@ -101028,7 +102450,8 @@
       "fr": "température",
       "de": "Temperatur",
       "nl": "temperatuur"
-     }
+     },
+     "off": 1.0
     }
    ]
   },
@@ -114215,6 +115638,70 @@
     }
    ]
   },
+  "fs3/RoomSensorConfig": {
+   "circuit": "fs3",
+   "name": "RoomSensorConfig",
+   "address": "f5",
+   "device": "room3",
+   "menu": "control",
+   "kind": "setting",
+   "label": {
+    "en": "Room sensor",
+    "fr": "Sonde d'ambiance",
+    "de": "Raumfühler",
+    "nl": "Ruimtevoeler"
+   },
+   "description": {
+    "en": "room temperature sensor the room unit uses",
+    "fr": "sonde de température ambiante utilisée par l'unité d'ambiance",
+    "de": "vom Raumgerät verwendeter Raumtemperaturfühler",
+    "nl": "door de ruimte-eenheid gebruikte ruimtetemperatuurvoeler"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "ebusd-test-session-2026-12-18"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "values": {
+      "1": "ExternalRoomSensor",
+      "2": "InternalRoomSensor",
+      "4": "SensorInBoiler"
+     },
+     "value_labels": {
+      "1": {
+       "en": "External room sensor",
+       "fr": "Sonde d'ambiance externe",
+       "de": "Externer Raumfühler",
+       "nl": "Externe ruimtevoeler"
+      },
+      "2": {
+       "en": "Internal room sensor",
+       "fr": "Sonde d'ambiance interne",
+       "de": "Interner Raumfühler",
+       "nl": "Interne ruimtevoeler"
+      },
+      "4": {
+       "en": "Unit in the boiler",
+       "fr": "Commande dans la chaudière",
+       "de": "Bedienteil im Kessel",
+       "nl": "Bediening in de ketel"
+      }
+     },
+     "description": {
+      "en": "room temperature sensor of a room unit",
+      "fr": "sonde de température ambiante d'une unité d'ambiance",
+      "de": "Raumtemperaturfühler eines Raumgeräts",
+      "nl": "ruimtetemperatuurvoeler van een ruimte-eenheid"
+     }
+    }
+   ]
+  },
   "wrsol/StorageTopTemp": {
    "circuit": "wrsol",
    "name": "StorageTopTemp",
@@ -114373,6 +115860,78 @@
      "type": "UIN",
      "divisor": 10,
      "unit": "%"
+    }
+   ]
+  },
+  "wrsol/CollectorPumpAverageSpeed": {
+   "circuit": "wrsol",
+   "name": "CollectorPumpAverageSpeed",
+   "address": "15",
+   "device": "solar",
+   "menu": "info",
+   "kind": "live",
+   "label": {
+    "en": "Solar pump average speed",
+    "fr": "Vitesse moyenne pompe solaire",
+    "de": "Mittlere Drehzahl Solarpumpe",
+    "nl": "Gemiddeld toerental zonnepomp"
+   },
+   "description": {
+    "en": "average speed of the solar pump PS",
+    "fr": "vitesse moyenne de la pompe solaire PS",
+    "de": "mittlere Drehzahl der Solarpumpe PS",
+    "nl": "gemiddeld toerental van de zonnepomp PS"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "cyclic",
+   "poll_basis": "default",
+   "evidence": [
+    "sol-identification"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "divisor": 10,
+     "unit": "%",
+     "min": 0,
+     "max": 100
+    }
+   ]
+  },
+  "wrsol/CollectorPower": {
+   "circuit": "wrsol",
+   "name": "CollectorPower",
+   "address": "15",
+   "device": "solar",
+   "menu": "info",
+   "kind": "live",
+   "label": {
+    "en": "Collector power",
+    "fr": "Puissance capteurs",
+    "de": "Kollektorleistung",
+    "nl": "Collectorvermogen"
+   },
+   "description": {
+    "en": "collector power",
+    "fr": "puissance des capteurs",
+    "de": "Kollektorleistung",
+    "nl": "collectorvermogen"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "cyclic",
+   "poll_basis": "default",
+   "evidence": [
+    "sol-identification"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "divisor": 10,
+     "unit": "kW"
     }
    ]
   },
@@ -116751,16 +118310,10 @@
    "ka/CircWithLegionella",
    "fs1/HolidayTempLevel",
    "fs1/ControlVariation",
-   "fs1/HolidayStartYear",
-   "fs1/HolidayEndYear",
    "fs2/HolidayTempLevel",
    "fs2/ControlVariation",
-   "fs2/HolidayStartYear",
-   "fs2/HolidayEndYear",
    "fs3/HolidayTempLevel",
-   "fs3/ControlVariation",
-   "fs3/HolidayStartYear",
-   "fs3/HolidayEndYear"
+   "fs3/ControlVariation"
   ],
   "step": [
    "ka/BlockingTime",

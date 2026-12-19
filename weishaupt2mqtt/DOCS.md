@@ -2,7 +2,7 @@
 
 This add-on reads a Weishaupt WTC / Kromschröder WCM heating system over eBUS and publishes it on
 MQTT under `weishaupt/…`. It bundles ebusd (the build `v26.1-weishaupt.2`, not reachable from
-outside the add-on), the Weishaupt definitions `weishaupt-3.8.0` and the bridge
+outside the add-on), the Weishaupt definitions `weishaupt-3.9.0` and the bridge
 [weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt), whose README is the full manual:
 topics, writing, undoing, limits. This page covers the add-on only.
 
@@ -25,8 +25,8 @@ a bus.
   add-on bundles the definitions 3.x, which versions before 2.0.0 do not read; versions before
   1.5.0 cannot create their entry with this add-on alone either. An existing entry is switched
   from its *⋮ → Reconfigure* menu. From 0.4.0 the add-on bundles the definitions 3.2 (3.2.3 from
-  0.4.1; 3.3.0 from 0.4.2; 3.4.0 from 0.4.3; 3.5.0 from 0.4.4; 3.7.0 from 0.4.5; 3.8.0 from 0.5.1): update it before the integration 2.3.0, or together (see [Definitions 3.2](#definitions-32));
-  for the definitions 3.3.0, the integration 2.3.2; for 3.4.0, 2.4.0; for 3.5.0, 2.4.1; for 3.7.0 and 3.8.0, 2.5.0.
+  0.4.1; 3.3.0 from 0.4.2; 3.4.0 from 0.4.3; 3.5.0 from 0.4.4; 3.7.0 from 0.4.5; 3.8.0 from 0.5.1; 3.9.0 from 0.5.2): update it before the integration 2.3.0, or together (see [Definitions 3.2](#definitions-32));
+  for the definitions 3.3.0, the integration 2.3.2; for 3.4.0, 2.4.0; for 3.5.0, 2.4.1; for 3.7.0, 3.8.0 and 3.9.0, 2.5.0.
 
 ## Set up
 
@@ -42,7 +42,7 @@ a bus.
    Supervisor token detected, checking for MQTT service...
    Waiting for internal ebusd on 127.0.0.1:8888...
    Address 08: definitions loaded, no scan needed.
-   … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 3.8.0, circuits=[…], checksum=present
+   … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 3.9.0, circuits=[…], checksum=present
    ```
 
    `circuits=` lists the device codes found (`bc1`, `bc2`, `ka`, `em1`–`em3`, `fs1`–`fs3`; `ob` in
@@ -257,6 +257,20 @@ The add-on 0.5.1 bundles 3.8.0 and the bridge 0.4.6 (no change to its code). 3.8
 with 3.7.0: it adds the WRSol's solar pump speed (`CollectorPumpSpeed`, %, on
 `weishaupt/wrsol/state`) and the oil automat WTC-OB's own list of warning and fault codes, which
 labels its fault history (the gas boilers' list does not apply to it).
+
+The add-on 0.5.2 bundles 3.9.0 and the bridge 0.4.7. 3.9.0 is compatible with 3.8.0, with one
+rename: it adds 25 read-only settings the vendor tool reads on its screens (system manager,
+heating modules `em2` / `em3`, room units), never written. The room units' holiday years
+`HolidayStartYear` and `HolidayEndYear` get the range 0 to 99 (the year on two digits, 0 = no
+period): with installer writes on (`installer_writes_enabled`, each command with `confirm`), the bridge now offers the six for writing (before, without a
+range, it refused them). And `ka/CalorifierSwitchDiff` stops at 7 K (20 before), the vendor tool's
+own range: the bridge refuses 7.5 K and above. The room units' frost protection limit
+(`FrostProtectionLimitTemp`) now reads +1.0, the value the units store for "off" (before, ebusd
+refused it and the value stayed empty); the descriptor marks it with `off`, and the bridge does not
+write it (−20 to 0 °C only). `ErrorId` of the system manager's circuit `em1` and of the room units
+(register 2970) is renamed `HistorySelector`: it is the entry of the fault history last shown, not a
+fault, and the topics follow the new name. The WRSol 2.0 adds `CollectorPumpAverageSpeed` (%) and
+`CollectorPower` (kW) on `weishaupt/wrsol/state`.
 
 ## Stop, update, go back
 
