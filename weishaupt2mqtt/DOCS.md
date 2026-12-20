@@ -289,9 +289,10 @@ the option on, the bundled ebusd and the bridge run 4.0.0-rc.2 instead of 3.9.0,
   clock (`broadcast/Datetime`).
 - The room units `fs1` and `fs2` share one holiday period: it is written on `fs1` only, and `fs2`
   reads it (its six `Holiday…` dates are read only). 340 settings are writable (346 with 3.9.0).
-- 326 hypotheses at the level `NOT_YET_CONFIRMED`, read only with `experimental_reads` on. The 210
-  slots of the remote controls' weekly programs among them are read in the installation report only,
-  not published in the state.
+- 326 hypotheses at the level `NOT_YET_CONFIRMED`, read only with `experimental_reads` on. 210 of
+  them are the slots of the weekly programs of the remote controls WCM-FB: ebusd loads them only
+  where such a remote control answers (room units FS 2.0 do not), and they are read in the
+  installation report only, not published in the state.
 
 Switch the option off to come back to 3.9.0. Report what differs on
 <https://github.com/aghulas/weishaupt-ebus/issues>, with the installation report.

@@ -15,8 +15,9 @@ their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
   33 settings of the panels' user level user writes (slope, frost room temperature, summer/winter
   changeover, the room units' holiday dates and level, the clock), one holiday period shared by
   `fs1` and `fs2` (written on `fs1`), and 326 hypotheses at the level `NOT_YET_CONFIRMED` for
-  `experimental_reads` (the remote controls' program slots among them are read in the installation
-  report only). See the definitions' notice for the tests to run.
+  `experimental_reads` (210 of them are the weekly program slots of the remote controls WCM-FB:
+  ebusd loads them only where such a remote control answers, never with room units FS 2.0, and
+  they are read in the installation report only). See the definitions' notice for the tests to run.
 - Bridge 0.5.0, ebusd `v26.1-weishaupt.2` and definitions 3.9.0 unchanged; no option added.
 
 ## 0.6.0
