@@ -53,6 +53,12 @@ configuration:
   report_raw_reads:
     name: Raw reads for the installation report
     description: "Start the bundled ebusd with --enablehex, so that the installation report can read the requests no definition covers. Reads only."
+  experimental_reads:
+    name: Experimental reads (hypotheses)
+    description: "Definitions 4.0.0 and later: also grant the bundled ebusd the level NOT_YET_CONFIRMED, read the hypotheses (values whose meaning is not established yet) with the settings, publish them marked experimental, never write them, and add them to the installation report with what to compare on the panel. Reads only. No effect with earlier definitions."
+  definitions_preview:
+    name: Pre-release of the definitions (preview)
+    description: "Run the pre-release of the definitions bundled in this build (a version ending in -rc.N, for testing before the release) instead of the stable set, in the bundled ebusd and the bridge. The log, bridge/info and the installation report say which set and version are loaded. No effect when this build bundles no pre-release newer than the stable set, or with ebusd_external (the log says so). Combines with experimental_reads. Off: the stable definitions."
   room_unit_modules:
     name: Heating module of each room unit
     description: "For the regulation descriptor only, for example fs2=em2,fs3=em3. Changes neither reads nor writes."

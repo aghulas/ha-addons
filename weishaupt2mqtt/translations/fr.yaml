@@ -53,6 +53,12 @@ configuration:
   report_raw_reads:
     name: Lectures brutes pour le rapport d'installation
     description: "Démarrer l'ebusd intégré avec --enablehex, pour que le rapport d'installation lise les requêtes qu'aucune définition ne couvre. Lectures seulement."
+  experimental_reads:
+    name: Lectures expérimentales (hypothèses)
+    description: "Définitions 4.0.0 et suivantes : accorde aussi à l'ebusd intégré le niveau NOT_YET_CONFIRMED, lit les hypothèses (valeurs dont le sens n'est pas encore établi) avec les réglages, les publie marquées expérimentales, ne les écrit jamais, et les ajoute au rapport d'installation avec ce qu'il faut comparer sur le tableau de commande. Lectures seules. Sans effet avec des définitions antérieures."
+  definitions_preview:
+    name: Préversion des définitions
+    description: "Faire tourner la préversion des définitions intégrée à cette version de l'add-on (une version terminée par -rc.N, à essayer avant la publication) au lieu du jeu stable, dans l'ebusd intégré et dans le pont. Le journal, bridge/info et le rapport d'installation disent quel jeu et quelle version sont chargés. Sans effet si cette version n'intègre aucune préversion plus récente que le jeu stable, ou avec ebusd_external (le journal le dit). Se combine avec experimental_reads. Désactivé : les définitions stables."
   room_unit_modules:
     name: Module de chauffage de chaque commande d'ambiance
     description: "Pour le descripteur de régulation seulement, par exemple fs2=em2,fs3=em3. Ne change ni les lectures ni les écritures."

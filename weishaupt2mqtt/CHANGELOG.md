@@ -4,6 +4,44 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.6.0
+
+- **ebusd granted the level `install`.** The bundled ebusd starts with `--accesslevel=install`.
+  From definitions 4.0.0 the installer settings (the 41 write lines of the settings the panels
+  show on their installer level) carry that ebusd access level, and ebusd neither lists nor
+  writes them for a client without it. Granted always, so that the installer switch
+  (`installer_writes_enabled`) still decides at run time; nothing else changes. No effect with
+  the bundled definitions 3.9.0, which carry no level. The hypotheses of 4.0.0 (level
+  `NOT_YET_CONFIRMED`) stay hidden. With `ebusd_external`, start that ebusd with
+  `--accesslevel=install` yourself.
+- **Experimental reads** (option `experimental_reads`, off by default). From definitions 4.0.0 the
+  hypotheses (values whose meaning is taken from the vendor's software and not established) ship on
+  the stable release at the ebusd level `NOT_YET_CONFIRMED`. With the option on, the bundled ebusd
+  is started with `--accesslevel="install;NOT_YET_CONFIRMED"` (`install` alone otherwise), and the bridge reads them with the settings, publishes them marked experimental
+  (`_experimental` in the state, `experimental` in the descriptor and `bridge/metadata`), never
+  writes them, and adds a section `hypotheses` to the installation report: per hypothesis the
+  request, the raw answer, the decoded value, the device's software version and what to compare on
+  the panel, with a link to a new issue on aghulas/weishaupt-ebus whose panel-values field is
+  filled in. Nothing is sent: you open the link, write what the panel shows and attach the report.
+  No effect with the bundled definitions 3.9.0 (the log says so). Replaces the test channel option
+  `definitions_channel` of an unpublished draft: the definitions' test channel ends with 4.0.0.
+- **Bridge 0.5.0**: reads the definitions up to, not including, 5.0.0; from 4.0.0 its installer
+  level follows the write line's ebusd level (`install`) rather than the risk class, so the slope,
+  the frost room temperature and the summer/winter changeover of the modules and room units, which
+  the panels show on their user level, become user writes, and the holiday dates too; it says
+  (`install_level_missing` in `bridge/info`, the log) when ebusd hides the installer settings'
+  write lines. With the bundled definitions 3.9.0 nothing of this changes.
+- **Preview of the definitions** (option `definitions_preview`, off by default). The image can bundle,
+  beside the stable definitions, a pre-release of the next ones (a GitHub pre-release, `-rc.N`), set at
+  build time (`DEFS_PREVIEW_VERSION` and the SHA-256 of its two files): a new pre-release is a rebuild,
+  as for the stable set. With the option on, the bundled ebusd loads its CSV files and the bridge its
+  metadata; the log, `bridge/info` (`definitions_set`) and the installation report say which set and
+  version are loaded. With no pre-release bundled, one not newer than the stable set, or
+  `ebusd_external`, the option does nothing and the log says so. Combines with `experimental_reads`.
+  This version bundles no pre-release yet.
+- The add-on's version is passed to the bridge for the installation report (`BUILD_VERSION`).
+- Definitions 3.9.0 unchanged.
+
 ## 0.5.2
 
 - **Definitions 3.9.0** (compatible with 3.8.0, one rename), checked by SHA-256 against the

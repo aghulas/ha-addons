@@ -4,6 +4,7 @@ The functions ebusd_command and scan_missing_addresses run in bash against a fak
 that answers `info` and `scan ZZ` as ebusd does.
 """
 
+import json
 import os
 import re
 import shutil
@@ -245,8 +246,68 @@ class DeviceChoice(unittest.TestCase):
         self.assertEqual((out, err), ("", ""))
 
 
+def level_functions():
+    with open(RUN_SH) as f:
+        source = f.read()
+    found = []
+    for name in ("ebusd_access_level", "experimental_reads_note"):
+        match = re.findall(rf"^{name}\(\) \{{.*?^\}}", source, re.S | re.M)
+        if len(match) != 1:
+            raise AssertionError(f"run.sh: {name} not found")
+        found.append(match[0])
+    return "\n".join(found)
+
+
+@unittest.skipUnless(BASH, "bash not found")
+class AccessLevels(unittest.TestCase):
+    """The levels the bundled ebusd is granted (definitions 4.0.0): `install` always, `NOT_YET_CONFIRMED` with the
+    option experimental_reads; and what the start says of that option."""
+
+    def run_bash(self, body, **env):
+        script = "set -euo pipefail\n" + level_functions() + "\n" + body + "\n"
+        full_env = dict(os.environ, EXPERIMENTAL_READS="false", EBUSD_EXTERNAL="false", METADATA_FILE="/nonexistent")
+        full_env.update(env)
+        p = subprocess.run([BASH, "-c", script], env=full_env, capture_output=True, text=True, timeout=20)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return p.stdout
+
+    def metadata(self, hypotheses):
+        path = os.path.join(tempfile.mkdtemp(), "metadata.json")
+        self.addCleanup(shutil.rmtree, os.path.dirname(path))
+        messages = {f"ka/H{n}": {"status": "hypothesis"} for n in range(hypotheses)}
+        messages["ka/SupplyMaxTemp"] = {"write": {"level": "install"}}
+        with open(path, "w") as f:
+            f.write(json.dumps({"messages": messages}))
+        return path
+
+    def test_install_always(self):
+        self.assertEqual(self.run_bash("ebusd_access_level"), "install\n")
+        self.assertEqual(self.run_bash("ebusd_access_level", EXPERIMENTAL_READS="true"), "install;NOT_YET_CONFIRMED\n")
+        self.assertEqual(self.run_bash("experimental_reads_note"), "")
+
+    def test_note_with_and_without_hypotheses(self):
+        out = self.run_bash("experimental_reads_note", EXPERIMENTAL_READS="true", METADATA_FILE=self.metadata(41))
+        self.assertIn("41 hypotheses", out)
+        out = self.run_bash("experimental_reads_note", EXPERIMENTAL_READS="true", METADATA_FILE=self.metadata(0))
+        self.assertIn("no hypothesis", out)
+        out = self.run_bash("experimental_reads_note", EXPERIMENTAL_READS="true", EBUSD_EXTERNAL="true",
+                            METADATA_FILE=self.metadata(41))
+        self.assertIn("external ebusd", out)
+
+    def test_option_off_by_default(self):
+        with open(os.path.join(ADDON, "config.yaml")) as f:
+            config = f.read()
+        self.assertRegex(config, r"(?m)^  experimental_reads: false$")
+        self.assertRegex(config, r"(?m)^  experimental_reads: bool$")
+        self.assertNotIn("definitions_channel", config)
+
+
 class Options(unittest.TestCase):
     def test_one_run_script(self):
+        # From 0.5.3 the bundled ebusd is granted the level of the installer settings (definitions 4.0.0); from
+        # 0.6.0 the level comes from ebusd_access_level (see AccessLevels).
+        with open(RUN_SH, encoding="utf-8") as f:
+            self.assertIn('--accesslevel="$(ebusd_access_level)" \\\n', f.read())
         # The image runs docker/run.sh; a second copy at the add-on's root drifted from it before 0.5.0.
         self.assertFalse(os.path.exists(os.path.join(ADDON, "run.sh")))
         with open(os.path.join(ADDON, "Dockerfile")) as f:
@@ -290,3 +351,90 @@ class Options(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def definitions_functions():
+    with open(RUN_SH) as f:
+        source = f.read()
+    found = []
+    for name in ("preview_is_newer", "choose_definitions"):
+        match = re.findall(rf"^{name}\(\) \{{.*?^\}}", source, re.S | re.M)
+        if len(match) != 1:
+            raise AssertionError(f"run.sh: {name} not found")
+        found.append(match[0])
+    return "\n".join(found)
+
+
+@unittest.skipUnless(BASH and shutil.which("jq") and shutil.which("python3"), "bash, jq or python3 not found")
+class DefinitionsPreview(unittest.TestCase):
+    """The option definitions_preview: the bundled pre-release of the definitions (a GitHub pre-release, -rc.N)
+    instead of the stable set, for ebusd and the bridge, only when one newer than the stable set is bundled."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root)
+
+    def metadata(self, path, version):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(json.dumps({"definitions": {"version": version}, "messages": {}}))
+        return path
+
+    def run_bash(self, stable="3.9.0", preview=None, **env):
+        stable_file = self.metadata(os.path.join(self.root, "metadata.json"), stable)
+        preview_dir = os.path.join(self.root, "preview")
+        if preview:
+            self.metadata(os.path.join(preview_dir, "metadata.json"), preview)
+            os.makedirs(os.path.join(preview_dir, "config"), exist_ok=True)
+        script = ("set -euo pipefail\n" + definitions_functions() + "\nchoose_definitions\n"
+                  'echo "=${EBUSD_CONFIG_PATH}|${METADATA_FILE}|${DEFINITIONS_SET}"\n')
+        full_env = dict(os.environ, DEFINITIONS_PREVIEW="false", EBUSD_EXTERNAL="false", METADATA_FILE=stable_file,
+                        EBUSD_CONFIG_PATH="/etc/weishaupt/config", DEFINITIONS_SET="stable", PREVIEW_DIR=preview_dir)
+        full_env.update(env)
+        p = subprocess.run([BASH, "-c", script], env=full_env, capture_output=True, text=True, timeout=20)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        log, chosen = p.stdout.rsplit("=", 1)
+        return log, tuple(chosen.strip().split("|"))
+
+    def test_off_runs_the_stable_set(self):
+        log, chosen = self.run_bash(preview="4.0.0-rc.1")
+        self.assertEqual(log.strip(), "Definitions: 3.9.0 (stable).")
+        self.assertEqual(chosen, ("/etc/weishaupt/config", os.path.join(self.root, "metadata.json"), "stable"))
+
+    def test_on_runs_the_newer_pre_release(self):
+        log, chosen = self.run_bash(preview="4.0.0-rc.1", DEFINITIONS_PREVIEW="true")
+        self.assertIn("Definitions: 4.0.0-rc.1, a pre-release", log)
+        preview = os.path.join(self.root, "preview")
+        self.assertEqual(chosen, (os.path.join(preview, "config"), os.path.join(preview, "metadata.json"), "preview"))
+
+    def test_on_without_a_newer_pre_release_does_nothing(self):
+        for stable, preview, said in (("3.9.0", None, "bundles no pre-release"),
+                                      ("4.0.0", "4.0.0-rc.2", "not newer than the stable 4.0.0"),
+                                      ("4.0.1", "4.0.0-rc.9", "not newer")):
+            log, chosen = self.run_bash(stable=stable, preview=preview, DEFINITIONS_PREVIEW="true")
+            self.assertIn(said, log)
+            self.assertIn(f"Definitions: {stable} (stable).", log)
+            self.assertEqual(chosen[2], "stable")
+
+    def test_on_with_an_external_ebusd_does_nothing(self):
+        log, chosen = self.run_bash(preview="4.0.0-rc.1", DEFINITIONS_PREVIEW="true", EBUSD_EXTERNAL="true")
+        self.assertIn("no effect with ebusd_external", log)
+        self.assertEqual(chosen[2], "stable")
+
+    def test_versions_ordered(self):
+        script = "set -euo pipefail\n" + definitions_functions() + "\n"
+        for stable, preview, newer in (("3.9.0", "4.0.0-rc.1", True), ("4.0.0-rc.1", "4.0.0-rc.2", True),
+                                       ("4.0.0-rc.2", "4.0.0", True), ("4.0.0", "4.0.0-rc.1", False),
+                                       ("4.0.0", "4.0.0", False), ("?", "4.0.0-rc.1", False)):
+            p = subprocess.run([BASH, "-c", script + f"preview_is_newer '{stable}' '{preview}'"],
+                               capture_output=True, text=True, timeout=20)
+            self.assertEqual(p.returncode == 0, newer, (stable, preview, p.stderr))
+
+    def test_option_off_by_default_and_translated(self):
+        with open(os.path.join(ADDON, "config.yaml")) as f:
+            config = f.read()
+        self.assertRegex(config, r"(?m)^  definitions_preview: false$")
+        self.assertRegex(config, r"(?m)^  definitions_preview: bool$")
+        for language in ("en", "fr"):
+            with open(os.path.join(ADDON, "translations", f"{language}.yaml")) as f:
+                self.assertIn("  definitions_preview:\n    name: ", f.read())
