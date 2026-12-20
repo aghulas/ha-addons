@@ -4,6 +4,21 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.6.1
+
+- **Pre-release 4.0.0-rc.2 of the definitions bundled** for the option `definitions_preview` (off
+  by default), beside the stable 3.9.0, which stays the set run: with the option off, nothing
+  changes from 0.6.0. Checked by SHA-256 against the release's `sha256sums-4.0.0-rc.2.txt`
+  (archive `1b642f36…`, metadata `76a720e5…`). With the option on, the start of the log reads
+  `Definitions: 4.0.0-rc.2, a pre-release …`, and ebusd and the bridge run it: the installer
+  settings at the ebusd level `install` (granted since 0.6.0), `ka/DHWSetpoint` an installer write,
+  33 settings of the panels' user level user writes (slope, frost room temperature, summer/winter
+  changeover, the room units' holiday dates and level, the clock), one holiday period shared by
+  `fs1` and `fs2` (written on `fs1`), and 326 hypotheses at the level `NOT_YET_CONFIRMED` for
+  `experimental_reads` (the remote controls' program slots among them are read in the installation
+  report only). See the definitions' notice for the tests to run.
+- Bridge 0.5.0, ebusd `v26.1-weishaupt.2` and definitions 3.9.0 unchanged; no option added.
+
 ## 0.6.0
 
 - **ebusd granted the level `install`.** The bundled ebusd starts with `--accesslevel=install`.
