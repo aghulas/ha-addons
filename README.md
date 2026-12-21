@@ -2,7 +2,7 @@
 
 This branch (`weishaupt`) of a fork of [LukasGrebe/ha-addons](https://github.com/LukasGrebe/ha-addons)
 publishes one add-on, **eBUSd (Weishaupt CRC)**: the upstream eBUSd add-on with the ebusd build
-[aghulas/ebusd v26.1-weishaupt.2](https://github.com/aghulas/ebusd/releases/tag/v26.1-weishaupt.2),
+[aghulas/ebusd v26.1-weishaupt.3](https://github.com/aghulas/ebusd/releases/tag/v26.1-weishaupt.3),
 which computes the checksum that Weishaupt / Kromschröder WCM controllers expect in a register
 write (john30/ebusd#1825, not merged yet). Everything else is the upstream add-on, with its
 documentation ([`ebusd/DOCS.md`](ebusd/DOCS.md)).

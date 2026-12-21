@@ -34,9 +34,9 @@ COPY --from=upstream /usr/bin/ebusctl /usr/bin/ebusctl
 # ebusd itself comes from the static release of aghulas/ebusd (runtime CRC for Weishaupt),
 # checked against the pinned SHA-256 of the binary for the architecture being built.
 ARG BUILD_ARCH
-ARG EBUSD_RELEASE=v26.1-weishaupt.2
-ARG EBUSD_SHA256_aarch64=c7854b8aa5852451522b34ac253986c8ebbd74b23b27258d4d492f36e5aeec1d
-ARG EBUSD_SHA256_amd64=587ef8962e89f6a894b8e8c4c4962589ff3e2cc257b09df15d2cb5c01ce165c3
+ARG EBUSD_RELEASE=v26.1-weishaupt.3
+ARG EBUSD_SHA256_aarch64=4b1ccf51dabfa22f1859137720de5c6b8addc670f903e8c9ad8dafecad7db800
+ARG EBUSD_SHA256_amd64=7c66cd9b0eedad1c32d760f01c9d8f9db4b141f0b5ce68d3bef0b7bdac154f73
 RUN set -e; \
     case "${BUILD_ARCH}" in \
       aarch64) sha="${EBUSD_SHA256_aarch64}" ;; \
