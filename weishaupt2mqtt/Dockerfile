@@ -64,9 +64,9 @@ RUN set -e; \
 # stable set in /etc/weishaupt/preview and run only with the option definitions_preview. Empty: none bundled (the
 # option then does nothing and says so). Updating the bundled pre-release is these three ARGs and a rebuild, as
 # for the stable set; the same checks apply (SHA-256 of both files, the metadata's version).
-ARG DEFS_PREVIEW_VERSION=4.0.0-rc.3
-ARG DEFS_PREVIEW_SHA256=6f29115fc26b8709e455f9983029bf6e7944f2470e36283fd7785cd02988bbfa
-ARG DEFS_PREVIEW_METADATA_SHA256=c95f3a9707010572b611a35d07c5d32022cc258fb3a9eb005c66f9dd6bf978be
+ARG DEFS_PREVIEW_VERSION=4.0.0-rc.4
+ARG DEFS_PREVIEW_SHA256=eca5df9e4e2cd41b9c474d2c5ab0b9b001945cd954b1fe81a0ad405e38bd6b6c
+ARG DEFS_PREVIEW_METADATA_SHA256=27357ae23aa44658e4d97f5b8947d5e4b3261ae8e3df00e80d1400ef715284ea
 RUN set -e; \
     if [ -z "${DEFS_PREVIEW_VERSION}" ]; then exit 0; fi; \
     case "${DEFS_PREVIEW_VERSION}" in *-rc.*) ;; *) echo "ERROR: DEFS_PREVIEW_VERSION ${DEFS_PREVIEW_VERSION} is not a pre-release (-rc.N)" >&2; exit 1;; esac; \
