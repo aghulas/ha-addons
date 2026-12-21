@@ -4,6 +4,17 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.6.3
+
+- **Pre-release 4.0.0-rc.4 of the definitions bundled** for the option `definitions_preview`
+  instead of 4.0.0-rc.3, checked by SHA-256 against the release's `sha256sums-4.0.0-rc.4.txt`
+  (archive `eca5df9e…`, metadata `27357ae2…`). Beside rc.3: the remote controls WCM-FB get their
+  hypotheses as conditional lines of the room-unit files `35.w.fs1` / `75.w.fs2`, on the scan's
+  hardware `0000`, instead of two files of their own (`…HW0000`), the reads unchanged; P51 of the
+  gas automat 03.06 (`ga306`) is read from three bits. With room units FS 2.0 ebusd still lists
+  51 hypotheses. The stable set stays 3.9.0.
+- Bridge 0.5.1, ebusd `v26.1-weishaupt.2` and the stable definitions 3.9.0 unchanged; no option added.
+
 ## 0.6.2
 
 - **Bridge 0.5.1: the experimental reads no longer stop the publishing.** With
