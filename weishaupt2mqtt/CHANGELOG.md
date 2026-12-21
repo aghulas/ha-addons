@@ -4,6 +4,20 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.7.0
+
+- **Definitions 4.0.0, the release, as the stable set** (in place of 3.9.0), checked by SHA-256
+  against the release's `sha256sums-4.0.0.txt` (archive `27aebb95…`, metadata `4b53bfd7…`): the
+  installer settings at the ebusd level `install` (which the add-on grants since 0.6.0, the
+  installer switch still deciding), the holiday dates and the slope written as user settings
+  on `<circuit>/set` (no longer on `installer/set`), `ka/DHWSetpoint` an installer setting, one
+  holiday period for room units 1 and 2, 326 hypotheses read only with `experimental_reads`,
+  and a read-only file for the gas automat 03.06 of the WTC 15-A. Same content as the
+  pre-release 4.0.0-rc.4 of 0.6.3. **Needs the integration ha-weishaupt 2.7.0**: 2.6.0 and
+  earlier refuse definitions 4.x; update both together.
+- No pre-release bundled: `definitions_preview` has no effect and says so in the log.
+- Bridge 0.5.1 and ebusd `v26.1-weishaupt.2` unchanged; no option added.
+
 ## 0.6.3
 
 - **Pre-release 4.0.0-rc.4 of the definitions bundled** for the option `definitions_preview`

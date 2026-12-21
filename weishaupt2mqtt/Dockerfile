@@ -33,8 +33,8 @@ RUN set -e; \
     chmod 755 /usr/bin/ebusd
 
 # Pinned Weishaupt CSV definitions verified by SHA-256
-ARG DEFS_VERSION=3.9.0
-ARG DEFS_SHA256=0522a29740723e4bf9410e72fc006e4d410806e2d6cba51053563131c6c9816c
+ARG DEFS_VERSION=4.0.0
+ARG DEFS_SHA256=27aebb957e2bcd0aa200c57da83ebc760f80bcf2fcb7d92d3195f7686486c35c
 RUN set -e; \
     mkdir -p /etc/weishaupt/config; \
     curl -fsSL -o /tmp/defs.tar.gz \
@@ -49,7 +49,7 @@ COPY src /app/src
 COPY data /app/data
 # The metadata file must be the one of the definitions release (weishaupt-metadata-<version>.json, checked by SHA-256);
 # a mismatch of versions stops the build rather than the bridge.
-ARG DEFS_METADATA_SHA256=58a6346a56168507b99f0b53a6c60d5b96ba12b818c7fcdf19f53aef895218a7
+ARG DEFS_METADATA_SHA256=4b53bfd70197057ce500ee7e13708402c3e4f930ab7ac6d2f6abe7e3d2982094
 RUN set -e; \
     mkdir -p /etc/weishaupt; \
     curl -fsSL -o /tmp/metadata.json \
@@ -64,9 +64,9 @@ RUN set -e; \
 # stable set in /etc/weishaupt/preview and run only with the option definitions_preview. Empty: none bundled (the
 # option then does nothing and says so). Updating the bundled pre-release is these three ARGs and a rebuild, as
 # for the stable set; the same checks apply (SHA-256 of both files, the metadata's version).
-ARG DEFS_PREVIEW_VERSION=4.0.0-rc.4
-ARG DEFS_PREVIEW_SHA256=eca5df9e4e2cd41b9c474d2c5ab0b9b001945cd954b1fe81a0ad405e38bd6b6c
-ARG DEFS_PREVIEW_METADATA_SHA256=27357ae23aa44658e4d97f5b8947d5e4b3261ae8e3df00e80d1400ef715284ea
+ARG DEFS_PREVIEW_VERSION=
+ARG DEFS_PREVIEW_SHA256=
+ARG DEFS_PREVIEW_METADATA_SHA256=
 RUN set -e; \
     if [ -z "${DEFS_PREVIEW_VERSION}" ]; then exit 0; fi; \
     case "${DEFS_PREVIEW_VERSION}" in *-rc.*) ;; *) echo "ERROR: DEFS_PREVIEW_VERSION ${DEFS_PREVIEW_VERSION} is not a pre-release (-rc.N)" >&2; exit 1;; esac; \
