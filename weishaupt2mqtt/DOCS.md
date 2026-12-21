@@ -1,7 +1,7 @@
 # Weishaupt2MQTT
 
 This add-on reads a Weishaupt WTC / Kromschröder WCM heating system over eBUS and publishes it on
-MQTT under `weishaupt/…`. It bundles ebusd (the build `v26.1-weishaupt.2`, not reachable from
+MQTT under `weishaupt/…`. It bundles ebusd (the build `v26.1-weishaupt.3`, not reachable from
 outside the add-on), the Weishaupt definitions `weishaupt-4.0.0` (0.6.1 to 0.6.3 also bundled a pre-release of them
 for the option `definitions_preview`; 0.7.0 bundles none) and the bridge
 [weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt), whose README is the full manual:

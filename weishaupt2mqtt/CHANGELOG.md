@@ -4,6 +4,16 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.7.1
+
+- **Bridge 0.5.2**: a weekly program whose slot read failed (bus busy, `read timeout`) is no longer
+  published with that day empty or cut, then published again whole at the next pass; it keeps its
+  last complete week until a pass reads all its slots. On a busy bus this made false schedule
+  changes on `weishaupt/<circuit>/program/<id>`. Writes were not affected.
+- **ebusd `v26.1-weishaupt.3`**: same code as `.2`; `ebusd --version` (and the version the bridge
+  reports) now gives the release, `26.1.weishaupt.3`, instead of a build date.
+- Definitions 4.0.0 unchanged; no option added.
+
 ## 0.7.0
 
 - **Definitions 4.0.0, the release, as the stable set** (in place of 3.9.0), checked by SHA-256
