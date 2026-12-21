@@ -225,7 +225,10 @@ class WeishauptEngine:
         self._health_reason: str | None = None
         self._health_since = _now_iso()
 
-        # Pre-index program groups by (circuit, group_id)
+        # Pre-index messages and program groups by circuit
+        self._messages_by_circuit: dict[str, list[Message]] = {}
+        for msg in self.model.messages.values():
+            self._messages_by_circuit.setdefault(msg.circuit, []).append(msg)
         self._groups_by_circuit: dict[str, dict[str, Any]] = {}
         for group in self.model.groups.values():
             if group.family in ("program", "dhw_program", "circ_program"):
@@ -569,8 +572,10 @@ class WeishauptEngine:
         meta["messages"] = {key: msg for key, msg in meta.get("messages", {}).items() if msg.get("circuit") in present}
         if isinstance(meta.get("groups"), list):
             meta["groups"] = [group for group in meta["groups"] if group.get("circuit") in present]
-        if not self.model.experimental:  # neither read nor published: the hypotheses stay out
-            meta["messages"] = {key: msg for key, msg in meta["messages"].items() if key not in self.model.hypotheses}
+        # the hypotheses stay out but for those ebusd lists with the experimental reads on (0.5.1: all those of the
+        # circuits present were in, the remote controls' 210 program slots too, which ebusd loads for a WCM-FB only)
+        unlisted = self.unlisted_hypotheses()
+        meta["messages"] = {key: msg for key, msg in meta["messages"].items() if key not in unlisted}
         for key, msg in meta.get("messages", {}).items():
             if key in self.model.hypotheses:
                 msg["mqtt_level"] = "readonly"
@@ -582,6 +587,13 @@ class WeishauptEngine:
             else:
                 msg["mqtt_level"] = "readonly"
         return meta
+
+    def unlisted_hypotheses(self) -> set[str]:
+        """The hypotheses neither read nor published nor described: all of them with the experimental reads off,
+        else those ebusd does not list (`hypotheses_listed`: a file it did not load, a level it was not granted)."""
+        if not self.model.experimental:
+            return set(self.model.hypotheses)
+        return set(self.model.hypotheses) - set(self.hypotheses_listed)
 
     def _can_send(self, circuit: str) -> bool:
         """Whether a register write of this circuit can go out on this installation at all (`_telegram_for`): not
@@ -610,6 +622,7 @@ class WeishauptEngine:
             self.config,
             circuits=self.present_circuits,
             manager_status=self.manager_status,
+            left_out=self.unlisted_hypotheses(),
             specs=specs,
             programs=programs,
             max_per_hour=self.guard.max_per_hour,
@@ -666,9 +679,7 @@ class WeishauptEngine:
         for circuit in self._of_present(circuits):
             circuit_state = self.states.setdefault(circuit, {})
             circuit_changed = False
-            for msg in self.model.messages.values():
-                if msg.circuit != circuit:
-                    continue
+            for msg in self._messages_by_circuit.get(circuit, ()):
                 if msg.key in superseded:
                     # read before the device that takes it over was there (ebusd had not loaded its file yet): the
                     # value stops here, it must not stay beside the message that replaces it
@@ -1128,8 +1139,10 @@ class WeishauptEngine:
             if not to_write:
                 return {**base, "status": "unchanged", "slots_written": 0, "slots_unchanged": unchanged_count}
 
-            # 3. All-or-nothing budget check
+            # 3. All-or-nothing budget and per-register cooldown check
             self.guard.check_budget(len(to_write))
+            for slot_spec, target_raw in to_write:
+                self.guard.check_register(slot_spec.register_id, float(target_raw), 0.0, 65535.0, is_installer=False)
 
             # 4. Write each changed slot and read back
             written = 0
@@ -1326,8 +1339,8 @@ class WeishauptEngine:
                 wait = (target - self._now()).total_seconds()
                 if wait > 0:
                     await self._sleep(wait)
-                self.guard.record(CLOCK_REGISTER)
                 await self.client.write_broadcast(telegram, lambda: self._now() <= deadline)
+                self.guard.record(CLOCK_REGISTER)
                 entry["late"] = round((self._now() - target).total_seconds(), 3)
             finally:
                 self._bus_free.set()

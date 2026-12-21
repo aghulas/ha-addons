@@ -74,6 +74,12 @@ class Config:
     mqtt_port: int = 1883
     mqtt_username: str | None = None
     mqtt_password: str | None = None
+    # Largest message the bridge publishes, in bytes. A broker closes the connection of a client that sends a packet
+    # over its own limit (Mosquitto: max_packet_size, about 2 MB by default from 2.1), and the bridge would reconnect
+    # and send it again: a message over this size is not published. 1 900 000 leaves room under Mosquitto's 2 MB for
+    # the topic and headers; lower it for a broker that takes less (EMQX: 1 MB by default). `bridge/metadata` is cut
+    # into parts of 256 KiB at most (a quarter of this when that is less).
+    mqtt_max_payload: int = 1_900_000
     base_topic: str = "weishaupt"
 
     # Definitions metadata
@@ -150,26 +156,38 @@ class Config:
                 if port_val == 1883 and svc_mqtt.get("port"):
                     port_val = int(svc_mqtt.get("port"))
 
+        def max_payload(val: int) -> int:
+            if val < 16 * 1024:
+                raise ValueError(f"mqtt_max_payload must be at least 16384 bytes, got {val}")
+            return val
+
+        def positive_float(key: str, env: str, default: float) -> float:
+            val = float(get(key, env, default))
+            if val <= 0:
+                raise ValueError(f"{key} must be > 0, got {val}")
+            return val
+
         return cls(
             ebusd_host=str(get("ebusd_host", "EBUSD_HOST", "127.0.0.1")),
             ebusd_port=int(get("ebusd_port", "EBUSD_PORT", 8888)),
-            ebusd_timeout=float(get("ebusd_timeout", "EBUSD_TIMEOUT", 10.0)),
+            ebusd_timeout=positive_float("ebusd_timeout", "EBUSD_TIMEOUT", 10.0),
             mqtt_host=host_val,
             mqtt_port=port_val,
             mqtt_username=user_val,
             mqtt_password=pass_val,
+            mqtt_max_payload=max_payload(int(get("mqtt_max_payload", "MQTT_MAX_PAYLOAD", 1_900_000))),
             base_topic=base_topic,
             metadata_path=Path(metadata_val),
-            poll_passive_interval=float(get("poll_passive_interval", "POLL_PASSIVE_INTERVAL", 15.0)),
-            poll_cyclic_interval=float(get("poll_cyclic_interval", "POLL_CYCLIC_INTERVAL", 60.0)),
-            poll_program_interval=float(get("poll_program_interval", "POLL_PROGRAM_INTERVAL", 3600.0)),
-            poll_faults_interval=float(get("poll_faults_interval", "POLL_FAULTS_INTERVAL", 3600.0)),
+            poll_passive_interval=positive_float("poll_passive_interval", "POLL_PASSIVE_INTERVAL", 15.0),
+            poll_cyclic_interval=positive_float("poll_cyclic_interval", "POLL_CYCLIC_INTERVAL", 60.0),
+            poll_program_interval=positive_float("poll_program_interval", "POLL_PROGRAM_INTERVAL", 3600.0),
+            poll_faults_interval=positive_float("poll_faults_interval", "POLL_FAULTS_INTERVAL", 3600.0),
             writes_enabled=_bool(get("writes_enabled", "WRITES_ENABLED", False)),
             installer_writes_enabled=_bool(get("installer_writes_enabled", "INSTALLER_WRITES_ENABLED", False)),
             allow_stock_ebusd=_bool(get("allow_stock_ebusd", "ALLOW_STOCK_EBUSD", False)),
             max_writes_per_hour=hourly_limit(int(get("max_writes_per_hour", "MAX_WRITES_PER_HOUR", MAX_PER_HOUR))),
             clock_sync_enabled=_bool(get("clock_sync_enabled", "CLOCK_SYNC_ENABLED", False)),
-            clock_sync_interval=float(get("clock_sync_interval", "CLOCK_SYNC_INTERVAL", 1800.0)),
+            clock_sync_interval=positive_float("clock_sync_interval", "CLOCK_SYNC_INTERVAL", 1800.0),
             state_file=Path(state_val) if state_val else None,
             room_unit_modules=_pairs(get("room_unit_modules", "ROOM_UNIT_MODULES", "")),
             experimental_reads=_bool(get("experimental_reads", "EXPERIMENTAL_READS", False)),
