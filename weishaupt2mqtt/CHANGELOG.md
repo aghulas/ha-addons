@@ -4,6 +4,26 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.6.2
+
+- **Bridge 0.5.1: the experimental reads no longer stop the publishing.** With
+  `experimental_reads` on, the bridge 0.5.0 sent a `bridge/metadata` of 3.1 MB on a ten-circuit
+  installation; Mosquitto refuses packets over about 2 MB and closed the connection a second after
+  each reconnection, so nothing was published until the option was turned off. 0.5.1 cuts
+  `bridge/metadata` into an index and parts of 256 KiB at most (`bridge/metadata/<circuit>/<n>`),
+  publishes only the hypotheses ebusd lists, and sends no message over 1 900 000 bytes (it logs it
+  instead). The Home Assistant integration reads `bridge/metadata` as before. See the bridge's
+  changelog for the details.
+- **Pre-release 4.0.0-rc.3 of the definitions bundled** for the option `definitions_preview`
+  instead of 4.0.0-rc.2, checked by SHA-256 against the release's `sha256sums-4.0.0-rc.3.txt`
+  (archive `6f29115f…`, metadata `c95f3a97…`). Beside rc.2 it adds a read-only file for the gas
+  automat 03.06 of the WTC 15-A (`08.w.ga306.SW0306`); the stable set stays 3.9.0.
+- **Correction of the 0.6.1 notes.** 240 of the 326 hypotheses, not 210, belong to the remote
+  controls WCM-FB: the 210 slots of their weekly programs and 30 of their settings (`Fb…`, 15 on
+  each of `fs1` and `fs2`). ebusd loads none of them with room units FS 2.0; beside such units it
+  lists 51 hypotheses on an installation with two boilers, the system manager and two modules.
+- ebusd `v26.1-weishaupt.2` and the stable definitions 3.9.0 unchanged; no option added.
+
 ## 0.6.1
 
 - **Pre-release 4.0.0-rc.2 of the definitions bundled** for the option `definitions_preview` (off
