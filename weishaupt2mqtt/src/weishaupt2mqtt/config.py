@@ -48,7 +48,12 @@ def _pairs(value: Any) -> dict[str, str]:
     if isinstance(value, dict):
         items = [(str(key), str(other)) for key, other in value.items()]
     else:
-        items = [tuple(part.strip() for part in pair.split("=", 1)) for pair in str(value or "").split(",") if "=" in pair]
+        items = [
+            (k.strip(), v.strip())
+            for pair in str(value or "").split(",")
+            if "=" in pair
+            for k, v in [pair.split("=", 1)]
+        ]
     return {key: other for key, other in items if key and other}
 
 
@@ -105,10 +110,6 @@ class Config:
     clock_sync_enabled: bool = False
     clock_sync_interval: float = 1800.0
 
-    # File in which up to 0.4.0 the write switches changed at run time were kept. From 0.4.1 they are never
-    # kept: the bridge only takes them out of this file at start (the options decide).
-    state_file: Path | None = None
-
     # Regulation descriptor: which heating module drives the circuit of a room unit, by ebusd circuit
     # ({"fs2": "em2"}). A fact of the installation, so it is not assumed: empty, each device is described on its own.
     # It changes the descriptor only (what a heating circuit follows), neither reads nor writes.
@@ -124,6 +125,20 @@ class Config:
     # option definitions_preview: a pre-release, its version ending in -rc.N); empty outside the add-on
     definitions_set: str = ""
 
+    def poll_passes(self, interval: float) -> int:
+        """Number of passive polling ticks between runs of a task with period `interval`."""
+        return max(1, int(interval / max(1.0, self.poll_passive_interval)))
+
+    def max_age_for(self, reading_class: str | None) -> int | None:
+        """Cache max_age in seconds sent to ebusd (`read -m`) for a reading class."""
+        if reading_class == "passive":
+            return 3600
+        if reading_class == "cyclic":
+            return int(self.poll_cyclic_interval)
+        if reading_class == "on_demand":
+            return int(self.poll_program_interval)
+        return None
+
     @classmethod
     def from_sources(cls, options_path: Path | None = None) -> "Config":
         """Load from an optional JSON file (e.g. /data/options.json), overridden by env vars."""
@@ -137,7 +152,6 @@ class Config:
             return raw.get(key, default)
 
         metadata_val = get("metadata_path", "WEISHAUPT_METADATA_PATH", str(DEFAULT_METADATA_PATH))
-        state_val = get("state_file", "WEISHAUPT_STATE_FILE", None)
         base_topic = str(get("base_topic", "WEISHAUPT_BASE_TOPIC", "weishaupt")).strip("/") or "weishaupt"
 
         user_val = get("mqtt_username", "MQTT_USERNAME", None) or None
@@ -153,8 +167,9 @@ class Config:
                 pass_val = svc_mqtt.get("password")
                 if host_val in ("127.0.0.1", "localhost", "core-mosquitto") and svc_mqtt.get("host"):
                     host_val = str(svc_mqtt.get("host"))
-                if port_val == 1883 and svc_mqtt.get("port"):
-                    port_val = int(svc_mqtt.get("port"))
+                svc_port = svc_mqtt.get("port")
+                if port_val == 1883 and svc_port is not None:
+                    port_val = int(svc_port)
 
         def max_payload(val: int) -> int:
             if val < 16 * 1024:
@@ -188,7 +203,6 @@ class Config:
             max_writes_per_hour=hourly_limit(int(get("max_writes_per_hour", "MAX_WRITES_PER_HOUR", MAX_PER_HOUR))),
             clock_sync_enabled=_bool(get("clock_sync_enabled", "CLOCK_SYNC_ENABLED", False)),
             clock_sync_interval=positive_float("clock_sync_interval", "CLOCK_SYNC_INTERVAL", 1800.0),
-            state_file=Path(state_val) if state_val else None,
             room_unit_modules=_pairs(get("room_unit_modules", "ROOM_UNIT_MODULES", "")),
             experimental_reads=_bool(get("experimental_reads", "EXPERIMENTAL_READS", False)),
             addon_version=str(get("addon_version", "WEISHAUPT_ADDON_VERSION", "") or ""),

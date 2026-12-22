@@ -4,6 +4,27 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.8.0
+
+0.8.0, not 0.7.2: the bridge 0.6.0 removes the topic `weishaupt/sol/state`.
+
+- **Definitions 4.1.0** (in place of 4.0.0), checked by SHA-256 against the release's
+  `sha256sums-4.1.0.txt` (archive `2456e8d3…`, metadata `d1a7a3b7…`). Nothing 4.0.0 published
+  changes. 47 more hypotheses (373 in all), seen only with `experimental_reads` on, among them
+  three grouped register reads of the oil automat's counters, which the installation report now
+  takes. 54 alternate paths at the ebusd level `service`, which the add-on never grants: ebusd
+  hides them and the bridge neither reads nor publishes them.
+- **Bridge 0.6.0**: `bridge/metadata` leaves out the metadata's `alternates`; a weekly program whose
+  slot read fails goes on reading its other slots in the same pass, as up to 0.5.2; the code is
+  reorganised with the same topics and payloads.
+- **Breaking: no more `weishaupt/sol/state`.** The WRSol's state is on `weishaupt/wrsol/state` only
+  (since 0.4.5), where `BufferTopTemp` and `BufferBottomTemp` are `StorageTopTemp` and
+  `StorageBottomTemp`; a retained `sol/state` of an earlier run is cleared at start. The
+  integration reads `wrsol` from 2.5.0; a dashboard or automation that still reads `sol/state`
+  must change.
+- The add-on no longer exports `WEISHAUPT_STATE_FILE`, which the bridge no longer reads.
+- ebusd `v26.1-weishaupt.3` and the integration 2.7.0 unchanged; no option added or removed.
+
 ## 0.7.1
 
 - **Bridge 0.5.2**: a weekly program whose slot read failed (bus busy, `read timeout`) is no longer

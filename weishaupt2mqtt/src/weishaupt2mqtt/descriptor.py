@@ -259,7 +259,8 @@ def loops_of(device: Device, modules: dict[str, str], present: set[str] | frozen
         watch = texts(per_boiler(loop.watch)) + (texts(loop.linked_watch) if words["m"] else ())
         actuators = roles(loop.actuators) + (roles(loop.linked_actuators) if words["m"] else ())
         out.append(replace(
-            loop, id=text(loop.id), label={lang: text(value) for lang, value in loop.label.items()},
+            loop, id=text(loop.id) or loop.id,
+            label={lang: text(value) or "" for lang, value in loop.label.items()},
             setpoint=text(loop.setpoint), setpoint_setting=text(loop.setpoint_setting),
             measured=text(loop.measured), actuators=actuators, watch=tuple(dict.fromkeys(watch)),
             linked_watch=(), linked_actuators=(), circuits=texts(loop.circuits),
@@ -327,7 +328,7 @@ def split_vendor_code(label: dict[str, str]) -> tuple[str | None, dict[str, str]
     codes = {match.group(1) for match in found.values() if match}
     if not label or len(codes) != 1 or not all(found.values()):
         return None, dict(label)
-    return codes.pop(), {lang: text[: found[lang].start()] for lang, text in label.items()}
+    return codes.pop(), {lang: text[: m.start()] for lang, text in label.items() if (m := found[lang]) is not None}
 
 
 def vendor_codes(raw: dict[str, Any] | None, label: dict[str, str] | None) -> tuple[list[dict[str, str]], dict[str, str]]:
@@ -356,18 +357,16 @@ def reading_period(config: Config, poll: str | None) -> float | None:
     name = INTERVALS.get(poll or "")
     if name is None:
         return None
-    passes = max(1, int(getattr(config, name) / max(1.0, config.poll_passive_interval)))
-    period = passes * config.poll_passive_interval
+    period = config.poll_passes(getattr(config, name)) * config.poll_passive_interval
     return period if period > 0 else None
 
 
 def max_age(config: Config, poll: str | None) -> int | None:
     """Seconds: the age up to which a read of this class takes the value ebusd holds instead of asking the device
     (`read -m`, as `WeishauptEngine.poll_messages` sets it). ebusd is a cache between the bridge and the bus."""
-    if poll == "passive":
-        return PASSIVE_MAX_AGE
-    name = INTERVALS.get(poll or "")
-    return None if name is None else int(getattr(config, name))
+    if poll not in INTERVALS:
+        return None
+    return config.max_age_for(poll)
 
 
 def write_state(message: Message, spec: WriteSpec | None) -> str | None:
@@ -436,6 +435,9 @@ def _field(message: Message, fld: Field, spec: WriteSpec | None, single: bool,
         out["value_labels"] = {name: dict(labels.get(raw) or {lang: name for lang in message.label})
                                for raw, name in fld.values.items()}
         return out
+    minimum: float | None
+    maximum: float | None
+    step: float | None
     if spec is not None and single and spec.values is None:
         minimum, maximum, step = spec.minimum, spec.maximum, spec.step  # what the bridge enforces
     else:
@@ -572,6 +574,56 @@ def _program(model: Model, group: Group, programs: dict[str, Program], config: C
     return out
 
 
+def _build_menu_groups(model: Model, raw_metadata: dict[str, Any], parameters: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    cited = {p["group"] for p in parameters.values()}
+    parents = {f"{kind}/{menu.id}": f"{kind}/{menu.parent}" for kind, menus in model.menus.items()
+               for menu in menus if menu.parent}
+    for group_id in list(cited):  # a group named brings the groups it is nested in
+        while group_id in parents and parents[group_id] not in cited:
+            group_id = parents[group_id]
+            cited.add(group_id)
+    sources = {(kind, menu.get("id")): menu.get("source") for kind, menus in raw_metadata.get("menus", {}).items()
+               for menu in menus}
+    groups: list[dict[str, Any]] = []
+    for kind, menus in model.menus.items():
+        for menu in menus:
+            if f"{kind}/{menu.id}" not in cited:
+                continue
+            group: dict[str, Any] = {"id": f"{kind}/{menu.id}", "label": dict(menu.label)}
+            if menu.parent:
+                group["parent"] = f"{kind}/{menu.parent}"
+            if sources.get((kind, menu.id)):
+                group["source"] = sources[(kind, menu.id)]
+            groups.append(group)
+    return groups
+
+
+def _fault_block_for(
+    device_id: str,
+    circuit: str,
+    base: str,
+    raw_metadata: dict[str, Any],
+    history_groups: dict[str, Group],
+    shared_circuits: set[str],
+    fault_catalogue: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    if circuit in shared_circuits and fault_catalogue:
+        return {
+            "id": f"{device_id}/faults",
+            "device": device_id,
+            "catalogue_ref": faults.CATALOGUE_ID,
+            "history": {"topic": f"{base}/{circuit}/faults"},
+        }
+    if circuit in history_groups and circuit not in shared_circuits:
+        return {
+            "id": f"{device_id}/faults",
+            "device": device_id,
+            "catalogue": faults.own_catalogue(raw_metadata, history_groups[circuit]),
+            "history": {"topic": f"{base}/{circuit}/faults"},
+        }
+    return None
+
+
 def build(model: Model, raw_metadata: dict[str, Any], config: Config, *, circuits: Iterable[str],
           specs: dict[str, WriteSpec], programs: dict[str, Program], max_per_hour: int,
           manager_status: bool = False, left_out: Iterable[str] = ()) -> dict[str, Any]:
@@ -663,15 +715,14 @@ def build(model: Model, raw_metadata: dict[str, Any], config: Config, *, circuit
     # oil boiler has a catalogue of its own in its block (empty while the definitions carry no list of its codes).
     # The reading loop publishes `<circuit>/faults` for these same circuits.
     history_groups = {g.circuit: g for g in model.groups.values() if g.family == "fault_history" and g.circuit in present}
-    fault_history_circuits = set(history_groups)
     shared_circuits = {c for c, g in history_groups.items() if faults.shares_catalogue(model, raw_metadata, g)}
     fault_catalogue = (faults.catalogue(model, raw_metadata, sorted(shared_circuits))
                        if shared_circuits else [])
     fault_blocks: list[dict[str, Any]] = []
 
     regulations: list[dict[str, Any]] = []
-    for device, loop, members, followed in loops:
-        if not members:  # none of its circuits answers
+    for device, loop, loop_members, loop_followed in loops:
+        if not loop_members:  # none of its circuits answers
             continue
         measured = known(loop.measured)
         actuators = [{"role": role, **(spot if isinstance(spot, dict) else {"parameter": spot})}
@@ -691,50 +742,19 @@ def build(model: Model, raw_metadata: dict[str, Any], config: Config, *, circuit
             entry["cadence_s"] = cadence  # the period of the measured value; a setting is read far less often
         watch = [spot for raw in loop.watch if (spot := point(raw, parameters, model)) is not None]
         entry["watch"] = watch  # the points of a device that is there
-        entry["parameters"] = members
-        entry["programs"] = followed
+        entry["parameters"] = loop_members
+        entry["programs"] = loop_followed
         entry["faults"] = []
         circuit = device.circuits[0].circuit
-        if circuit in shared_circuits and fault_catalogue:
-            block_id = f"{device.id}/faults"
-            fault_blocks.append({
-                "id": block_id,
-                "device": device.id,
-                "catalogue_ref": faults.CATALOGUE_ID,
-                "history": {"topic": f"{base}/{circuit}/faults"},
-            })
-            entry["faults"] = [block_id]
-        elif circuit in fault_history_circuits and circuit not in shared_circuits:
-            block_id = f"{device.id}/faults"
-            fault_blocks.append({
-                "id": block_id,
-                "device": device.id,
-                "catalogue": faults.own_catalogue(raw_metadata, history_groups[circuit]),
-                "history": {"topic": f"{base}/{circuit}/faults"},
-            })
-            entry["faults"] = [block_id]
+        block = _fault_block_for(
+            device.id, circuit, base, raw_metadata, history_groups, shared_circuits, fault_catalogue
+        )
+        if block is not None:
+            fault_blocks.append(block)
+            entry["faults"] = [block["id"]]
         regulations.append(entry)
 
-    cited = {p["group"] for p in parameters.values()}
-    parents = {f"{kind}/{menu.id}": f"{kind}/{menu.parent}" for kind, menus in model.menus.items()
-               for menu in menus if menu.parent}
-    for group_id in list(cited):  # a group named brings the groups it is nested in
-        while group_id in parents and parents[group_id] not in cited:
-            group_id = parents[group_id]
-            cited.add(group_id)
-    sources = {(kind, menu.get("id")): menu.get("source") for kind, menus in raw_metadata.get("menus", {}).items()
-               for menu in menus}
-    groups: list[dict[str, Any]] = []
-    for kind, menus in model.menus.items():
-        for menu in menus:
-            if f"{kind}/{menu.id}" not in cited:
-                continue
-            group: dict[str, Any] = {"id": f"{kind}/{menu.id}", "label": dict(menu.label)}
-            if menu.parent:
-                group["parent"] = f"{kind}/{menu.parent}"
-            if sources.get((kind, menu.id)):
-                group["source"] = sources[(kind, menu.id)]
-            groups.append(group)
+    groups = _build_menu_groups(model, raw_metadata, parameters)
 
     out: dict[str, Any] = {"schema": SCHEMA, "bridge": bridge, "languages": list(model.languages)}
     if isinstance(raw_metadata.get("status"), dict):
