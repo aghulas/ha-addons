@@ -113,20 +113,22 @@ experimental_reads_note() {
 HEALTH_FILE="/run/weishaupt2mqtt.health"
 EBUSD_PID=""
 BRIDGE_PID=""
-# Stop whichever of ebusd and the bridge still runs, and wait for it: on `docker stop` (the Supervisor stopping or
+WATCH_PID=""
+# Stop whichever of ebusd, the bridge and the rescan still runs, and wait for it: on `docker stop` (the Supervisor stopping or
 # restarting the add-on) and when one of the two has died.
 stop_children() {
     local pid
-    for pid in "${BRIDGE_PID}" "${EBUSD_PID}"; do
+    for pid in "${WATCH_PID}" "${BRIDGE_PID}" "${EBUSD_PID}"; do
         if [ -n "${pid}" ]; then
             kill "${pid}" 2>/dev/null || true
         fi
     done
-    for pid in "${BRIDGE_PID}" "${EBUSD_PID}"; do
+    for pid in "${WATCH_PID}" "${BRIDGE_PID}" "${EBUSD_PID}"; do
         if [ -n "${pid}" ]; then
             wait "${pid}" 2>/dev/null || true
         fi
     done
+    WATCH_PID=""
     BRIDGE_PID=""
     EBUSD_PID=""
 }
@@ -266,6 +268,63 @@ scan_missing_addresses() {
     done
 }
 
+# The addresses worth asking again: every slave ebusd knows (or whose master it knows) that has neither answered a
+# scan nor got a file, and those of scan_addresses in the same case, even when ebusd has not seen them. An address
+# that was scanned and has no file is a device without definitions: not asked again. One per line, from `info`.
+silent_addresses() {
+    local info="$1" address line
+    {
+        # no line matches when every device answered: not an error
+        printf '%s\n' "${info}" | grep -E '^address [0-9a-f]{2}: slave' |
+            grep -v -e ', ebusd' -e ', scanned' -e ', loaded "' | sed -E 's/^address (..):.*/\1/' || true
+        for address in ${SCAN_ADDRESSES//,/ }; do
+            address="$(printf '%s' "${address}" | tr 'A-F' 'a-f')"
+            [[ "${address}" =~ ^[0-9a-f]{2}$ ]] || continue
+            line="$(printf '%s\n' "${info}" | grep "^address ${address}:" || true)"
+            if [[ "${line}" != *', scanned'* && "${line}" != *', loaded "'* ]]; then
+                printf '%s\n' "${address}"
+            fi
+        done
+    } | sort -u
+}
+
+# ebusd scans for a few minutes once the bus has a signal, then stops for good: a boiler that is off at that moment
+# and comes back later is seen, but gets no file, and `scan ZZ` alone reads its identification without loading one.
+# So every RESCAN_SECONDS, ask the addresses that never answered (one read of the identification each). When one
+# answers, have ebusd reload its definitions, which starts its scan again, as at the start. The circuits are gone
+# from ebusd for about a minute meanwhile, hence only then, and RESCAN_RELOADS times at most for one address.
+RESCAN_SECONDS="${RESCAN_SECONDS:-600}"
+RESCAN_RELOADS=3
+declare -A RELOADS=()
+
+rescan_silent_addresses() {
+    local info address answer back=()
+    info="$(ebusd_command info || true)"
+    [ -n "${info}" ] || return 0
+    for address in $(silent_addresses "${info}"); do
+        [ "${RELOADS[${address}]:-0}" -lt "${RESCAN_RELOADS}" ] || continue
+        answer="$(ebusd_command "scan ${address}" || true)"
+        answer="${answer%%$'\n'*}"
+        if [[ -n "${answer}" && "${answer}" != ERR* ]]; then
+            echo "Address ${address}: answers now (${answer}), it did not when ebusd scanned the bus."
+            RELOADS[${address}]=$((${RELOADS[${address}]:-0} + 1))
+            back+=("${address}")
+        fi
+    done
+    [ ${#back[@]} -gt 0 ] || return 0
+    echo "Reloading the definitions for ${back[*]}: ebusd scans the bus again, the circuits are back in about a minute."
+    ebusd_command reload >/dev/null || true
+    sleep 25 & wait $!
+    scan_missing_addresses
+}
+
+watch_silent_addresses() {
+    while true; do
+        sleep "${RESCAN_SECONDS}" & wait $!
+        rescan_silent_addresses || true
+    done
+}
+
 if [ -n "${SUPERVISOR_TOKEN:-}" ]; then
     echo "Supervisor token detected, checking for MQTT service..."
     MQTT_SERVICE_JSON=$(curl -sSL -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" http://supervisor/services/mqtt 2>/dev/null || true)
@@ -350,6 +409,10 @@ fi
 experimental_reads_note
 python3 -m weishaupt2mqtt --log-level "${LOG_LEVEL}" ${OPT_ARGS[@]+"${OPT_ARGS[@]}"} &
 BRIDGE_PID=$!
+if [ -n "${EBUSD_PID}" ]; then
+    watch_silent_addresses &
+    WATCH_PID=$!
+fi
 
 # Neither ebusd nor the bridge ends by itself. When one does, stop the other and leave with an error: the
 # Supervisor's watchdog then restarts the add-on, ebusd and bridge together.

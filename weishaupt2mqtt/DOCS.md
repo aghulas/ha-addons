@@ -92,7 +92,7 @@ counters are read once an hour, live values every 15 to 60 s.
 | `experimental_reads` | `false` | From 0.6.0, with definitions 4.0.0 and later (0.7.0 bundles 4.0.0 and its 326 hypotheses, 0.8.0 bundles 4.1.0 and its 373; with the 3.9.0 of 0.6.0 to 0.6.3, which carries none, no effect, the log says so). `true`: the bundled ebusd is also granted the level `NOT_YET_CONFIRMED`, at which the definitions ship their **hypotheses**, values whose meaning comes from the vendor's software and is not established yet. The bridge reads them with the settings, publishes them marked experimental, never writes them, and the installation report lists what each one read with what to compare on the panel, and a link to a new GitHub issue with those lines filled in: write the panel values, attach the report, and your installation helps confirm or refute them. Reads only. With `ebusd_external`, start that ebusd with `--accesslevel="install;NOT_YET_CONFIRMED"` yourself. |
 | `definitions_preview` | `false` | From 0.6.0. `true`: the bundled ebusd and the bridge run the **pre-release** of the definitions bundled in this version of the add-on (a GitHub pre-release, its version ending in `-rc.N`, published for testing before the release) instead of the stable set. 0.7.0 bundles none: 4.0.0 is its stable set, and the option says so in the log (0.6.3 bundled `4.0.0-rc.4`, 0.6.2 `4.0.0-rc.3`, 0.6.1 `4.0.0-rc.2`, 0.6.0 none). The start of the log says which set is loaded (`Definitions: 4.0.0-rc.4, a pre-release …` or `Definitions: 3.9.0 (stable).`), `weishaupt/bridge/info` gives `definitions_version` and `definitions_set` (`stable` or `preview`), and the installation report's bridge line says `(preview)`. No effect, said in the log, when this version bundles no pre-release, when the one it bundles is not newer than the stable set (once the release is out), or with `ebusd_external` (the add-on cannot change that ebusd's definitions). Combines with `experimental_reads`: the pre-release's hypotheses are then read. A new pre-release comes with an update of the add-on, as the stable definitions do. Switch it off to come back to the stable set. |
 | `room_unit_modules` | *(empty)* | For the regulation descriptor (`weishaupt/bridge/descriptor`) only: which heating module drives the circuit of each room unit, by circuit, for example `fs2=em2,fs3=em3`. A fact of your installation; empty, each device is described on its own. Changes neither reads nor writes. |
-| `scan_addresses` | `08` | Addresses the add-on has ebusd scan once at start when no definitions are loaded there yet, comma-separated (`08,18`). Empty: none, ebusd finds devices by itself only. A scan reads the identification; nothing is written. No effect with `ebusd_external`. See [Finding the boiler](#finding-the-boiler). |
+| `scan_addresses` | `08` | Addresses the add-on has ebusd scan once at start when no definitions are loaded there yet, comma-separated (`08,18`). A device that did not answer at start is asked again every 10 minutes (from 0.8.1). Empty: only the devices ebusd finds by itself. A scan reads the identification; nothing is written. No effect with `ebusd_external`. See [Finding the boiler](#finding-the-boiler). |
 | `log_level` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR`. |
 
 The two write switches can be changed while the add-on runs (the **Writes** switch of the
@@ -190,10 +190,17 @@ it does not add `08` to the start, it replaces the question to the bus by a scan
 Devices that make themselves known only by answering that question (room units, heating modules
 on some installations) would then never be scanned, and lose their definitions. On a simulated bus
 of the test installation where nothing else addresses them, `--scanconfig=08` lost the two room
-units that make themselves known that way; `--scanconfig` plus this scan kept them. The scan has to come early: ebusd stops scanning new devices some
-minutes after its start, so a `scan 08` sent by hand later returns the identification but loads
-no file. That is why the add-on does it at start, and why a restart of the add-on is the way to
-retry.
+units that make themselves known that way; `--scanconfig` plus this scan kept them.
+
+ebusd stops scanning new devices some minutes after the bus has a signal, and a `scan 08` sent by
+hand later returns the identification but loads no file. A boiler switched off at that moment (work
+in the boiler room, a power cut) therefore stayed without definitions when it came back, until the
+add-on was restarted. From 0.8.1 the add-on asks again every 10 minutes the addresses that have
+never answered: those ebusd has seen on the bus, and those of `scan_addresses`. It is one read of
+the identification each. When one answers, the log says so (`Address 08: answers now`) and ebusd
+reloads its definitions and scans the bus again, as at the start; its circuits are missing for about
+a minute meanwhile. At most three such reloads for one address until the next start. With `ebusd_external`
+the add-on does none of this.
 
 A second boiler of a cascade at `18`, or a device elsewhere that is not found: add its address,
 for example `08,18`. Empty the option to switch the check off.

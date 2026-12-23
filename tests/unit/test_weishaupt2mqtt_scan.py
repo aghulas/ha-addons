@@ -1,4 +1,5 @@
-"""Unit tests of weishaupt2mqtt/docker/run.sh: the start-up scan (option scan_addresses) and the choice of adapter.
+"""Unit tests of weishaupt2mqtt/docker/run.sh: the start-up scan (option scan_addresses), the later scan of the
+addresses that did not answer, and the choice of adapter.
 
 The functions ebusd_command and scan_missing_addresses run in bash against a fake ebusd command port
 that answers `info` and `scan ZZ` as ebusd does.
@@ -59,6 +60,8 @@ class FakeEbusd:
                     answer = self.info
                 elif command.startswith("scan "):
                     answer = self.scan_answers.pop(0) if self.scan_answers else "ERR: no answer"
+                elif command == "reload":
+                    answer = "done"
                 else:
                     answer = "ERR: command not found"
                 conn.sendall(answer.rstrip("\n").encode() + b"\n\n")
@@ -67,12 +70,12 @@ class FakeEbusd:
         self.server.close()
 
 
-def functions(port):
+def functions(port, names=("ebusd_command", "scan_missing_addresses")):
     with open(RUN_SH) as f:
         source = f.read()
-    found = re.findall(r"^(?:ebusd_command|scan_missing_addresses)\(\) \{.*?^\}", source, re.S | re.M)
-    if len(found) != 2:
-        raise AssertionError("run.sh: ebusd_command or scan_missing_addresses not found")
+    found = re.findall(r"^(?:" + "|".join(names) + r")\(\) \{.*?^\}", source, re.S | re.M)
+    if len(found) != len(names):
+        raise AssertionError(f"run.sh: not all of {names} found")
     return "\n".join(found).replace("127.0.0.1/8888", f"127.0.0.1/{port}")
 
 
@@ -141,6 +144,68 @@ def device_functions():
             raise AssertionError(f"run.sh: {name} not found")
         found.append(match[0])
     return "\n".join(found)
+
+
+# What `info` says of the devices of a cascade whose boilers were off when ebusd scanned the bus.
+CASCADE = INFO_HEAD + (
+    "address 03: master #11\n"
+    "address 08: slave #11, scanning\n"
+    'address 15: slave #2, scanned "MF=Kromschroeder;ID=W    ;SW=6618;HW=-", loaded "kromschroeder/15.w.ka.csv"\n'
+    "address 18: slave #12\n"
+    "address 36: slave #8, ebusd\n"
+    'address f6: slave #10, scanned "MF=Kromschroeder;ID=W    ;SW=6618;HW=-"\n')
+BASH_4 = BASH and subprocess.run([BASH, "-c", "declare -A x"], capture_output=True).returncode == 0
+
+
+@unittest.skipUnless(BASH_4, "bash 4 not found")
+class LaterScan(unittest.TestCase):
+    NAMES = ("ebusd_command", "scan_missing_addresses", "silent_addresses", "rescan_silent_addresses")
+
+    def rescan(self, info, scan_answers, scan_addresses="08", times=1):
+        fake = FakeEbusd(info, scan_answers)
+        self.addCleanup(fake.close)
+        script = ("set -euo pipefail\nsleep() { :; }\nRESCAN_RELOADS=3\ndeclare -A RELOADS=()\n"
+                  + functions(fake.port, self.NAMES) + "\nrescan_silent_addresses" * times + "\necho done\n")
+        p = subprocess.run([BASH, "-c", script], env=dict(os.environ, SCAN_ADDRESSES=scan_addresses),
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertTrue(p.stdout.endswith("done\n"), p.stdout)
+        return p.stdout, fake.commands
+
+    def test_only_silent_addresses_are_asked_and_no_answer_changes_nothing(self):
+        # not 15 (loaded), 36 (ebusd itself) nor f6 (answered, no definitions for it)
+        out, commands = self.rescan(CASCADE, ["ERR: read timeout", "ERR: read timeout"])
+        self.assertEqual(commands, ["info", "scan 08", "scan 18"])
+        self.assertEqual(out, "done\n")
+
+    def test_a_boiler_that_answers_again_has_the_definitions_reloaded_once(self):
+        out, commands = self.rescan(CASCADE, [SCAN_08, SCAN_08.replace("08", "18", 1), SCAN_08])
+        self.assertEqual(commands, ["info", "scan 08", "scan 18", "reload", "info", "scan 08"])
+        self.assertIn(f"Address 08: answers now ({SCAN_08})", out)
+        self.assertIn("Reloading the definitions for 08 18:", out)
+
+    def test_an_address_of_the_option_is_asked_even_when_never_seen(self):
+        _, commands = self.rescan(INFO_HEAD, ["ERR: read timeout"])
+        self.assertEqual(commands, ["info", "scan 08"])
+
+    def test_nothing_is_sent_when_every_device_is_known(self):
+        _, commands = self.rescan(INFO_HEAD + LOADED_08, [])
+        self.assertEqual(commands, ["info"])
+        _, commands = self.rescan(INFO_HEAD, [], scan_addresses="")
+        self.assertEqual(commands, ["info"])
+
+    def test_reloads_for_one_address_are_limited(self):
+        _, commands = self.rescan(INFO_HEAD, [SCAN_08] * 20, times=5)
+        self.assertEqual(commands.count("reload"), 3)
+
+    def test_ebusd_unreachable(self):
+        fake = FakeEbusd("", [])
+        fake.close()
+        script = ("set -euo pipefail\nRESCAN_RELOADS=3\ndeclare -A RELOADS=()\n" + functions(fake.port, self.NAMES)
+                  + "\nrescan_silent_addresses\necho done\n")
+        p = subprocess.run([BASH, "-c", script], env=dict(os.environ, SCAN_ADDRESSES="08"),
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual((p.returncode, p.stdout), (0, "done\n"), p.stderr)
 
 
 @unittest.skipUnless(BASH, "bash not found")

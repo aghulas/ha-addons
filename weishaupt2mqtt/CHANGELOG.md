@@ -4,6 +4,17 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.8.1
+
+- **A boiler that was off when the add-on started is found when it comes back.** ebusd scans the
+  bus for some minutes only; a boiler switched off at that moment (seen after work in a boiler
+  room) had no values until the add-on was restarted. The add-on now asks the addresses that never
+  answered again every 10 minutes, one read of the identification each, and has ebusd reload its
+  definitions when one answers. The other circuits are missing for about a minute meanwhile. Not
+  with `ebusd_external`. See *Finding the boiler* in the documentation.
+- Bridge 0.6.0, definitions 4.1.0 and ebusd `v26.1-weishaupt.3` unchanged; no option added or
+  removed.
+
 ## 0.8.0
 
 0.8.0, not 0.7.2: the bridge 0.6.0 removes the topic `weishaupt/sol/state`.
