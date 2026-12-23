@@ -4,6 +4,20 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.9.0
+
+- **Definitions 4.2.0** (in place of 4.1.0), checked by SHA-256 against the release's
+  `sha256sums-4.2.0.txt` (archive `b02a4184…`, metadata `762decb4…`). 42 values seen until now only
+  with `experimental_reads` on are published to everyone, read only: outputs MFA 1 and VA and the
+  operating mode of the system manager, fault code, optimisation, H1 function and screed drying of
+  the room units, settings of the heating modules 2 and 3, flow differential of the boilers. 334
+  hypotheses remain behind the option. Nothing is removed or renamed, and no write changes.
+- **Bridge 0.6.1**: the pump and the H1 release of the heating modules (`MixerPump`, `H1Status`) and
+  the pump and fault status of the oil boiler (`PumpStatus`, `ErrorStatus`), never read until now, are read every
+  minute with the live values.
+- The integration 2.8.0 shows the new values as entities; 2.7.0 and later still work.
+- ebusd `v26.1-weishaupt.3` unchanged; no option added or removed.
+
 ## 0.8.1
 
 - **A boiler that was off when the add-on started is found when it comes back.** ebusd scans the
