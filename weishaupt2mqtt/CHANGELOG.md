@@ -4,6 +4,19 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.12.0
+
+- **Definitions 4.5.0** (in place of 4.4.0), checked by SHA-256 against the release's
+  `sha256sums-4.5.0.txt` (archive `ac0f0fa5…`, metadata `78c46e62…`). Heating circuit 4, at the
+  room-unit address `1c`, is read and published on `weishaupt/fs4/…`, read only. `CollectorPower`
+  of a WRSol 2.40 (software 2422) is published without `experimental_reads`; its hypothesis
+  `CollectorPowerRaw` is gone, and 340 remain. Nothing public is removed or renamed, and no write
+  changes.
+- **Bridge 0.6.2** (in place of 0.6.1): where a heating module answers at `1c`, only the eleven
+  messages it has are published, and `bridge/info` names it in `module_circuits`.
+- The integration 2.11.0 shows the new circuit; 2.7.0 and later still work.
+- ebusd `v26.1-weishaupt.3` unchanged; no option added or removed.
+
 ## 0.11.0
 
 - **Definitions 4.4.0** (in place of 4.3.0), checked by SHA-256 against the release's
