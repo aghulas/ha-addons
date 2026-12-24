@@ -4,6 +4,17 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.11.0
+
+- **Definitions 4.4.0** (in place of 4.3.0), checked by SHA-256 against the release's
+  `sha256sums-4.4.0.txt` (archive `533c8755…`, metadata `d837a001…`). The correction of the room
+  sensor of room unit 1 (`fs1/RoomSensorCorrection`, kelvin) is published, read only: read on a
+  remote control WCM-FB; the room units WCM-FS of the test installation answer 0. Two hypotheses of
+  the solar controller WRSol 2.40 join those behind `experimental_reads`, now 336. Nothing is
+  removed or renamed, and no write changes.
+- The integration 2.10.0 shows the new value as an entity; 2.7.0 and later still work.
+- Bridge 0.6.1 and ebusd `v26.1-weishaupt.3` unchanged; no option added or removed.
+
 ## 0.10.0
 
 - **Definitions 4.3.0** (in place of 4.2.0), checked by SHA-256 against the release's

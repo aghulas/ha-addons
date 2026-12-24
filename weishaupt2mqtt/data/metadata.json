@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "4.3.0",
-  "commit": "3d4a03f",
-  "messages": 1452,
-  "csv_lines": 1816,
-  "loaded_by_ebusd": 1880,
-  "sidecar_sha256": "20f63548d7029f94bbd89e62e1f5c5b3bb1155a519886edac5a1da598af2291d"
+  "version": "4.4.0",
+  "commit": "5b9cb79",
+  "messages": 1455,
+  "csv_lines": 1819,
+  "loaded_by_ebusd": 1883,
+  "sidecar_sha256": "6d775ccc0df46626cfa1613831cb33aecff1d28dab85668c542212f060cb56d6"
  },
  "languages": [
   "en",
@@ -2894,10 +2894,12 @@
    "address": "fc",
    "holds": [
     "CollectorMaxTemp",
+    "CollectorPowerRaw",
     "CollectorPumpAverageSpeed",
     "CollectorPumpHours",
     "CollectorPumpSpeed",
     "CollectorTemp",
+    "ErrorBits",
     "StorageBottomTemp",
     "StorageTopTemp",
     "YieldPartial",
@@ -73596,6 +73598,53 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
+     }
+    }
+   ]
+  },
+  "fs1/RoomSensorCorrection": {
+   "circuit": "fs1",
+   "name": "RoomSensorCorrection",
+   "address": "35",
+   "device": "room1",
+   "menu": "control",
+   "kind": "setting",
+   "label": {
+    "en": "Room sensor correction",
+    "fr": "Correction de la sonde d’ambiance",
+    "de": "Raumfühlerkorrektur",
+    "nl": "Correctie ruimtetemperatuursensor",
+    "pl": "Korekta czujnika pokojowego",
+    "it": "Correzione della sonda ambiente"
+   },
+   "description": {
+    "en": "room sensor correction",
+    "fr": "Correction de la sonde d’ambiance",
+    "de": "Raumfühlerkorrektur",
+    "nl": "Correctie ruimtetemperatuursensor",
+    "pl": "Korekta czujnika pokojowego",
+    "it": "Correzione della sonda ambiente"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "wcm-fb-sw9634-2026-12-23"
+   ],
+   "fields": [
+    {
+     "name": "value",
+     "type": "SIN",
+     "divisor": 10,
+     "unit": "K",
+     "description": {
+      "en": "room sensor correction",
+      "fr": "Correction de la sonde d’ambiance",
+      "de": "Raumfühlerkorrektur",
+      "nl": "Correctie ruimtetemperatuursensor",
+      "pl": "Korekta czujnika pokojowego",
+      "it": "Correzione della sonda ambiente"
      }
     }
    ]
@@ -215142,6 +215191,180 @@
     }
    ]
   },
+  "wrsol/CollectorPowerRaw": {
+   "circuit": "wrsol",
+   "name": "CollectorPowerRaw",
+   "address": "fc",
+   "device": "solar",
+   "menu": "info",
+   "kind": "live",
+   "label": {
+    "en": "Collector power raw value",
+    "fr": "Puissance capteurs brute",
+    "de": "Kollektorleistung (Rohwert)",
+    "nl": "Collectorvermogen (ruw)",
+    "pl": "Moc kolektora (surowa)",
+    "it": "Potenza collettore (grezza)"
+   },
+   "description": {
+    "en": "collector power raw value; hypothesis, not established",
+    "fr": "Puissance capteurs brute ; hypothèse, non établie",
+    "de": "Kollektorleistung (Rohwert); Hypothese, nicht belegt",
+    "nl": "Collectorvermogen (ruw); hypothese, niet vastgesteld",
+    "pl": "Moc kolektora (surowa); hipoteza, nieustalona",
+    "it": "Potenza collettore (grezza); ipotesi, non accertata"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "cyclic",
+   "poll_basis": "default",
+   "evidence": [
+    "sol-identification"
+   ],
+   "status": "hypothesis",
+   "level": "NOT_YET_CONFIRMED",
+   "hypothesis": {
+    "id": "h442",
+    "claim": "RAM word 0xf536 of the WRSol 2.40 holds the collector power, its unit open.",
+    "expect": {
+     "range": [
+      0,
+      65535
+     ],
+     "unit": "",
+     "read_here": "not read here (no WRSol on this bus)"
+    },
+    "compare": {
+     "what": "the collector power on the display at the same moment",
+     "level": "display"
+    },
+    "targets": {
+     "devices": [
+      "WRSol solar controller, internal version 2.40"
+     ],
+     "software": [
+      "2422"
+     ],
+     "note": "a read while the collector delivers settles the unit"
+    },
+    "sources": [
+     {
+      "kind": "vendor-memory-map",
+      "note": "RAM map for internal version 2.40: 0xf536 SolarLeistung1, in kW"
+     },
+     {
+      "kind": "report",
+      "note": "DanielKnoop's WRSol 2.40 (software 2422) at fc, 2026-12-24: read zero, nothing to compare"
+     }
+    ],
+    "memory": {
+     "area": "ram",
+     "address": 62774,
+     "length": 2
+    }
+   },
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "description": {
+      "en": "collector power raw value",
+      "fr": "Puissance capteurs brute",
+      "de": "Kollektorleistung (Rohwert)",
+      "nl": "Collectorvermogen (ruw)",
+      "pl": "Moc kolektora (surowa)",
+      "it": "Potenza collettore (grezza)"
+     }
+    }
+   ]
+  },
+  "wrsol/ErrorBits": {
+   "circuit": "wrsol",
+   "name": "ErrorBits",
+   "address": "fc",
+   "device": "solar",
+   "menu": "info",
+   "kind": "state",
+   "label": {
+    "en": "Solar controller error bits",
+    "fr": "Bits d’erreur du régulateur solaire",
+    "de": "Fehlerbits Solarregler",
+    "nl": "Foutbits zonneregelaar",
+    "pl": "Bity błędów regulatora solarnego",
+    "it": "Bit di errore regolatore solare"
+   },
+   "description": {
+    "en": "solar controller error bits; hypothesis, not established",
+    "fr": "Bits d’erreur du régulateur solaire ; hypothèse, non établie",
+    "de": "Fehlerbits Solarregler; Hypothese, nicht belegt",
+    "nl": "Foutbits zonneregelaar; hypothese, niet vastgesteld",
+    "pl": "Bity błędów regulatora solarnego; hipoteza, nieustalona",
+    "it": "Bit di errore regolatore solare; ipotesi, non accertata"
+   },
+   "read": true,
+   "passive": false,
+   "poll": null,
+   "poll_basis": null,
+   "evidence": [
+    "sol-identification"
+   ],
+   "status": "hypothesis",
+   "level": "NOT_YET_CONFIRMED",
+   "hypothesis": {
+    "id": "h443",
+    "claim": "RAM word 0xf430 of the WRSol 2.40 holds one bit for each fault present.",
+    "expect": {
+     "range": [
+      0,
+      65535
+     ],
+     "unit": "",
+     "read_here": "not read here (no WRSol on this bus)"
+    },
+    "compare": {
+     "what": "the fault shown on the display, and none when the word is 0",
+     "level": "display"
+    },
+    "targets": {
+     "devices": [
+      "WRSol solar controller, internal version 2.40"
+     ],
+     "software": [
+      "2422"
+     ],
+     "note": "a read while the controller shows a fault settles a bit"
+    },
+    "sources": [
+     {
+      "kind": "vendor-memory-map",
+      "note": "RAM map for internal version 2.40: 0xf430 ErrorBits"
+     },
+     {
+      "kind": "report",
+      "note": "DanielKnoop's WRSol 2.40 (software 2422) at fc, 2026-12-24: read zero, nothing to compare"
+     }
+    ],
+    "memory": {
+     "area": "ram",
+     "address": 62512,
+     "length": 2
+    }
+   },
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "description": {
+      "en": "solar controller error bits",
+      "fr": "Bits d’erreur du régulateur solaire",
+      "de": "Fehlerbits Solarregler",
+      "nl": "Foutbits zonneregelaar",
+      "pl": "Bity błędów regulatora solarnego",
+      "it": "Bit di errore regolatore solare"
+     }
+    }
+   ]
+  },
   "ka/Status": {
    "circuit": "ka",
    "name": "Status",
@@ -217724,7 +217947,8 @@
    "fs3/Presence",
    "wrsol/YieldPartial",
    "wrsol/YieldTotal",
-   "wrsol/CollectorPumpHours"
+   "wrsol/CollectorPumpHours",
+   "wrsol/ErrorBits"
   ],
   "range": [
    "ka/DHWLegionellaDay",
@@ -218174,7 +218398,9 @@
    "fs3/DHWSetpointEnable",
    "fs3/DHWCircuit",
    "fs3/LegionellaStartTime",
-   "fs3/Presence"
+   "fs3/Presence",
+   "wrsol/CollectorPowerRaw",
+   "wrsol/ErrorBits"
   ]
  }
 }
