@@ -4,6 +4,19 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.13.0
+
+- **Definitions 4.6.0** (in place of 4.5.0), checked by SHA-256 against the release's
+  `sha256sums-4.6.0.txt` (archive `e5ed2585…`, metadata `0eb1f0eb…`). New, read only: more settings of the
+  gas boilers WTC-A (automats 03.06, 03.15 and 12.00) and the total counters of the 03.06; the
+  manufacturer settings of the WTC-GB and its burner hours at the last service; hot-water settings of
+  the heating modules and the room units, the legionella start time and the function of the module's
+  input H1. 388 hypotheses are behind `experimental_reads` (340 before); 14 former ones are now
+  ordinary values, published without that option. The hidden `ManufacturerSettings` of the WTC-GB and `AutomatPumpFlag` of the
+  WTC-A are gone. Nothing public is removed or renamed, and no write changes.
+- The integration 2.12.0 shows the new values as entities; 2.7.0 and later still work.
+- Bridge 0.6.2 and ebusd `v26.1-weishaupt.3` unchanged; no option added or removed.
+
 ## 0.12.0
 
 - **Definitions 4.5.0** (in place of 4.4.0), checked by SHA-256 against the release's
