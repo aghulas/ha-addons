@@ -33,8 +33,8 @@ RUN set -e; \
     chmod 755 /usr/bin/ebusd
 
 # Pinned Weishaupt CSV definitions verified by SHA-256
-ARG DEFS_VERSION=4.2.0
-ARG DEFS_SHA256=b02a41848fd590449dc710f18443e7eed8cfd76d14b306a9b01cb3c1d5785e2b
+ARG DEFS_VERSION=4.3.0
+ARG DEFS_SHA256=e034bea6b4c3512937bdfc88c1a9866ac786db23cac2ee2f95ae91c236de32d1
 RUN set -e; \
     mkdir -p /etc/weishaupt/config; \
     curl -fsSL -o /tmp/defs.tar.gz \
@@ -49,7 +49,7 @@ COPY src /app/src
 COPY data /app/data
 # The metadata file must be the one of the definitions release (weishaupt-metadata-<version>.json, checked by SHA-256);
 # a mismatch of versions stops the build rather than the bridge.
-ARG DEFS_METADATA_SHA256=762decb4a4d285e4696b8f08076b3abc97427bc633b762ef4bfa4afbca47168c
+ARG DEFS_METADATA_SHA256=12b1275c36c208ed3be66ad5fa507f5bc43edf348b2b7cfa0698580e63002752
 RUN set -e; \
     mkdir -p /etc/weishaupt; \
     curl -fsSL -o /tmp/metadata.json \

@@ -4,6 +4,17 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.10.0
+
+- **Definitions 4.3.0** (in place of 4.2.0), checked by SHA-256 against the release's
+  `sha256sums-4.3.0.txt` (archive `e034bea6…`, metadata `12b1275c…`). 13 more settings of each gas
+  boiler WTC-GB (`InstallerParameters6` to `9`) and eight of the automat 03.06 of the WTC 15-A are
+  published, read only. `InstallerParameters9` (P13, P16, P17) appears only on a boiler without a
+  flue gas damper, some seconds after the start; its absence is not a fault. The 334 hypotheses
+  behind `experimental_reads` are unchanged. Nothing is removed or renamed, and no write changes.
+- The integration 2.9.0 shows the new values as entities; 2.7.0 and later still work.
+- Bridge 0.6.1 and ebusd `v26.1-weishaupt.3` unchanged; no option added or removed.
+
 ## 0.9.0
 
 - **Definitions 4.2.0** (in place of 4.1.0), checked by SHA-256 against the release's
