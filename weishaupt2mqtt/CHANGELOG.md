@@ -4,6 +4,14 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.14.1
+
+- **Bridge 0.6.4** (in place of 0.6.3). A boiler that starts no longer shows 100 °C for half a minute, nor a room unit
+  a setpoint of 45 °C when it loses its outside temperature for a moment: the last good values stay meanwhile. After
+  a restart of the add-on, the state of the heating modules (heating, pump, mixer) is published as soon as it is
+  heard, not at the end of the first reading pass several minutes later.
+- Definitions 4.7.0 and ebusd `v26.1-weishaupt.3` unchanged; no option added or removed, no write changed.
+
 ## 0.14.0
 
 - **Definitions 4.7.0** (in place of 4.6.0), checked by SHA-256 against the release's

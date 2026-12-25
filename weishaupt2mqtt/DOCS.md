@@ -369,3 +369,6 @@ only: heating circuits 5 to 8, a fifth boiler, and the WTC-A and WTC-OB as boile
 device had confirmed at their address are hypotheses again and need `experimental_reads`: the manufacturer
 settings of the boilers 3 and 4, and the hot-water switching difference and the legionella start time of circuit 4. The
 integration 2.12 still works and ignores the new devices; 2.13.0 shows them.
+
+The add-on 0.14.1 keeps the definitions 4.7.0 and bundles the bridge 0.6.4, which holds back the first, wrong
+values of a device that starts and publishes the state of the heating modules sooner after a restart.
