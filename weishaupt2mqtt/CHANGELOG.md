@@ -4,6 +4,25 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.14.0
+
+- **Definitions 4.7.0** (in place of 4.6.0), checked by SHA-256 against the release's
+  `sha256sums-4.7.0.txt` (archive `0613e86b…`, metadata `aff9e11f…`). New, read only: heating circuits 5
+  to 8, a fifth boiler, and the WTC-A (12.00 and 03.15) and the WTC-OB as boiler 2 to 5 of a cascade, each on topics
+  of its own (`weishaupt/fs5/…`, `weishaupt/bc5/…`, `weishaupt/ob_2/…`). Now ordinary values, published without
+  `experimental_reads`: the mixer opening and closing of the heating modules 2 and 3, the short-cycle lock
+  P34 of the boilers 1 and 2, solar recovery and circulation during the legionella protection.
+- **Hypotheses again, no longer published without `experimental_reads`**, as no device confirmed them there:
+  `ManufacturerSettings1` and `ManufacturerSettings2` of `bc3` and `bc4`, `DHWSwitchDiff` and
+  `LegionellaStartTime` of `fs4`. 938 hypotheses are behind that option (388 before), many of them the same
+  reads for the new addresses.
+- `SummerWinterChangeOverTemp` set to off is published as `-40.0`, its value for off; its range for writing is
+  the same. No write is added, removed or changed.
+- **Bridge 0.6.3** (in place of 0.6.2): it knows the new circuits, and tells a heating module from a room unit
+  at the addresses of circuits 5 to 8 as it does at `1c`.
+- The integration 2.13.0 shows the new devices; 2.7.0 and later still work.
+- ebusd `v26.1-weishaupt.3` unchanged; no option added or removed.
+
 ## 0.13.0
 
 - **Definitions 4.6.0** (in place of 4.5.0), checked by SHA-256 against the release's
