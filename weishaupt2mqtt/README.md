@@ -160,7 +160,8 @@ Waiting for internal ebusd on 127.0.0.1:8888...
   by itself (`Discovered new circuits`), read in full at once, and the checksum probed again. A
   device ebusd lists but has loaded no definitions for (its scan failed, on a noisy bus) is not
   read: the bridge logs `ebusd lists [...] but holds no definitions of them yet` and shows it under
-  `circuits_waiting` in `bridge/info` until ebusd's scan gets through.
+  `circuits_waiting` in `bridge/info` until ebusd's scan gets through. A boiler the definitions do not cover is not read
+  either: its address is under `boilers_without_definitions`.
 - `circuits=['broadcast']` alone and `checksum=unknown`, as above, mean ebusd found no device.
   Lines `[bus error] unable to open <address>:9999` repeated every few seconds mean ebusd does not
   reach the adapter: check `ebus_device` and that nothing else holds the adapter. The bridge then
@@ -519,6 +520,11 @@ granted:
   and circulation programs), for checking those values on a test bench. They are under the metadata's key
   `alternates`, never in `messages`. The add-on does not grant `service`, an external ebusd needs no such option,
   and the bridge neither reads nor describes them nor publishes the key (0.6.0 and later).
+
+With an **external ebusd**, keep its definitions and the metadata of the bridge on the same side of 4.7.1, which changes
+the number type of 19 settings (legionella, slope, setback temperature, holiday level, control variation). The bridge
+writes a setting only when ebusd loaded the write line the metadata describes: until both match, those that differ are
+read only.
 
 ## Definitions 3.x
 

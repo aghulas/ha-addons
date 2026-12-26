@@ -4,6 +4,29 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.14.2
+
+- **Definitions 4.7.1** (in place of 4.7.0), checked by SHA-256 against the release's
+  `sha256sums-4.7.1.txt` (archive `e4e3d205…`, metadata `f01385e2…`). Nothing public is removed or renamed, and no
+  write is added or removed.
+  - **A value the device does not have is empty** (`null`) in place of `32768` or `3276.8`, on the system manager, the
+    heating modules and the room units. Such a setting is not written: the answer is `read_failed`.
+  - **WTC-A 03.15** (`weishaupt/ga315/state`): the flue gas temperature, the ionisation signal and the total burner
+    starts, burner hours and operating hours are published without `experimental_reads`, read only; on `ga315_2` to
+    `ga315_5`, also the flow, hot-water and outside temperatures of the automat.
+  - **Fault codes by boiler**: the metadata has a list for the WTC-A, and says which list a fault number of the system
+    manager or of a room unit is read in for each type of boiler. The numbers published are the same.
+  - 908 hypotheses are behind `experimental_reads` (938 before). With that option on, `AutomatSupplyTemp`,
+    `AutomatDHWTemp` and `AutomatOutsideTemp` are gone from `ga315/state`, and `DHWSetpointEnable` of the room units is
+    the raw number, no longer `off` or `on`.
+- **Bridge 0.6.5** (in place of 0.6.4): `boilers_without_definitions` in `weishaupt/bridge/info` lists the addresses of
+  the boilers the definitions do not cover (another make, another automat software). After a start, it may name a
+  covered boiler for a minute or two, until ebusd has loaded its file and the bridge has asked again.
+- The integration 2.14.0 shows the new values and the fault codes by boiler; 2.7.0 and later still work, and show the
+  empty values as unknown. Add-on and integration can be updated in either order.
+- With `ebusd_external`, load the definitions 4.7.1 in that ebusd too: until then 19 settings are read only.
+- ebusd `v26.1-weishaupt.3` unchanged; no option added or removed.
+
 ## 0.14.1
 
 - **Bridge 0.6.4** (in place of 0.6.3). A boiler that starts no longer shows 100 °C for half a minute, nor a room unit

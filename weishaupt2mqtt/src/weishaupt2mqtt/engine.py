@@ -110,6 +110,10 @@ class WeishauptEngine:
         self.info: EbusdInfo | None = None
         self.present_circuits: list[str] = []  # circuits ebusd can read (it holds their definitions)
         self.waiting_circuits: list[str] = []  # circuits ebusd lists but cannot read yet
+        # circuits taken whose definitions are not loaded yet: ebusd may be lost in between (`refresh_devices`)
+        self._new_circuits: list[str] = []
+        # boiler addresses ebusd lists and holds no circuit of the definitions for
+        self.boilers_without_definitions: list[str] = []
         self._status_unread: list[str] = []  # status messages not read: a manager with an automat of its own status
         # ebusd lists `ka/Status` next to an automat with a status of its own (definitions 3.2.0 and later): the
         # manager's broadcast is decoded as the manager's status, the automat's stays empty (`Model.superseded`)
@@ -225,21 +229,23 @@ class WeishauptEngine:
                 break
 
         self.present_circuits = []
+        self._new_circuits = []
         self._devices_asked = self._monotonic()
         await self._take_circuits()
         await self._load_definitions()
+        self._new_circuits = []
 
-    async def _take_circuits(self) -> list[str]:
-        """Add to `present_circuits` the listed circuits ebusd can now read; update `waiting_circuits`."""
+    async def _take_circuits(self) -> None:
+        """Add to `present_circuits` and `_new_circuits` the listed circuits ebusd can now read; update
+        `waiting_circuits` and `boilers_without_definitions`."""
         assert self.info is not None
         listed = discovery.listed_circuits(self.model, self.info)
-        new: list[str] = []
         for circuit in listed:
             if circuit not in self.present_circuits and (
                 circuit == "broadcast" or await discovery.circuit_readable(self.client, circuit)
             ):
                 self.present_circuits.append(circuit)
-                new.append(circuit)
+                self._new_circuits.append(circuit)
         taken = {self.model.address_of(circuit) for circuit in self.present_circuits}
         waiting = [
             circuit
@@ -266,7 +272,10 @@ class WeishauptEngine:
                     waiting,
                 )
             self.waiting_circuits = waiting
-        return new
+        unknown = await discovery.boilers_without_definitions(self.client, self.model, self.info)
+        if unknown != self.boilers_without_definitions:
+            _LOGGER.info("Boiler addresses ebusd has no definitions of this release for: %s", unknown or "none any more")
+            self.boilers_without_definitions = unknown
 
     async def _load_definitions(self) -> None:
         """Take the write definitions ebusd loaded for the present circuits, then probe the checksum if unknown."""
@@ -320,9 +329,11 @@ class WeishauptEngine:
             _LOGGER.info("ebusd answers again")
         self.ebusd_reachable = True
         try:
-            new_circuits = await self._take_circuits()
+            await self._take_circuits()
+            new_circuits = list(self._new_circuits)
             if new_circuits:
                 await self._load_definitions()
+                self._new_circuits = []
                 _LOGGER.info("Discovered new circuits: %s (total %s)", new_circuits, self.present_circuits)
             elif self.checksum_capability == "unknown":
                 self.checksum_capability = await discovery.probe_checksum(self.client, self.specs, self.placeholders)
@@ -374,6 +385,7 @@ class WeishauptEngine:
             "health": self.health(),
             "circuits": list(self.present_circuits),
             "circuits_waiting": list(self.waiting_circuits),
+            "boilers_without_definitions": list(self.boilers_without_definitions),
             # circuits where a heating module answers at the room unit's address: the few messages it has only
             "module_circuits": list(self.module_circuits),
             "manager_status": self.manager_status,
@@ -614,13 +626,13 @@ class WeishauptEngine:
                 if unit is not None and msg.reading_class == "cyclic":
                     unit[msg.name] = decoded
                     continue
-                if circuit_state.get(msg.name) != decoded:
+                if msg.name not in circuit_state or circuit_state[msg.name] != decoded:  # a first `null` counts
                     circuit_state[msg.name] = decoded
                     circuit_changed = True
                     self._unreported.add(circuit)
             if unit is not None and "cyclic" in poll_classes and not self._unit_held(circuit, unit):
                 for name, decoded in unit.items():
-                    if circuit_state.get(name) != decoded:
+                    if name not in circuit_state or circuit_state[name] != decoded:
                         circuit_state[name] = decoded
                         circuit_changed = True
                         self._unreported.add(circuit)
