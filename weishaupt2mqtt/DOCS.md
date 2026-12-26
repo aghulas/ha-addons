@@ -391,3 +391,7 @@ With `ebusd_external`, load 4.7.1 in that ebusd too: 19 settings are read only w
 
 The add-on 0.14.3 keeps the definitions 4.7.1 and bundles the bridge 0.6.6: after a start, `boilers_without_definitions`
 no longer names a covered boiler, and names one without definitions once ebusd had the time to load a file for it.
+
+The add-on 0.14.4 keeps the definitions 4.7.1 and bundles the bridge 0.6.8: when ebusd restarts, or the bus signal or the
+MQTT connection is lost for a moment, the last good weekly programs and fault memories stay published, and what was not read
+yet is read as soon as possible, not at the next hourly read.

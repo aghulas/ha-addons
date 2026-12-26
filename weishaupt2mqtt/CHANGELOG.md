@@ -4,6 +4,21 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.14.4
+
+- **Bridge 0.6.8** (in place of 0.6.6). A failure of a moment no longer leaves values missing or empty in Home Assistant
+  until the next hourly read:
+  - **ebusd restarts, or is away for a moment, during a full read** (the first minutes after a start, the hourly read):
+    the bridge goes on where it stopped, with the settings, weekly programs and fault memories not read yet. A weekly
+    program is no longer published empty or half read, nor a fault memory empty.
+  - **The bus has no signal**: what is due is read once the signal is back, and the last good fault memory stays.
+  - **One entry of a fault memory is not answered**: the other entries are published, not an empty history.
+  - **The MQTT connection is lost, or the broker restarts empty**: the bridge publishes every state, weekly program and
+    fault memory it has read again on each new connection.
+  - `weishaupt/bridge/state` is `online` again as soon as ebusd answers, and the level `install` is no longer reported
+    missing by mistake after a start.
+- Definitions 4.7.1 and ebusd `v26.1-weishaupt.3` unchanged; no option added or removed, no write changed.
+
 ## 0.14.3
 
 - **Bridge 0.6.6** (in place of 0.6.5). After a start, `boilers_without_definitions` in `weishaupt/bridge/info` no longer
