@@ -4,6 +4,13 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.14.3
+
+- **Bridge 0.6.6** (in place of 0.6.5). After a start, `boilers_without_definitions` in `weishaupt/bridge/info` no longer
+  names a covered boiler while ebusd loads its file. A boiler the definitions do not cover is named a little later:
+  about 10 to 25 seconds after ebusd's scan is over, within two minutes while it is running.
+- Definitions 4.7.1 and ebusd `v26.1-weishaupt.3` unchanged; no option added or removed, no write changed.
+
 ## 0.14.2
 
 - **Definitions 4.7.1** (in place of 4.7.0), checked by SHA-256 against the release's

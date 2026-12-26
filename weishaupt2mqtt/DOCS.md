@@ -380,11 +380,14 @@ signal and its total burner starts, burner hours and operating hours in `weishau
 `experimental_reads`, read only. The fault numbers are published as before; the metadata now has the codes of the WTC-A
 and says, for a fault number of the system manager or of a room unit, which list applies to each type of boiler.
 `boilers_without_definitions` in `weishaupt/bridge/info` lists the addresses (`08`, `18`, `38`, `78`, `f8`) where a
-boiler answers that the definitions do not cover: nothing is read there, and a fault number of the system manager or
-of a room unit may come from it. After a start, the list may name a covered boiler for a minute or two, when ebusd has
-identified it and not yet loaded its file: the bridge corrects it the next time it asks ebusd for its devices, and only
-an address that stays has a boiler without definitions. The integration 2.13 still works: it shows the empty values as
-unknown, ignores the new ones and goes on giving the fault numbers the meaning they have for a WTC-GB; 2.14.0 shows the
-new values, reads the numbers in the list of the boiler installed, and shows the number alone beside a boiler without
-definitions.
+boiler answers that the definitions do not cover: nothing is read there, and a fault number of the system manager or of
+a room unit may come from it. After a start, the list of 0.14.2 may name a covered boiler for a minute or two, when
+ebusd has identified it and not yet loaded its file: the bridge corrects it the next time it asks ebusd for its devices,
+and only an address that stays has a boiler without definitions. The integration 2.13 still works: it shows the empty
+values as unknown, ignores the new ones and goes on giving the fault numbers the meaning they have for a WTC-GB; 2.14.0
+shows the new values, reads the numbers in the list of the boiler installed, and shows the number alone beside a boiler
+without definitions.
 With `ebusd_external`, load 4.7.1 in that ebusd too: 19 settings are read only while the two differ.
+
+The add-on 0.14.3 keeps the definitions 4.7.1 and bundles the bridge 0.6.6: after a start, `boilers_without_definitions`
+no longer names a covered boiler, and names one without definitions once ebusd had the time to load a file for it.
