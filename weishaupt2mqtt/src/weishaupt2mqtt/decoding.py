@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from .model import Field, Message
-from .programs import _time, slot_time
+from .writes import slot_time, time_text
 
 
 def now_iso() -> str:
@@ -35,6 +35,10 @@ def parse_scalar(field: Field, raw_text: str) -> Any:
     if not text or text == "-":
         return None
     if field.values is not None:
+        # a field that got its list when it was renamed: an ebusd of the release before gives the number. Only there, as
+        # a list may name a value by a number that is the key of another
+        if field.renamed_from is not None and text not in field.values.values():
+            return field.values.get(text, text)
         return text
     try:
         num = float(text)
@@ -85,4 +89,4 @@ def decode_message(message: Message, raw_values: tuple[str, ...]) -> tuple[bool,
 
 
 def ranges_to_list(ranges: list[tuple[int, int]]) -> list[str]:
-    return [f"{_time(s)}-{_time(e)}" for s, e in ranges]
+    return [f"{time_text(s)}-{time_text(e)}" for s, e in ranges]

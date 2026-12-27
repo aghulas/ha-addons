@@ -1,8 +1,8 @@
 """What may be written, and the bytes of a write. No Home Assistant dependency.
 
 A setting is writable only when the metadata of the definitions release gives it write conditions (a lot proves
-the write, an evidence record names it) and ebusd loaded its write definition as the release has it. Structural
-settings never have write conditions; anything else in the metadata stays read-only.
+the write, an evidence record names it) and ebusd loaded its write definition as the release has it. Anything else in the
+metadata stays read-only.
 
 The telegram of a write is built here, byte for byte, and sent with `write -c <circuit> -h <bytes>`: ebusd sends it
 only when the bytes match the write definition it loaded for that circuit, the run-time checksum included on a
@@ -13,10 +13,11 @@ register per telegram, value low byte first, `<crc>` a CRC-8 (polynomial 0x5C) o
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, replace
 
 from .ebusd import Definition
-from .model import Message, Model, single_setting
+from .model import Field, Message, Model, WriteConditions, single_setting
 
 PBSB = "5023"
 WCRC_MARKER = "[WCRC]"
@@ -30,7 +31,12 @@ LINKED: tuple[tuple[str, str], ...] = (
     ("SupplyMinTemp", "SupplyMaxTemp"),
 )
 TYPES = {"UIN": (0, 0xFFFE), "SIN": (-0x7FFF, 0x7FFF)}  # 0xffff and 0x8000 are the replacement values
-RISKS = ("comfort", "regulation")  # structural settings are never in the metadata's write conditions
+# A time of day: one byte of quarters of an hour (the low byte of the register, the high one is 0), "HH:MM" everywhere
+# else. The device answers up to 24:00; what is written goes from 00:00 to 23:45.
+TIME = "TTQ"
+LAST_QUARTER = 95
+_TIME_OF_DAY = re.compile(r"([0-9]{1,2}):([0-9]{2})")
+RISKS = ("comfort", "regulation")  # a write of another class is not offered
 
 
 def crc(data: bytes) -> int:
@@ -48,6 +54,31 @@ def round_half_away(value: float) -> int:
     return int(math.floor(abs(value) + 0.5)) * (1 if value >= 0 else -1)
 
 
+def quarters(hours: int, minutes: int) -> int | None:
+    """Quarters of an hour from midnight to a time from 00:00 to 24:00, None for a time on no quarter or beyond."""
+    if minutes % 15 or minutes > 45 or hours > 24 or (hours == 24 and minutes):
+        return None
+    return hours * 4 + minutes // 15
+
+
+def time_text(quarter: int) -> str:
+    return f"{quarter // 4:02d}:{quarter % 4 * 15:02d}"
+
+
+def hours_minutes(text: str) -> tuple[int, int] | None:
+    """`22:15` or `7:00` as two numbers, on a quarter of an hour or not; None for what is no time."""
+    match = _TIME_OF_DAY.fullmatch(text)
+    if match is None or int(match[2]) > 59:
+        return None
+    return int(match[1]), int(match[2])
+
+
+def slot_time(text: str) -> str:
+    """A time as ebusd answers it. TTQ keeps the byte 00 for "no value" and answers `-:-`; in a slot of a program it
+    is an enabled midnight (a disabled one is 80), and in `LegionellaStartTime` midnight as well."""
+    return "00:00" if text == "-:-" else text
+
+
 @dataclass(frozen=True)
 class WriteSpec:
     """A writable setting, as the metadata describes it and ebusd loaded it."""
@@ -57,7 +88,7 @@ class WriteSpec:
     name: str
     zz: str  # target address
     register: str  # address and sub-address, 4 hex digits ("2500")
-    type: str  # "UIN" or "SIN"
+    type: str  # "UIN", "SIN" or "TTQ" (a time of day, whose value is the number of quarters of an hour)
     divisor: int
     minimum: float
     maximum: float
@@ -69,7 +100,7 @@ class WriteSpec:
     open: tuple[str, ...]
     bounds_from: str  # "definitions": the range of the field (CSV); "metadata": the range of the write conditions
     range_source: str | None = None  # where the metadata took a range of the write conditions from
-    values: dict[int, str] | None = None  # value list: raw value -> ebusd name (a select), None for a number
+    values: dict[int, str] | None = None  # the entries that may be written: raw value -> ebusd name, None for a number
     value_labels: dict[int, dict[str, str]] | None = None  # raw value -> label per language
     below: str | None = None  # sibling message on the same circuit this setting must stay at or below (0.8.0+)
     above: str | None = None  # sibling message on the same circuit this setting must stay at or above (0.8.0+)
@@ -77,6 +108,21 @@ class WriteSpec:
     # write line's ebusd level "install" (definitions 4.0.0 and later), from the risk class "regulation" before
     installer: bool = False
     level: str | None = None  # the ebusd access level of the write line, when the metadata gives one
+    # every entry a read may give, when they are more than `values`: they decode and name what the device holds, and are
+    # never sent
+    read_values: dict[int, str] | None = None
+    # what the write line says beyond the description of the setting, for whoever is about to write it (`write_note`)
+    note: dict[str, str] | None = None
+
+    @property
+    def names(self) -> dict[int, str] | None:
+        """The value list that decodes a read: raw value -> ebusd name. None for a number."""
+        return self.values if self.read_values is None else self.read_values
+
+    @property
+    def is_time(self) -> bool:
+        """A time of day: a number of quarters of an hour here, "HH:MM" in a command, a result and the state."""
+        return self.type == TIME
 
     @property
     def decimals(self) -> int:
@@ -114,7 +160,7 @@ class WriteSpec:
         """Register value for `value` (the value times the divisor, rounded as ebusd does; the value divided by N
         for a negative divisor -N)."""
         raw = self._to_raw(value)
-        low, high = TYPES[self.type]
+        low, high = (0, LAST_QUARTER) if self.is_time else TYPES[self.type]
         if not low <= raw <= high:
             raise ValueError(f"{value} does not fit the type {self.type}")
         return raw
@@ -125,10 +171,13 @@ class WriteSpec:
         return raw / self.divisor if self.divisor > 1 else float(raw)
 
     def raw_of_text(self, text: str) -> int | None:
-        """Register value of what ebusd answers to a read of the setting (a number, or the ebusd name of an entry
-        of the value list), None when it is neither."""
-        if self.values is not None:
-            return next((raw for raw, name in self.values.items() if name == text), None)
+        """Register value of what ebusd answers to a read of the setting (a number, the ebusd name of an entry of the
+        value list, or a time), None when it is none of them."""
+        if self.is_time:
+            time = hours_minutes(slot_time(text))
+            return None if time is None else quarters(*time)
+        if self.names is not None:
+            return next((raw for raw, name in self.names.items() if name == text), None)
         try:
             number = float(text)
         except ValueError:
@@ -158,6 +207,20 @@ class WriteSpec:
         return telegram[:8] + placeholder + telegram[10:]
 
 
+def write_note(message: Message, comment: str) -> dict[str, str] | None:
+    """What the comment of the write line ebusd loaded adds to the description of the setting, by its language: "after
+    Standby and back the years of the holiday dates are 0" from `operating mode; after Standby…`. The metadata gives the
+    comment of the read line alone. None when the comment does not go on after the description: it says the same, or it is
+    of another release and says what the metadata cannot be compared with."""
+    text = comment.replace(WCRC_MARKER, "", 1).strip()
+    for language, description in (message.description or {}).items():
+        rest = text[len(description):] if description and text.startswith(description) else ""
+        note = rest.lstrip()
+        if note.startswith(";") and (note := note[1:].strip()):
+            return {language: note}
+    return None
+
+
 @dataclass(frozen=True)
 class NotWritable:
     key: str
@@ -181,16 +244,18 @@ def write_specs(model: Model, loaded: dict[str, list[Definition]]) -> tuple[dict
         if single_setting(message) is None:
             refused.append(NotWritable(message.key, "not offered by this version (several fields)", False))
             continue
-        spec, reason, placeholder = _spec(message, loaded.get(message.circuit, []))
-        if spec is None:
+        definition = next((d for d in loaded.get(message.circuit, []) if d.name == message.name and d.direction == "w"),
+                          None)
+        spec, reason, placeholder = _spec(message, definition)
+        if spec is None or definition is None:
             refused.append(NotWritable(message.key, reason))
         else:
-            specs[message.key] = spec
+            specs[message.key] = replace(spec, note=write_note(message, definition.comment))
             placeholders[message.key] = placeholder
     return specs, refused, placeholders
 
 
-def _spec(message: Message, definitions: list[Definition]) -> tuple[WriteSpec | None, str, str]:
+def _spec(message: Message, definition: Definition | None) -> tuple[WriteSpec | None, str, str]:
     conditions = message.write
     assert conditions is not None
     if conditions.risk not in RISKS:
@@ -198,16 +263,22 @@ def _spec(message: Message, definitions: list[Definition]) -> tuple[WriteSpec | 
     if conditions.source not in ("ff", "31"):
         return None, f"source {conditions.source!r}", ""
     fields = [f for f in message.fields if f.shown]
-    if len(fields) != 1 or fields[0].type not in TYPES:
+    if len(fields) != 1 or fields[0].type not in (*TYPES, TIME):
         return None, "not one 16-bit number", ""
     fld = fields[0]
-    definition = next((d for d in definitions if d.name == message.name and d.direction == "w"), None)
     if definition is None:
         return None, "ebusd did not load its write definition", ""
+    if fld.type == TIME:
+        return _time_spec(message, conditions, fld, definition)
     loaded_fields = [f for f in definition.fields if not f.type.startswith("IGN")]
     divisor = fld.divisor or 1
-    if fld.values:
-        expected = ";".join(f"{raw}={name}" for raw, name in sorted(fld.values.items(), key=lambda i: int(i[0])))
+    writable = fld.values
+    if conditions.values is not None:  # fewer entries may be written than a read may show
+        writable = conditions.values
+        if not writable or not writable.items() <= (fld.values or {}).items():
+            return None, "its write list is not a part of its value list", ""
+    if writable:
+        expected = ";".join(f"{raw}={name}" for raw, name in sorted(writable.items(), key=lambda i: int(i[0])))
     else:
         expected = "" if divisor == 1 else str(divisor)
     if (definition.pbsb.lower() != PBSB or definition.zz.lower() != message.address.lower()
@@ -215,13 +286,15 @@ def _spec(message: Message, definitions: list[Definition]) -> tuple[WriteSpec | 
             or len(loaded_fields) != 1 or loaded_fields[0].type != fld.type
             or loaded_fields[0].divisor_or_values != expected):
         return None, "ebusd loaded another write definition", ""
-    if fld.values:  # a choice: its value list is its range
-        values = {int(raw): name for raw, name in fld.values.items()}
+    if fld.values and writable:  # a choice: the list of what may be written is its range
+        values = {int(raw): name for raw, name in writable.items()}
+        read_values = {int(raw): name for raw, name in fld.values.items()}
         labels = {int(raw): label for raw, label in (fld.value_labels or {}).items()}
         spec = WriteSpec(message.key, message.circuit, message.name, message.address.lower(),
                          definition.id[2:].lower(), fld.type, 1, float(min(values)), float(max(values)), 1.0, None,
                          conditions.source, conditions.risk, conditions.proof, tuple(conditions.open), "definitions",
-                         None, values, labels, installer=conditions.installer, level=conditions.level)
+                         None, values, labels, installer=conditions.installer, level=conditions.level,
+                         read_values=read_values if read_values != values else None)
         return spec, "", definition.id[:2].lower()
     # The range of the field (the CSV of the definitions); where the CSV cannot hold one (fractional bounds),
     # the range of the write conditions (metadata from 0.5.5 on). No range: not writable. Nothing here supplies one.
@@ -241,21 +314,63 @@ def _spec(message: Message, definitions: list[Definition]) -> tuple[WriteSpec | 
     return spec, "", definition.id[:2].lower()
 
 
-def linked(spec: WriteSpec, specs: dict[str, WriteSpec]) -> tuple[WriteSpec | None, WriteSpec | None]:
+def _time_spec(message: Message, conditions: WriteConditions, fld: Field,
+               definition: Definition) -> tuple[WriteSpec | None, str, str]:
+    """A time of day: its range is that of the day, neither the metadata nor the write line gives one."""
+    if (definition.pbsb.lower() != PBSB or definition.zz.lower() != message.address.lower()
+            or len(definition.id) != 6 or WCRC_MARKER not in definition.comment
+            or [f.type for f in definition.fields] != [TIME, "IGN:1"] or definition.fields[0].divisor_or_values):
+        return None, "ebusd loaded another write definition", ""
+    limits = (fld.values, fld.divisor, fld.minimum, fld.maximum, fld.step, conditions.values, conditions.minimum,
+              conditions.maximum, conditions.step, conditions.below, conditions.above)
+    if any(limit is not None for limit in limits):
+        return None, "a time of day with limits this version does not know", ""
+    spec = WriteSpec(message.key, message.circuit, message.name, message.address.lower(), definition.id[2:].lower(),
+                     TIME, 1, 0.0, float(LAST_QUARTER), 1.0, None, conditions.source, conditions.risk, conditions.proof,
+                     tuple(conditions.open), "definitions", installer=conditions.installer, level=conditions.level)
+    return spec, "", definition.id[:2].lower()
+
+
+@dataclass(frozen=True)
+class LinkedSetting:
+    """A setting another one is held to. It is only read, so it comes from the metadata: whether this program may write
+    it (its level, a write line ebusd does not list, a value kept by another device) does not matter."""
+
+    key: str  # <circuit>/<name>
+    circuit: str
+    name: str
+    message: Message | None  # None: the metadata names it and does not have it
+
+    def value(self, values: tuple[str, ...]) -> float | None:
+        """The number ebusd answers to a read, None when there is none: the bound is not known then."""
+        shown = [f for f in self.message.fields if f.shown] if self.message is not None else []
+        if len(shown) != 1 or shown[0].type not in TYPES or shown[0].values or not values:
+            return None
+        try:
+            number = float(values[0])
+        except ValueError:
+            return None
+        return number if math.isfinite(number) else None
+
+
+def linked(spec: WriteSpec, model: Model) -> tuple[LinkedSetting | None, LinkedSetting | None]:
     """(setting this one must stay at or above, setting it must stay at or below), on the same circuit.
-    Uses `above` / `below` from the metadata (0.8.0+) when present, falling back to `LINKED` for older metadata."""
+    Uses `above` / `below` from the metadata (0.8.0+) when present, falling back to `LINKED` for older metadata, for the
+    settings it has."""
+    def setting(name: str) -> LinkedSetting:
+        key = f"{spec.circuit}/{name}"
+        return LinkedSetting(key, spec.circuit, name, model.messages.get(key))
+
     if spec.above is not None or spec.below is not None:
-        return (
-            specs.get(f"{spec.circuit}/{spec.above}") if spec.above else None,
-            specs.get(f"{spec.circuit}/{spec.below}") if spec.below else None,
-        )
+        return setting(spec.above) if spec.above else None, setting(spec.below) if spec.below else None
     below = above = None
     for lower, upper in LINKED:
         if spec.name == upper:
-            below = specs.get(f"{spec.circuit}/{lower}")
+            below = setting(lower)
         if spec.name == lower:
-            above = specs.get(f"{spec.circuit}/{upper}")
-    return below, above
+            above = setting(upper)
+    return (below if below is not None and below.message is not None else None,
+            above if above is not None and above.message is not None else None)
 
 
 def capability(matched_correct: str, matched_placeholder: str) -> str:

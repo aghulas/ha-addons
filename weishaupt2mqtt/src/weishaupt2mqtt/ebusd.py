@@ -18,7 +18,9 @@ Formats as answered by ebusd 26.1 (recorded in tests/data/ebusd-golden.json):
   checksum of the fork, john30/ebusd#1825: the checksum byte too), refuses the command when none matches
   (`ERR: element not found`) or when it belongs to another circuit (`ERR: invalid argument`), and otherwise sends
   the telegram and answers the bytes of the acknowledgement (`00`);
-- an error is a line starting with `ERR: `.
+- an error is a line starting with `ERR: `;
+- a blank line ends every answer, also one after which ebusd closes the connection. Only the `ERR: shutdown` of an
+  ebusd that stops has none: it did not carry out the command.
 """
 from __future__ import annotations
 
@@ -69,6 +71,10 @@ class EbusdNotFound(EbusdError):
 class EbusdNotLoaded(EbusdNotFound):
     """ebusd holds no definitions of a circuit it could read before: it restarted, and has not scanned the device again
     (told by the engine, which asks ebusd what it holds)."""
+
+
+class EbusdOtherFields(EbusdError):
+    """ebusd has other fields for the message than the metadata: its values are not read (told by the engine, `comparison`)."""
 
 
 class EbusdInvalidArgument(EbusdError):
@@ -248,7 +254,9 @@ class EbusdClient:
             if in_time is not None and not in_time():
                 raise EbusdLate(f"not sent, too late: {text}")
             try:
-                reader, writer = await asyncio.wait_for(asyncio.open_connection(self.host, self.port), self.timeout)
+                # not `wait_for`: on Python 3.11 it swallows a cancellation that comes together with the answer
+                async with asyncio.timeout(self.timeout):
+                    reader, writer = await asyncio.open_connection(self.host, self.port)
             except (OSError, TimeoutError) as err:
                 raise EbusdConnectionError(f"cannot connect to ebusd: {err or type(err).__name__}") from err
             try:
@@ -256,11 +264,10 @@ class EbusdClient:
                 await writer.drain()
                 buf = b""
                 while b"\n\n" not in buf:
-                    chunk = await asyncio.wait_for(reader.read(65536), self.timeout)
-                    if not chunk:
-                        if text.startswith("read "):  # ebusd went away while it read: an empty answer is no value
-                            raise ConnectionResetError("connection closed before the end of the answer")
-                        break
+                    async with asyncio.timeout(self.timeout):
+                        chunk = await reader.read(65536)
+                    if not chunk:  # ebusd went away: what came before is no answer, nor is nothing at all
+                        raise ConnectionResetError("connection closed before the end of the answer")
                     buf += chunk
             except (OSError, TimeoutError) as err:
                 raise EbusdConnectionError(f"no answer from ebusd: {err or type(err).__name__}") from err

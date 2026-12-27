@@ -8,13 +8,13 @@ import re
 import time
 import uuid
 from collections import Counter
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
 
-from . import __version__, clock, descriptor, discovery, faults, hypotheses, report_core
+from . import __version__, clock, comparison, descriptor, discovery, faults, hypotheses, report_core
 from .config import Config
 from .decoding import (
     decode_message,
@@ -37,6 +37,7 @@ from .ebusd import (
     EbusdNoSignal,
     EbusdNotFound,
     EbusdNotLoaded,
+    EbusdOtherFields,
 )
 from .guard import WriteGuard, WriteRefused
 from .model import (
@@ -60,7 +61,7 @@ from .programs import (
     raw_of_fields,
     raws_of_day,
 )
-from .writes import WriteSpec, linked
+from .writes import LinkedSetting, WriteSpec, hours_minutes, linked, quarters, time_text
 
 _LOGGER = logging.getLogger(__name__)
 # Device types of the boiler automats (`devices[].type` of the metadata): nothing is ever written to them, whatever
@@ -71,6 +72,11 @@ BOILER_TYPES = frozenset({"boiler", "oil_boiler", "gas_boiler_a", "gas_boiler_a_
 BOILER_CIRCUITS = frozenset({"bc1", "bc2", "ob", "ga12", "ga315"})
 PROGRAM_FAMILIES = ("program", "dhw_program", "circ_program")  # of the groups that are weekly programs
 MANAGER_CIRCUIT = "ka"  # the system manager
+# `VersionMajor` of the heating modules 23.05 and 72.03: one that answers it at the address of a room unit is no room unit,
+# and is not written there (contract of the definitions, "A client offers no write"; the metadata does not carry it). The
+# scan is no proof: ebusd may file that of the module under the address of a real room unit.
+MODULE_VERSIONS = frozenset({323, 372})
+VERSION = "VersionMajor"
 MANAGER_MAKER = "Kromschroeder"  # as ebusd names it in the scan of the device
 CLOCK_KEY = "broadcast/Datetime"
 CLOCK_REGISTER = "fe:0700"  # key of the clock broadcast in the write guard
@@ -91,11 +97,14 @@ LOSSES_AT_MOST = 3  # times ebusd may stop answering at the same setting, progra
 # times in a row a setting or weekly program the bus fails to read is asked for before the next hourly pass, and a fault
 # memory with an entry not answered before it is taken without it
 REFUSALS_AT_MOST = 3
+# seconds after a write before what it may have changed besides its setting is read: the write tests of 2026-12-27 read it
+# 10 s after the write; how much sooner a device has moved it is not on record
+FOLLOW_AFTER = 10.0
 # errors of a write that say for sure that nothing went out. `no signal` does not: ebusd tries again by itself, and may
 # have sent the first time
 _NOT_SENT = (EbusdNotFound, EbusdInvalidArgument, CommandRefused, EbusdLate)
 # errors that are an answer, not a failure of the bus: asking again at once changes nothing
-_ANSWERS = (EbusdNoData, EbusdNotFound, EbusdInvalidArgument, EbusdInvalidValue, CommandRefused)
+_ANSWERS = (EbusdNoData, EbusdNotFound, EbusdOtherFields, EbusdInvalidArgument, EbusdInvalidValue, CommandRefused)
 # requests in a row of the installation report without an answer of ebusd, or without a signal, after which it is given up
 REPORT_LOSSES_AT_MOST = 5
 STALL_AFTER = 300.0  # seconds without any reading activity after which the reading loop counts as stalled
@@ -205,6 +214,13 @@ class WeishauptEngine:
         self.install_hidden: list[str] = []
         self.hypotheses_listed: list[str] = []
 
+        # messages ebusd has with other fields than the metadata -> the difference (`comparison`): not read, not described
+        self.mismatched: dict[str, str] = {}
+        self._to_compare: set[str] = set()  # circuits to compare at the next look at the devices
+        self._compared_at = 0.0  # when all of them were last to be compared (monotonic)
+        # message -> number of values of an answer, not that of its fields, found to be in order all the same (`_in_order`)
+        self._sizes: dict[str, int] = {}
+
         self._heard: dict[str, _Heard] = {}  # passive message -> when ebusd last received it
         self._heard_taken = 0.0  # when ebusd was last asked for that (monotonic)
         self._starting_since: dict[str, float] = {}  # what `_starting` holds back, and since when
@@ -223,6 +239,8 @@ class WeishauptEngine:
         # messages of which the device may hold another value than ebusd's memory: read from the device, whatever ebusd
         # holds, until it has answered (`_read_guarded`)
         self._stale: set[str] = set()
+        # settings a write may have changed besides its own -> when they are due to be read (monotonic, `take_followers`)
+        self._followers: dict[str, float] = {}
         # setting, weekly program or `<circuit>/faults` -> how often `_read_again` was asked for it, or `refresh` read a
         # part of it: another number after a read than before says that a write or a refresh came during the read
         self._written: Counter[str] = Counter()
@@ -413,6 +431,8 @@ class WeishauptEngine:
     async def _load_definitions(self) -> None:
         """Take the write definitions ebusd loaded for the present circuits, then probe the checksum if unknown."""
         await self._take_modules()
+        self._to_compare, self._compared_at = set(self.present_circuits), self._monotonic()
+        await self._compare(self.present_circuits)
         loaded: dict[str, list[Any]] = {}
         for circuit in self.present_circuits:
             try:
@@ -441,6 +461,74 @@ class WeishauptEngine:
         if self.checksum_capability == "unknown":
             self.checksum_capability = await discovery.probe_checksum(self.client, self.specs, self.placeholders)
 
+    async def _compare(self, circuits: Iterable[str]) -> None:
+        """Compare what ebusd reads of these circuits with the metadata, and take out the values of the messages that
+        differ (`mismatched`). A circuit ebusd lists nothing of keeps what was found before, and is looked at again."""
+        found, compared = await comparison.compare(self.client, self.model, list(circuits))
+        self._to_compare -= compared
+        self._sizes = {key: n for key, n in self._sizes.items() if key.split("/", 1)[0] not in compared}
+        before, self.mismatched = self.mismatched, found | {
+            key: why for key, why in self.mismatched.items()
+            if key.split("/", 1)[0] not in compared and key in self.model.messages}
+        new, over = self.mismatched.keys() - before.keys(), before.keys() - self.mismatched.keys()
+        if new:
+            _LOGGER.warning(
+                "ebusd has other fields than the metadata of the definitions %s for %d messages: not read, their values "
+                "would be taken for others. Give ebusd and the bridge the same release of the definitions. %s",
+                self.model.version, len(new), "; ".join(f"{key}: {self.mismatched[key]}" for key in sorted(new)))
+        if over:
+            _LOGGER.info("ebusd has the fields of the metadata again, read again: %s", ", ".join(sorted(over)))
+        for key in new:
+            circuit, name = key.split("/", 1)
+            state = self.states.get(circuit, {})
+            if name in state:
+                del state[name]
+                for about in ("_phase_fault", "_silent"):
+                    if name in state.get(about, {}):
+                        state[about] = {k: v for k, v in state[about].items() if k != name}
+                self._unreported.add(circuit)
+        for circuit, prog_id in self.programs_left_out():
+            self.programs_state.get(circuit, {}).pop(prog_id, None)
+            self._unreported.discard(f"{circuit}/{prog_id}")
+        for message in [self.model.messages[key] for key in over if key in self.model.messages]:
+            if message.kind == "program_slot":
+                self.unread.add(f"{message.circuit}/{message.group}")
+            elif message.family in ("fault_history", "fault_counter"):
+                self.unread.add(f"{message.circuit}/faults")
+            elif self._is_setting(message):
+                self.unread.add(message.key)
+
+    def programs_left_out(self) -> list[tuple[str, str]]:
+        """`(circuit, program)` of the weekly programs with a slot of `mismatched`: not read, not described."""
+        return [(circuit, prog_id) for circuit, groups in self._groups_by_circuit.items()
+                for prog_id, group in groups.items() if not self.mismatched.keys().isdisjoint(group.members)]
+
+    async def _in_order(self, msg: Message, raw: tuple[str, ...]) -> tuple[str, ...]:
+        """`raw`, the values ebusd gave for `msg`, once sure that they are in the order of its fields. Another number of
+        values than fields may be an ebusd that restarted unnoticed with other definitions: they are compared at once."""
+        if len(raw) == len(msg.fields) or self._sizes.get(msg.key) == len(raw):
+            return raw
+        self._to_compare.add(msg.circuit)
+        try:
+            await self._compare([msg.circuit])
+        except EbusdConnectionError:
+            self.ebusd_reachable = False
+            raise
+        self._refuse_mismatched(msg.key)
+        if msg.circuit not in self._to_compare:  # it was compared: not asked for again while the number stays
+            self._sizes[msg.key] = len(raw)
+        return raw
+
+    async def _read_for_write(self, circuit: str, name: str) -> tuple[str, ...]:
+        """A read from the device before or after a write, its values in the order of the metadata (`_in_order`)."""
+        raw = await self.client.read_from_bus(circuit, name)
+        msg = self.model.messages.get(f"{circuit}/{name}")
+        return raw if msg is None else await self._in_order(msg, raw)
+
+    def _refuse_mismatched(self, key: str) -> None:
+        if key in self.mismatched:
+            raise EbusdOtherFields(f"ebusd has other fields than the metadata: {self.mismatched[key]}")
+
     def _hypotheses_here(self) -> list[Hypothesis]:
         present = set(self.present_circuits)
         return [h for h in self.model.hypotheses.values() if h.circuit in present]
@@ -461,11 +549,12 @@ class WeishauptEngine:
         if not self.ebusd_reachable:
             _LOGGER.info("ebusd answers again")
             self._no_file_since = {}  # it may have restarted, and scan anew
+            self._to_compare = set(self.present_circuits)  # or run other definitions
         self.ebusd_reachable = True
         self.signal_lost = False  # `info` says whether there is one now
         try:
             await self._take_circuits()
-            self._correct_stored_only()
+            self._correct_programs()
             new_circuits = list(self._new_circuits)
             if new_circuits:
                 await self._load_definitions()
@@ -473,6 +562,12 @@ class WeishauptEngine:
                 _LOGGER.info("Discovered new circuits: %s (total %s)", new_circuits, self.present_circuits)
             elif self.checksum_capability == "unknown":
                 self.checksum_capability = await discovery.probe_checksum(self.client, self.specs, self.placeholders)
+            if self._monotonic() - self._compared_at >= self.config.poll_program_interval:
+                # a restart of ebusd the bridge did not notice, with other names for as many values
+                self._to_compare, self._compared_at = set(self.present_circuits), self._monotonic()
+            to_compare = self._to_compare | {key.split("/", 1)[0] for key in self.mismatched}
+            if to_compare and not new_circuits:
+                await self._compare(self._of_present(sorted(to_compare)))
         except EbusdConnectionError as err:
             _LOGGER.warning("ebusd does not answer: %s", err)
             self.ebusd_reachable = False
@@ -530,6 +625,8 @@ class WeishauptEngine:
             # circuits where a heating module answers at the room unit's address: the few messages it has only
             "module_circuits": list(self.module_circuits),
             "manager_status": self.manager_status,
+            # ebusd has other fields for them than the metadata (another release): not read
+            "mismatched_messages": sorted(self.mismatched),
             # the hypotheses of the definitions (4.0.0 and later): read and published marked experimental only when
             # on; `listed`: those ebusd holds (granted NOT_YET_CONFIRMED) on the devices of this bus
             "experimental_reads": {
@@ -559,10 +656,12 @@ class WeishauptEngine:
         whole document of the definitions 3.3.0 (958 messages) is over 2 MB, the default packet limit of a Mosquitto
         2.1 broker, which closes the connection of a client that sends more. `alternates` (definitions 4.1.0: second
         paths to established values, at the ebusd level `service` the bridge is not given) is left out too: the bridge
-        reads none of them. Every other part is the document's."""
+        reads none of them. So are the messages of `mismatched`, with the groups that need them. Every other part is the
+        document's."""
         present = set(self.present_circuits)
-        unlisted = self.unlisted_hypotheses() | self.without_their_device()
+        unlisted = self.unlisted_hypotheses() | self.without_their_device() | self.mismatched.keys()
         messages: dict[str, Any] = {}
+        no_unit = self.not_room_units()
         for key, msg in self.raw_metadata.get("messages", {}).items():
             if msg.get("circuit") not in present or key in unlisted:
                 continue
@@ -571,13 +670,21 @@ class WeishauptEngine:
                 entry["mqtt_level"] = "readonly"
                 entry["experimental"] = True
             else:
-                spec = self.specs.get(key)
+                spec = self.specs.get(key) if msg.get("circuit") not in no_unit else None
                 entry["mqtt_level"] = ("installer" if spec.installer else "user") if spec is not None else "readonly"
+                if spec is not None and spec.note:
+                    entry["write_note"] = dict(spec.note)
             messages[key] = entry
         meta = {key: value for key, value in self.raw_metadata.items() if key != "alternates"}
         meta["messages"] = messages
         if isinstance(self.raw_metadata.get("groups"), list):
             meta["groups"] = [group for group in self.raw_metadata["groups"] if group.get("circuit") in present]
+            if self.mismatched:
+                programs = {f"{circuit}/{prog_id}" for circuit, prog_id in self.programs_left_out()}
+                members = {id(group): [key for key in group["members"] if key not in self.mismatched]
+                           for group in meta["groups"]}
+                meta["groups"] = [{**group, "members": members[id(group)]} for group in meta["groups"]
+                                  if members[id(group)] and f"{group['circuit']}/{group['id']}" not in programs]
         return meta
 
     def unlisted_hypotheses(self) -> set[str]:
@@ -592,11 +699,36 @@ class WeishauptEngine:
         slaves = {a.address for a in self.info.addresses.values() if a.role == "slave"} if self.info else set()
         return {key for key, address in NEEDS_DEVICE_AT.items() if address not in slaves}
 
+    def not_room_units(self) -> set[str]:
+        """The circuits of room units where a heating module answers, by the version register of the device itself
+        (`MODULE_VERSIONS`). One not read yet, or not answered, says nothing: the circuit is taken for a room unit."""
+        return {circuit for circuit in self._room_units
+                if self.states.get(circuit, {}).get(VERSION) in MODULE_VERSIONS}
+
+    async def _refuse_module(self, circuit: str) -> None:
+        """Refuse a write to a room unit that is a heating module. Its version is read now if it was not before."""
+        msg = self.model.messages.get(f"{circuit}/{VERSION}")
+        if circuit in self._room_units and msg is not None and VERSION not in self.states.get(circuit, {}):
+            try:
+                raw = await self._read_for_write(circuit, VERSION)
+            except EbusdConnectionError:
+                raise
+            except EbusdError as err:
+                _LOGGER.debug("%s not read before a write: %s", msg.key, err)
+            else:
+                valid, decoded = decode_message(msg, raw)
+                if valid and decoded is not None:
+                    self.states.setdefault(circuit, {})
+                    self._take_value(msg, raw, decoded)
+                    self._unreported.add(circuit)
+        if circuit in self.not_room_units():
+            raise WriteRefused("no_room_unit", circuit=circuit, version=self.states[circuit][VERSION])
+
     def _can_send(self, circuit: str) -> bool:
         """Whether a register write of this circuit can go out on this installation at all (`_telegram_for`): not
-        to the boiler automats, and only through an ebusd that computes the run-time checksum, or a stock one the
-        configuration allows."""
-        if circuit in self.boiler_circuits:
+        to the boiler automats or a heating module in place of a room unit, and only through an ebusd that computes the
+        run-time checksum, or a stock one the configuration allows."""
+        if circuit in self.boiler_circuits or circuit in self.not_room_units():
             return False
         if self.checksum_capability == "present":
             return True
@@ -613,13 +745,14 @@ class WeishauptEngine:
             and not (spec.ebusd_source is None and self.own_address and self.own_address != "31")
         }
         programs = {key: program for key, program in self.programs.items() if self._can_send(program.circuit)}
+        left_out = self.unlisted_hypotheses() | self.without_their_device() | self.mismatched.keys()
         return descriptor.build(
             self.model,
             self.raw_metadata,
             self.config,
             circuits=self.present_circuits,
             manager_status=self.manager_status,
-            left_out=self.unlisted_hypotheses() | self.without_their_device(),
+            left_out=left_out,
             specs=specs,
             programs=programs,
             max_per_hour=self.guard.max_per_hour,
@@ -668,6 +801,29 @@ class WeishauptEngine:
         self.unread.add(key)
         self._stale.update(messages)
         self._written[key] += 1
+
+    def _may_follow(self, spec: WriteSpec) -> list[str]:
+        """The settings a write of `spec` may have changed besides it. Those of present devices that answer from its store
+        (`shared_with`). For a choice, also every other setting of the device, and those of the other device that are one
+        value with them, whichever of the two keeps it: a mode or a type can move values of its own accord, and the
+        metadata does not say which (seen: the holiday years after Standby and back, the slope of the heating curve and the
+        maximum flow temperature after another circuit type and back). They are read, nothing is taken for granted."""
+        moved = {spec.key}
+        if spec.values is not None:
+            settings = [m for m in self._messages_by_circuit.get(spec.circuit, ()) if m.kind == "setting"]
+            moved |= {m.key for m in settings} | {m.shared_with for m in settings if m.shared_with}
+        return [m.key for circuit in self.present_circuits for m in self._messages_by_circuit.get(circuit, ())
+                if m.key != spec.key and (m.key in moved or m.shared_with in moved) and m.kind == "setting"
+                and self._is_setting(m) and not m.experimental and m.key not in self.mismatched]
+
+    def take_followers(self) -> None:
+        """Put what earlier writes may have changed, once it is due, with what is to be read from the device. Read at once,
+        the old value would be taken, and stay until the next hourly pass."""
+        now = self._monotonic()
+        for key in [key for key, due in self._followers.items() if due <= now]:
+            del self._followers[key]
+            if key in self.model.messages:  # not one a room unit had and the module in its place has not
+                self._read_again(key, key)
 
     def _lost_at(self, key: str) -> None:
         """ebusd stopped answering at this one of `unread`. Tried again and again, a read it never answers in time, or
@@ -778,14 +934,15 @@ class WeishauptEngine:
         """`read(circuit, name)` of `msg` by its name; when ebusd does not know that name (it runs older definitions
         than the metadata), where the message was read before (`Model.fallbacks`: its former name, or the broadcast
         it was decoded as). The values are taken by position under the names of the metadata. The reading loop
-        and `refresh` read alike."""
+        and `refresh` read alike. EbusdOtherFields for a message of `mismatched`."""
+        self._refuse_mismatched(msg.key)
         try:
-            return await read(msg.circuit, msg.name)
+            return await self._in_order(msg, await read(msg.circuit, msg.name))
         except EbusdNotFound:
             for key in self.model.fallbacks(msg):
                 circuit, name = key.split("/", 1)
                 try:
-                    return await read(circuit, name)
+                    return await self._in_order(msg, await read(circuit, name))
                 except EbusdNotFound:
                     continue
             raise
@@ -934,6 +1091,8 @@ class WeishauptEngine:
         if msg.name not in state or state[msg.name] != decoded:  # a first `null` counts
             state[msg.name] = decoded
             changed = True
+            if msg.name == VERSION and msg.circuit in self._room_units:
+                self._correct_programs()
         return changed
 
     async def poll_messages(self, poll_classes: tuple[str, ...], circuits: list[str] | None = None, *,
@@ -988,6 +1147,8 @@ class WeishauptEngine:
             if unit is not None and "cyclic" in poll_classes and not self._unit_held(circuit, unit):
                 for name, decoded in unit.items():
                     if f"{circuit}/{name}" not in self.model.messages:  # a module was found meanwhile in its place
+                        continue
+                    if f"{circuit}/{name}" in self.mismatched:  # found so after it was read
                         continue
                     if name not in circuit_state or circuit_state[name] != decoded:
                         circuit_state[name] = decoded
@@ -1072,10 +1233,12 @@ class WeishauptEngine:
             return False
         if prog_id not in self._groups_by_circuit.get(circuit, {}):  # a module was found meanwhile in place of the unit
             return False
+        if (circuit, prog_id) in self.programs_left_out():  # found so while it was read
+            return False
         payload = {
             "circuit": circuit,
             "program": prog_id,
-            "writable": prog_key in self.programs and shared_with is None,
+            "writable": self._program_writable(circuit, prog_id, shared_with),
             "shared_with": shared_with,
             "stored_only": self.stored_only(group),
             "days": days_map,
@@ -1106,17 +1269,23 @@ class WeishauptEngine:
         own. Without one, the unit may handle the hot water itself."""
         return group.stored_only and self.system_manager
 
-    def _correct_stored_only(self) -> None:
-        """`stored_only` of the programs already read, when a system manager is found after them. They are then published
-        with what is left to report."""
+    def _program_writable(self, circuit: str, prog_id: str, shared_with: str | None) -> bool:
+        """`writable` of a weekly program: ebusd holds its write lines, no other device keeps it, and no heating module
+        answers in place of the room unit."""
+        return f"{circuit}/{prog_id}" in self.programs and shared_with is None and circuit not in self.not_room_units()
+
+    def _correct_programs(self) -> None:
+        """`stored_only` and `writable` of the programs already read, when a system manager, or the version of a device at
+        the address of a room unit, is found after them. They are then published with what is left to report."""
         for circuit, programs in self.programs_state.items():
             for prog_id, payload in programs.items():
                 group = self._groups_by_circuit.get(circuit, {}).get(prog_id)
                 if group is None:  # read while a module was found in place of the room unit (`_take_modules`)
                     continue
-                stored_only = self.stored_only(group)
-                if payload["stored_only"] != stored_only:
-                    payload.update({"stored_only": stored_only, "_updated": _now_iso()})
+                now = {"stored_only": self.stored_only(group),
+                       "writable": self._program_writable(circuit, prog_id, payload["shared_with"])}
+                if any(payload[key] != value for key, value in now.items()):
+                    payload.update({**now, "_updated": _now_iso()})
                     self._unreported.add(f"{circuit}/{prog_id}")
 
     async def poll_programs(self, circuits: list[str] | None = None, *, unread: bool = False) -> list[tuple[str, str]]:
@@ -1126,6 +1295,9 @@ class WeishauptEngine:
         for circuit in self._of_present(circuits):
             for prog_id, group in self._groups_by_circuit.get(circuit, {}).items():
                 key = f"{circuit}/{prog_id}"
+                if (circuit, prog_id) in self.programs_left_out():
+                    self._answered(key)
+                    continue
                 if not unread or key in self.unread:
                     try:
                         if await self._poll_single_program(circuit, prog_id, group):
@@ -1182,7 +1354,7 @@ class WeishauptEngine:
                     self._stale.update(entry.key for entry in entries)
             except (EbusdConnectionError, EbusdNoSignal, EbusdNotLoaded):
                 raise
-            except (EbusdNoData, EbusdNotFound):
+            except (EbusdNoData, EbusdNotFound, EbusdOtherFields):
                 continue
             except EbusdError as err:
                 _LOGGER.debug("Read %s failed: %s", msg.key, err)
@@ -1191,6 +1363,8 @@ class WeishauptEngine:
                     raw_map[msg.key] = self._fault_reads[msg.key]
         if self._written[f"{circuit}/faults"] != refreshed:  # an entry read before may be the former one
             return await self._poll_circuit_faults(circuit)
+        if self.mismatched.keys() >= {entry.key for entry in entries}:  # nothing of the memory is read: it is not empty
+            return False
         if refused is None:
             self._refusals.pop(circuit, None)
         else:
@@ -1240,40 +1414,67 @@ class WeishauptEngine:
 
     @staticmethod
     def _choices(spec: WriteSpec) -> dict[str, Any]:
-        """What a setting takes, for a result: `values`, the ebusd names of its value list in the order of their raw
-        values (`ConstantFlow`, `Outside`… from the definitions 3.0.0), or `min` and `max` for a number."""
+        """What a setting takes, for a result: `values`, the ebusd names it may be given in the order of their raw
+        values (`ConstantFlow`, `Outside`… from the definitions 3.0.0), or `min` and `max` for a number or a time."""
         if spec.values is not None:
             return {"values": [spec.values[raw] for raw in sorted(spec.values)]}
+        if spec.is_time:
+            return {"min": time_text(int(spec.minimum)), "max": time_text(int(spec.maximum))}
         return {"min": spec.minimum, "max": spec.maximum}
 
     def _resolve_requested_value(self, spec: WriteSpec, value: Any) -> float:
-        """Normalize a JSON value (number or value-list name) into the float expected by `WriteSpec`."""
+        """Normalize a JSON value (number, value-list name or time) into the float expected by `WriteSpec`."""
         # NaN, Infinity (which json.loads takes) and a whole number too large for a float are no value of any
         # setting: refused before anything else
         if isinstance(value, (int, float)) and not isinstance(value, bool) and not _finite(value):
-            ends = self._ends(spec) if spec.values is not None else {"minimum": spec.minimum, "maximum": spec.maximum}
+            ends = self._ends(spec) if spec.values is not None or spec.is_time else {
+                "minimum": spec.minimum, "maximum": spec.maximum}
             raise WriteRefused("out_of_range", value=_echo(value), **ends)
+        if spec.is_time:
+            return self._requested_time(spec, value)
         if spec.values is not None:
             if isinstance(value, bool):
                 target_name = "on" if value else "off"
                 for raw, name in spec.values.items():
                     if name.lower() == target_name:
                         return float(raw)
+                self._refuse_read_only_entry(spec, target_name)
                 raise WriteRefused("out_of_range", value=value, **self._ends(spec))
             if isinstance(value, str):
                 for raw, name in spec.values.items():
                     if name == value or name.lower() == value.lower():
                         return float(raw)
+                self._refuse_read_only_entry(spec, value)
                 raise WriteRefused("invalid_payload",
                                    reason=f"unknown value {value!r} for {spec.name}, one of {self._names(spec)}")
             # the raw value of an entry is still taken (a client of the definitions 2.x wrote ControlVariation so)
             if isinstance(value, (int, float)) and value == int(value) and int(value) in spec.values:
                 return float(int(value))
+            self._refuse_read_only_entry(spec, value)
             raise WriteRefused("out_of_range", value=value, **self._ends(spec))
 
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise WriteRefused("invalid_payload", reason=f"expected number for {spec.name}, got {value!r}")
         return float(value)
+
+    def _requested_time(self, spec: WriteSpec, value: Any) -> float:
+        """The quarters of an hour of a requested time, "HH:MM" from 00:00 to 23:45."""
+        time = hours_minutes(value) if isinstance(value, str) else None
+        if time is None:
+            raise WriteRefused("invalid_payload", reason=f'expected a time "HH:MM" for {spec.name}, got {value!r}')
+        if time[0] > 23:
+            raise WriteRefused("out_of_range", value=value, **self._ends(spec))
+        quarter = quarters(*time)
+        if quarter is None:
+            raise WriteRefused("invalid_step", value=value, step="15 minutes", minimum=time_text(int(spec.minimum)))
+        return float(quarter)
+
+    def _refuse_read_only_entry(self, spec: WriteSpec, value: str | float) -> None:
+        """Refuse an entry, by name or raw value, that a read may give and that may not be written."""
+        for raw, name in (spec.read_values or {}).items():
+            if name.lower() == value.lower() if isinstance(value, str) else raw == value:
+                raise WriteRefused("not_writable", setting=spec.key,
+                                   reason=f"the value {name} is only read, one of {self._names(spec)} can be written")
 
     @staticmethod
     def _names(spec: WriteSpec) -> str:
@@ -1282,7 +1483,10 @@ class WeishauptEngine:
 
     @staticmethod
     def _ends(spec: WriteSpec) -> dict[str, str]:
-        """The first and the last entry of a value list, by name, for the text of `out_of_range`."""
+        """The first and the last entry that may be written, by name, or the first and the last time, for the text of
+        `out_of_range`."""
+        if spec.is_time:
+            return {"minimum": time_text(int(spec.minimum)), "maximum": time_text(int(spec.maximum))}
         if not spec.values:
             return {}
         raws = sorted(spec.values)
@@ -1301,21 +1505,25 @@ class WeishauptEngine:
         raise WriteRefused("capability_unknown", reason="probe did not succeed")
 
     def _display_value(self, spec: WriteSpec, raw: int) -> Any:
-        if spec.values is not None:
-            return spec.values.get(raw, raw)
+        if spec.names is not None:
+            return spec.names.get(raw, raw)
+        if spec.is_time:
+            return time_text(raw)
         val = spec.value_of(raw)
         return int(val) if spec.decimals == 0 else round(val, spec.decimals)
 
-    async def _read_linked_bound(self, other: WriteSpec) -> float:
+    async def _read_linked_bound(self, other: LinkedSetting) -> float:
         """Read a sibling setting from the bus and return its current value, or raise WriteRefused('linked_unknown')."""
-        try:
-            other_vals = await self.client.read_from_bus(other.circuit, other.name)
-            other_raw = other.raw_of_values(other_vals)
-        except EbusdError:
-            other_raw = None
-        if other_raw is None:
+        if other.key in self.mismatched:
             raise WriteRefused("linked_unknown", other=other.key)
-        return other.value_of(other_raw)
+        try:
+            other_vals = await self._read_for_write(other.circuit, other.name)
+        except EbusdError:
+            other_vals = ()
+        bound = other.value(other_vals)
+        if bound is None:
+            raise WriteRefused("linked_unknown", other=other.key)
+        return bound
 
     def _validate_setting_request(
         self,
@@ -1337,6 +1545,9 @@ class WeishauptEngine:
         spec = self.specs.get(key)
         if spec is None or circuit in self.boiler_circuits:
             return {**base, "status": "refused", "reason": "read_only"}
+        if key in self.mismatched:  # what it holds before and after the write could not be read
+            return {**base, "status": "refused", "reason": "read_only",
+                    "detail": f"ebusd has other fields than the metadata: {self.mismatched[key]}"}
 
         is_installer = spec.installer
         if is_installer and topic_level != "installer":
@@ -1359,6 +1570,7 @@ class WeishauptEngine:
                 "current": self.states.get(circuit, {}).get(name),
                 **self._choices(spec),
                 "unit": spec.unit,
+                **({"note": dict(spec.note)} if spec.note else {}),
             }
 
         if spec.ebusd_source is None and self.own_address and self.own_address != "31":
@@ -1370,7 +1582,7 @@ class WeishauptEngine:
     ) -> tuple[int, Any, float, float, bool]:
         """Read current value of `spec` and any linked bounds from the bus."""
         try:
-            before_vals = await self.client.read_from_bus(spec.circuit, spec.name)
+            before_vals = await self._read_for_write(spec.circuit, spec.name)
         except EbusdError as err:
             raise WriteRefused("read_failed", setting=spec.key, reason=str(err)) from err
         before_raw = spec.raw_of_values(before_vals)
@@ -1380,7 +1592,7 @@ class WeishauptEngine:
 
         low_bound, high_bound = spec.minimum, spec.maximum
         linked_used = False
-        must_stay_above, must_stay_below = linked(spec, self.specs)
+        must_stay_above, must_stay_below = linked(spec, self.model)
         if must_stay_above is not None:
             low_bound = max(low_bound, await self._read_linked_bound(must_stay_above))
             linked_used = True
@@ -1431,6 +1643,8 @@ class WeishauptEngine:
             base["requested_as"] = asked
 
         try:
+            if key in self.specs and self.guard.writes_enabled:
+                await self._refuse_module(circuit)
             validated = self._validate_setting_request(
                 circuit, name, requested, topic_level=topic_level, confirm=confirm, base=base
             )
@@ -1453,13 +1667,13 @@ class WeishauptEngine:
                 is_installer=spec.installer,
                 linked=linked_used,
             )
-            confirmed = False
+            confirmed, sent = False, True
             try:
                 await self._counted(spec.register_id,
                                     self.client.write_register(circuit, telegram, spec.ebusd_source))
 
                 try:
-                    after_vals = await self.client.read_from_bus(circuit, name)
+                    after_vals = await self._read_for_write(circuit, name)
                     after_raw = spec.raw_of_values(after_vals)
                 except EbusdError as err:
                     return {
@@ -1478,9 +1692,15 @@ class WeishauptEngine:
                     confirmed = True
                 else:
                     status = "not_taken"
+            except _NOT_SENT:
+                sent = False
+                raise
             finally:  # also when the command is cut short: the MQTT connection was lost meanwhile
                 if not confirmed:
                     self._read_again(spec.key, spec.key)
+                if sent:
+                    due = self._monotonic() + FOLLOW_AFTER
+                    self._followers.update(dict.fromkeys(self._may_follow(spec), due))
             return {
                 **base,
                 "source": spec.source,
@@ -1530,7 +1750,7 @@ class WeishauptEngine:
             for slot_key, target_raw in zip(prog.slots[day_num], target_raws):
                 slot_spec = self.slot_specs[slot_key]
                 try:
-                    cur_vals = await self.client.read_from_bus(circuit, slot_spec.name)
+                    cur_vals = await self._read_for_write(circuit, slot_spec.name)
                 except EbusdError as err:
                     raise WriteRefused("read_failed", setting=slot_spec.key, reason=str(err)) from err
                 if slot_spec.raw_of_values(cur_vals) == target_raw:
@@ -1558,7 +1778,7 @@ class WeishauptEngine:
         }
 
         prog = self.programs.get(prog_key)
-        if prog is None:
+        if prog is None or (circuit, program_id) in self.programs_left_out():
             existing = self.programs_state.get(circuit, {}).get(program_id)
             if existing and existing.get("shared_with"):
                 return {**base, "status": "refused", "reason": "shared_with", "detail": f"stored on {existing['shared_with']}"}
@@ -1567,6 +1787,7 @@ class WeishauptEngine:
         try:
             self.guard.check_level(is_installer=False)
             parsed_days = self._parse_program_days(days_payload)
+            await self._refuse_module(circuit)
             to_write, unchanged_count = await self._diff_program_slots(circuit, prog, parsed_days)
             if not to_write:
                 return {**base, "status": "unchanged", "slots_written": 0, "slots_unchanged": unchanged_count}
@@ -1583,7 +1804,7 @@ class WeishauptEngine:
                     unsure = slot_spec.key
                     await self._counted(slot_spec.register_id,
                                         self.client.write_register(circuit, telegram, slot_spec.ebusd_source))
-                    after_vals = await self.client.read_from_bus(circuit, slot_spec.name)
+                    after_vals = await self._read_for_write(circuit, slot_spec.name)
                     if slot_spec.raw_of_values(after_vals) != target_raw:
                         return {
                             **base,
@@ -1679,7 +1900,8 @@ class WeishauptEngine:
             circuit, msg_name = msg.circuit, msg.name
             part = None
             if msg.kind == "program_slot":
-                if msg.group not in self._groups_by_circuit.get(circuit, {}):
+                if msg.group not in self._groups_by_circuit.get(circuit, {}) \
+                        or (circuit, msg.group) in self.programs_left_out():
                     not_refreshed.append({"item": item, "reason": "read_failed",
                                           "detail": "a slot of a weekly program that is not published"})
                     continue

@@ -41,7 +41,9 @@ METADATA_FILE = Path(__file__).parent / "metadata.json"
 # panel's installer level, `level` "NOT_YET_CONFIRMED" on every line of a hypothesis, see `HYPOTHESIS_LEVEL`), moves
 # the holiday dates and level to comfort and the manager's hot-water setpoint to regulation, and ships the
 # hypotheses on the stable release. Schema 1 still: the keys are new, nothing is renamed.
-ACCEPTED_DEFINITIONS = (0, 6), (5, 0)  # first version accepted, first version no longer accepted
+# 5.0 renames fields (`renamed_from`) and gives `HcMode` one more, in the middle: what ebusd reads is compared with the
+# metadata (`comparison`), and a message whose values would be taken for others is not read.
+ACCEPTED_DEFINITIONS = (0, 6), (6, 0)  # first version accepted, first version no longer accepted
 # A broadcast message that the definitions decode as a message of a device on an installation where that device is
 # there: ebusd then fills the device's message and leaves the broadcast one empty. Not a rename (`renamed_from`
 # cannot say it: the broadcast message is still the one of a boiler without a system manager), so it is held here.
@@ -147,6 +149,9 @@ class WriteConditions:
     # whether the write is an installer write (installer switch, `installer/set` topic, confirmation): from
     # `level` when the document carries write levels (4.0.0 and later), from `risk` "regulation" before
     installer: bool = False
+    # the entries of the field's value list that may be written (raw value -> ebusd name), when they are fewer than
+    # those a read may show (definitions 4.9.0 and later). None: every entry of the field
+    values: dict[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -473,7 +478,7 @@ def _message(key: str, data: dict[str, Any], write_levels: bool = False) -> Mess
         write["source"], bool(write.get("runtime_checksum")), write["risk"], write.get("proof", ""),
         tuple(write.get("open", ())), write.get("min"), write.get("max"), write.get("step"), write.get("range_source"),
         write.get("below"), write.get("above"), level,
-        level == INSTALL_LEVEL if write_levels else write["risk"] == "regulation")
+        level == INSTALL_LEVEL if write_levels else write["risk"] == "regulation", write.get("values"))
     # a hypothesis is read with the settings, whatever its class: once an hour, from ebusd's cache in between
     poll = "on_demand" if hypothesis is not None else data.get("poll")
     return Message(key, data["circuit"], data["name"], data["address"], data["device"], data["menu"], data["kind"],

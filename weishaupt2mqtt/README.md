@@ -10,7 +10,7 @@ One container holds everything:
 - **ebusd** (the build [aghulas/ebusd v26.1-weishaupt.2](https://github.com/aghulas/ebusd/releases/tag/v26.1-weishaupt.2)),
   bound to the loopback interface of the container: no ebusd port is published, ebusd's own MQTT
   is off;
-- the **Weishaupt definitions** [weishaupt-1.3.1](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-1.3.1)
+- the **Weishaupt definitions** [weishaupt-4.9.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-4.9.0)
   and their metadata (labels, ranges, write conditions);
 - the **bridge** itself (Python), with the write guards.
 
@@ -140,8 +140,13 @@ later; the install must be the editable one, `-e`, for the bridge to find its me
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate && pip install -e .
-EBUSD_HOST=<ebusd-address> MQTT_HOST=<broker-address> python3 -m weishaupt2mqtt
+EBUSD_HOST=<ebusd-address> MQTT_HOST=<broker-address> \
+  WEISHAUPT_METADATA_PATH=<path>/weishaupt-metadata-<version>.json python3 -m weishaupt2mqtt
 ```
+
+`weishaupt-metadata-<version>.json` is a file of the release of the definitions that ebusd has loaded: take the same version.
+Without `WEISHAUPT_METADATA_PATH` the bridge takes `data/metadata.json` of this repository, which is that of the definitions
+1.3.1: with it, what later definitions added is neither read nor written.
 
 ## First start
 
@@ -312,8 +317,8 @@ Nothing is written unless a command arrives on a `set` topic **and** the matchin
 
 | Level | Settings | Topic | Needs |
 |---|---|---|---|
-| 1, user | room temperatures (normal, setback, frost protection), slope, summer/winter changeover, holiday settings, hot-water setpoint of the room units (46 settings with the definitions 4.8.0), weekly programs | `weishaupt/<circuit>/set`, `weishaupt/<circuit>/program/<id>/set` | `writes_enabled` |
-| 2, installer | every other writable setting of the system manager, heating modules and room units (flow limits, control variation, legionella, cascade…: 41 settings) | `weishaupt/<circuit>/installer/set` | `writes_enabled` and `installer_writes_enabled`, and `"confirm": true` in the payload |
+| 1, user | room temperatures (normal, setback, frost protection), slope, summer/winter changeover, holiday settings, hot-water setpoints of the room units, operating mode of the heating circuits… (56 settings with the definitions 4.9.0), weekly programs | `weishaupt/<circuit>/set`, `weishaupt/<circuit>/program/<id>/set` | `writes_enabled` |
+| 2, installer | every other writable setting of the system manager, heating modules and room units (flow limits, control variation, legionella, cascade, circuit type, inputs and outputs…: 128 settings) | `weishaupt/<circuit>/installer/set` | `writes_enabled` and `installer_writes_enabled`, and `"confirm": true` in the payload |
 | boilers | `bc1` to `bc5`, `ob`, `ga12`, `ga315`, `ga306`, `ga216`, and the automats at places 2 to 5 (`ob_2`, `ga12_3`…) | none | read only, always |
 
 The field `"mqtt_level"` of each message in `bridge/metadata` says `user`, `installer` or
@@ -332,6 +337,33 @@ The names are `ConstantFlow`, `Outside`, `OutsideAndRoom` and `Room`; the raw va
 taken too. It changes how the circuit is regulated (constant flow, weather-compensated, with the
 room temperature): note the value first. A setting named by the name it had before a release
 renamed it (`HolidayStartThird`) is the setting of its name now; the result says `requested_as`.
+
+The definitions 4.9.0 make 97 more settings writable. Which ones, at which level and with which values is what the
+definitions say (`mqtt_level` and `write` of each message in `bridge/metadata`). To change them from Home Assistant, use the
+integration ha-weishaupt 2.17.0 or later; 2.16.0 and earlier only show them. Two kinds are new, from the bridge 0.7.0:
+
+- **A list that is only partly writable**, such as the operating mode of a circuit (`OperatingMode`, user level; that of the
+  system manager `ka`, which acts on every circuit, is at the installer level). It takes
+  only the entries the definitions allow (`write.values`). The others, `BoilerStandby` for example, are still shown when
+  the device holds them; asking for one is refused with `not_writable`.
+- **A time of day**, such as the start of the legionella protection (`LegionellaStartTime`, installer level): quarters of
+  an hour, `"00:00"` to `"23:45"`.
+
+```bash
+mosquitto_pub -h <broker-address> -q 1 -t weishaupt/fs1/set -m '{"OperatingMode": "HeatingProgram1"}'
+mosquitto_pub -h <broker-address> -q 1 -t weishaupt/ka/installer/set -m '{"LegionellaStartTime": "22:15", "confirm": true}'
+```
+
+**Before you set a room unit to `Standby`, note the years of its holiday dates** (`HolidayStartYear`, `HolidayEndYear`).
+After Standby and back they are 0. Write them again once the room unit is back in its mode, and check that they are read
+back. This was seen on room units with software 27.26; the day and the month were kept.
+
+**Read the `description` of a setting in `bridge/metadata` before you change it.** It says what else the write does. Another
+heating circuit type (`HeatingCircuitType`), for example, resets the slope and can change the maximum flow temperature: note
+both before, check both after. The function of an output (`OutputMFA1Function`…) must match what is connected to it.
+
+A setting that `fs2` shares with `fs1` is written on `fs1`; on `fs2` it is refused with `shared_with`, and `detail` says
+where it is kept.
 
 ### Switch writes on and off
 
@@ -371,7 +403,7 @@ is `SwitchOnRuntime` (`fs1`, `fs2`, `fs3`, installer level): since 2.0.0 it is i
 of 15 (`15` writes register value 1); until 1.6.0 it was the raw number, 0 to 10, in `min`. A value that is not a
 multiple of the step (3 or 50, say) is refused with `invalid_step` before anything is sent: ebusd itself would
 round it silently. The values published on `weishaupt/<circuit>/state` and in a result are whole numbers of
-minutes. The bridge accepts definitions 0.6.0 up to, not including, 5.0.0 (0.5.0; 0.2.0 to 0.4.7: up to 4.0.0; 0.1.12
+minutes. The bridge accepts definitions 0.6.0 up to, not including, 6.0.0 (0.5.0 to 0.6.9: up to 5.0.0; 0.2.0 to 0.4.7: up to 4.0.0; 0.1.12
 and earlier were made for up to 2.x). For another release than the default one, build the image with
 `--build-arg DEFS_VERSION=<version> --build-arg DEFS_SHA256=<sha256 of weishaupt-ebusd-config-<version>.tar.gz> --build-arg DEFS_METADATA_SHA256=<sha256 of weishaupt-metadata-<version>.json>`,
 the two SHA-256 taken from `sha256sums-<version>.txt` of that release (the image bundles the metadata of the
@@ -393,7 +425,7 @@ minimum at or below maximum); writes; reads back from the device. The result, on
 |---|---|
 | `ok` | written, and read back with the requested value |
 | `unchanged` | the device already held the value; nothing sent |
-| `confirmation_required` | installer-level setting without `"confirm": true`; nothing sent; the answer carries `current`, `min`, `max`, `unit` |
+| `confirmation_required` | installer-level setting without `"confirm": true`; nothing sent; the answer carries `current`, `min`, `max`, `unit` (`values` instead of `min` and `max` for a value list), and `note` where the definitions say what to know before the write |
 | `refused` | blocked before any write; `reason` and `detail` say why |
 | `not_taken` | sent and acknowledged, but the read-back shows another value |
 | `error` | ebusd or the bus failed |
@@ -403,7 +435,8 @@ Refusals you will meet: `writes_disabled`, `installer_writes_disabled`,
 user-level setting sent to `/installer/set`), `out_of_range`, `invalid_step`, `linked_bound`,
 `rate_limit`, `register_interval`, `read_only` (also the answer for a name the bridge does not
 know, and for any setting while the device was not found), `shared_with` (the value is kept by
-another device: write it there), `invalid_payload`.
+another device: write it there), `no_room_unit` (a heating module, `VersionMajor` 323 or 372, answers at the address of
+the room unit `fs1`, `fs2` or `fs3`: use the settings of `em2` or `em3`), `not_writable` (a value that is only read), `invalid_payload`.
 
 Results and the journal are **not retained**: a subscriber that connects later does not see them.
 Publish commands unretained (no `-r` with `mosquitto_pub`): from 0.4.1 a command the broker keeps
@@ -465,8 +498,8 @@ Watch the time shown on a room unit after the first use.
 ### The guards, in one place
 
 - Two switches, both off by default; the installer level needs both, and a `"confirm": true`.
-- Boiler automats are never written. Structural settings (circuit type, boiler sequence…) are
-  never written.
+- Boiler automats are never written. Nor is a setting the definitions give no write conditions (the order of the boilers
+  in the cascade, for example).
 - Range, step and linked bounds are checked against the device's present values.
 - Every write is read back from the device; `ok` means the device holds the value.
 - At most `max_writes_per_hour` writes in any hour (default 30), and at least 10 s between two
@@ -502,11 +535,12 @@ Watch the time shown on a room unit after the first use.
 
 ## Definitions 4.0: access levels and hypotheses
 
-The bridge 0.5.0 and later reads the definitions 0.6.0 up to, not including, 5.0.0. From 4.0.0 the definitions put ebusd
+The bridge 0.5.0 and later reads the definitions 0.6.0 up to, not including, 5.0.0 (from 0.7.0: 6.0.0). From 4.0.0
+the definitions put ebusd
 **access levels** on some lines, and ebusd neither lists nor writes nor reads a line whose level its client was not
 granted:
 
-- `install` on the write line of the settings the panel shows on its installer level (41 write lines: every
+- `install` on the write line of the settings the panel shows on its installer level (41 write lines with 4.0.0, 128 with 4.9.0; at first every
   setting of the system manager, the supply bounds of the modules and room units, and the boost, control variation,
   frost limit and switch-on runtime of the room units). The add-on's ebusd is started with `--accesslevel=install` always: the bridge's own
   installer switch (`installer_writes_enabled`) stays the gate. An external ebusd needs that option, or the bridge
@@ -527,7 +561,8 @@ granted:
 With an **external ebusd**, keep its definitions and the metadata of the bridge on the same release. The bridge writes a
 setting only when ebusd loaded the write line the metadata describes: until both match, those that differ are read only.
 4.8.0 changes the number type of 54 settings (setpoints, flow limits, holiday dates, most settings of the system
-manager), 4.7.1 that of 19 others (legionella, slope, setback temperature, holiday level, control variation).
+manager), 4.7.1 that of 19 others (legionella, slope, setback temperature, holiday level, control variation). With an ebusd
+still on 4.8.0, the 97 settings 4.9.0 adds are read only.
 
 ## Definitions 3.x
 
@@ -583,8 +618,9 @@ system manager) is read every minute; up to 0.6.0 it was never read.
 With 3.5.0 the heating modules' `HcMode` is read with its corrected layout: `supplyhcsettemp` in
 whole degrees and 1/256, `roomtemp` in whole degrees (-100, published as `null`, when the room unit
 has no sensor). The keys are the same; the values shift slightly. Run the bridge with the
-definitions it ships with: it takes the values in the order ebusd answers them and does not check
-that ebusd loaded the same release. 3.5.0 also adds two
+definitions it ships with: it takes the values in the order ebusd answers them. From 0.7.0 it compares the names of
+the fields, and leaves out a message that differs (`mismatched_messages` of `bridge/info`, and the log); this change of
+3.5.0 kept the names, so it does not show there. 3.5.0 also adds two
 read-only settings of the automat 03.15, `ga315/InstallerParameters2` (P20) and
 `InstallerParameters3` (P30).
 
@@ -599,7 +635,7 @@ automat's own warning and fault list (`wtc-ob-faults`): the descriptor's fault b
 carries its codes and labels in `catalogue`, as the history's `number` names them.
 
 3.9.0 adds 25 read-only settings the vendor tool reads on its screens (system manager, heating
-modules `em2` / `em3`, room units), none of them writable. It gives the room units' holiday years
+modules `em2` / `em3`, room units), none of them writable before the definitions 4.9.0, which open 20 of them. It gives the room units' holiday years
 `HolidayStartYear` and `HolidayEndYear` the range 0 to 99 (the year on two digits, 0 = no period):
 with it the bridge offers the six for writing, at the installer level; without a range it refused
 them ("no range"). And it limits `ka/CalorifierSwitchDiff` to 1–7 K (1–20 before), the vendor
@@ -667,7 +703,7 @@ automat's names, so its operating phases would be published under the wrong name
   `em1`, `em2` and `em3`.
 - **User / installer level.** The same split under three names: *user* here is *comfort* in the
   integration and *End user level* in the contract and the vendor's manuals; *installer* is
-  *regulation*, and *Heating engineer level*. *Structural* settings are never written.
+  *regulation*, and *Heating engineer level*.
 - **`ebus_device`, `ens:`** : how ebusd names its adapter (`--device`). `ens:<address>:<port>` is
   a network adapter speaking ebusd's enhanced protocol at high speed; your adapter's documentation
   gives its form, and <https://github.com/john30/ebusd/wiki/2.-Run> lists them all.

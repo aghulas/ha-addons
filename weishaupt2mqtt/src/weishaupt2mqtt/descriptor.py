@@ -45,13 +45,14 @@ from .config import Config
 from .guard import MIN_INTERVAL
 from .model import Device, Field, Group, Message, Model, single_setting
 from .programs import SLOTS, Program
-from .writes import RISKS, TYPES, WriteSpec, linked
+from .writes import RISKS, TIME, TYPES, WriteSpec, linked
 
 SCHEMA = 1
 BRIDGE_NAME = "weishaupt2mqtt"
 TOPIC = "bridge/descriptor"
 PROGRAM_FORMAT = "weekly_intervals"
 PROGRAM_STEP_MINUTES = 15
+TIME_FORMAT = "time_of_day"
 # The reading class of a message (`poll` in the metadata) and the interval of the configuration it is read at.
 INTERVALS = {"passive": "poll_passive_interval", "cyclic": "poll_cyclic_interval", "on_demand": "poll_program_interval"}
 PASSIVE_MAX_AGE = 3600  # the age up to which the reading loop takes what ebusd heard (`WeishauptEngine.poll_messages`)
@@ -461,7 +462,7 @@ def _field(message: Message, fld: Field, spec: WriteSpec | None, single: bool,
     minimum: float | None
     maximum: float | None
     step: float | None
-    if spec is not None and single and spec.values is None:
+    if spec is not None and single and spec.values is None and not spec.is_time:
         minimum, maximum, step = spec.minimum, spec.maximum, spec.step  # what the bridge enforces
     else:
         minimum, maximum, step = fld.minimum, fld.maximum, fld.step
@@ -479,13 +480,13 @@ def _field(message: Message, fld: Field, spec: WriteSpec | None, single: bool,
     return out
 
 
-def _write(message: Message, spec: WriteSpec | None, specs: dict[str, WriteSpec], base: str) -> dict[str, Any] | None:
+def _write(model: Model, message: Message, spec: WriteSpec | None, base: str) -> dict[str, Any] | None:
     """The write binding of a setting the metadata proves writable: where the write goes, at which level, and what
     it is held to. It is there for a setting the running bridge refuses all the same (`write_state` says so): the
     topic and the level are those the write would take. None for a message without write conditions, or of a kind
     this version does not write as a setting."""
-    conditions = message.write
-    if conditions is None or single_setting(message) is None or message.shared_with:
+    conditions, setting = message.write, single_setting(message)
+    if conditions is None or setting is None or message.shared_with:
         return None
     installer = conditions.installer  # the write line's ebusd level "install" (4.0.0), the risk class before
     out: dict[str, Any] = {
@@ -497,14 +498,21 @@ def _write(message: Message, spec: WriteSpec | None, specs: dict[str, WriteSpec]
         out["risk"] = conditions.risk
     if conditions.level:
         out["level"] = conditions.level
+    if conditions.values and conditions.values != setting.values:  # fewer entries than the state may show
+        out["values"] = [conditions.values[raw] for raw in sorted(conditions.values, key=int)]
+    if setting.type == TIME:
+        out["format"] = TIME_FORMAT
     out["confirm_required"] = installer
     out["result_topic"] = f"{base}/{message.circuit}/result"
     if conditions.proof:
         out["proof"] = conditions.proof
     if spec is not None:
+        if spec.note:
+            out["note"] = dict(spec.note)
         out["target"] = spec.register_id  # the least time between two writes is per register
-        above, below = linked(spec, specs)  # the settings the bridge reads before the write, and holds it to
-        bounds = {name: other.key for name, other in (("above", above), ("below", below)) if other is not None}
+        above, below = linked(spec, model)  # the settings the bridge reads before the write, and holds it to
+        bounds = {name: other.key for name, other in (("above", above), ("below", below))
+                  if other is not None and other.message is not None}
         if bounds:
             out["linked_bounds"] = bounds
     return out
@@ -545,7 +553,7 @@ def _parameter(model: Model, message: Message, config: Config, specs: dict[str, 
     state = write_state(message, spec)
     if state is not None:
         out["write_state"] = state
-    write = _write(message, spec, specs, base)
+    write = _write(model, message, spec, base)
     if write is not None:
         out["write"] = write
     out["fields"] = [_field(message, fld, spec, len(shown) == 1, raw_fields.get(fld.name)) for fld in shown]
@@ -655,7 +663,8 @@ def build(model: Model, raw_metadata: dict[str, Any], config: Config, *, circuit
     `max_per_hour`: the hourly write limit in force; `manager_status`: ebusd lists the manager's status next to an
     automat with a status of its own (`Model.superseded`). `raw_metadata` gives what `Model` does not keep (checksum,
     review status, menu sources, manual codes). Nothing of the moment goes in: not the write switches, not the
-    writes left within the hour. `left_out`: keys of messages not described (the hypotheses ebusd does not list).
+    writes left within the hour. `left_out`: keys of messages not described (the hypotheses ebusd does not list,
+    the messages it has with other fields).
     `system_manager`: whether one is on the bus. Without, no program of a room unit is stored only."""
     base = config.base_topic.strip("/")
     present = set(circuits)
@@ -684,7 +693,8 @@ def build(model: Model, raw_metadata: dict[str, Any], config: Config, *, circuit
     # Its parameters come first, for all the devices: a loop may follow a value of another device. A broadcast
     # message ebusd leaves empty here (`broadcast/KaStatus` beside a system manager or an oil boiler, definitions
     # 3.0.0) is not read, and not described: the message that takes it over is, on its device.
-    superseded = model.superseded(present, manager_status) | set(left_out)
+    left_out = set(left_out)
+    superseded = model.superseded(present, manager_status) | left_out
     for device in model.devices.values():
         circuits = {c.circuit for c in device.circuits} & present
         messages = [m for m in model.messages.values()
@@ -707,7 +717,7 @@ def build(model: Model, raw_metadata: dict[str, Any], config: Config, *, circuit
                                                  raw_messages.get(message.key))
         followed: dict[str, list[str]] = {loop.id: [] for loop in own}
         for group in model.groups.values():
-            if group.family != "program" or group.circuit not in circuits:
+            if group.family != "program" or group.circuit not in circuits or not left_out.isdisjoint(group.members):
                 continue
             # a program the device stores without following it is listed, and is not a program of a loop; nor is
             # one whose loop is not described, none of its values being read

@@ -14,6 +14,7 @@ from .engine import WeishauptEngine, _now_iso as _now
 
 _LOGGER = logging.getLogger(__name__)
 STOP_TIMEOUT = 3.0  # seconds the bridge, when stopped, waits for the broker to take its `offline`
+CANCEL_AGAIN = 1.0  # seconds after which a task that goes on although cancelled is cancelled again
 
 
 class MqttPublisher(Protocol):
@@ -43,6 +44,7 @@ class MqttBridge:
         self._metadata: str | None = None  # last `bridge/metadata` published (the index of the parts)
         self._parts: dict[str, str] = {}  # the parts `bridge/metadata/<circuit>/<n>` published on this connection
         self._cleared: set[tuple[str, str]] = set()  # weekly programs cleared (`_clear_module_programs`)
+        self._mismatched: set[str] = set()  # as published: messages left out of the metadata, circuits without a room unit (`_publish_mismatched`)
         self._stated: set[str] = set()  # circuits whose `<circuit>/state` was published on this connection
         # `<circuit>/state` retained by the broker from an earlier run, while this connection has not published it
         self._retained: dict[str, dict[str, Any]] = {}
@@ -68,6 +70,7 @@ class MqttBridge:
         self._stated = set()
         self._retained = {}
         self._cleared = set()
+        self._mismatched = {*self.engine.mismatched, *self.engine.not_room_units()}
         # the states of an earlier connection of this run (none at the start of the bridge), before `online` as in
         # `publish_health`
         await self._judge_states()
@@ -79,9 +82,9 @@ class MqttBridge:
         await self._publish_read()
 
     async def _clear_module_programs(self) -> None:
-        """Clear the retained weekly programs of a room unit where a heating module answers now, also those of an earlier
-        run: once per connection, and again when a room unit was back meanwhile."""
-        gone = set(self.engine.programs_of_modules())
+        """Clear the retained weekly programs of a room unit where a heating module answers now, and those ebusd has with
+        other fields, also those of an earlier run: once per connection, and again when a program was back meanwhile."""
+        gone = {*self.engine.programs_of_modules(), *self.engine.programs_left_out()}
         for circuit, program_id in sorted(gone - self._cleared):
             await self.pub.publish(self.topic(f"{circuit}/program/{program_id}"), "", retain=True, qos=1)
         self._cleared = gone
@@ -239,9 +242,22 @@ class MqttBridge:
             await self.publish_metadata()
             await self.publish_descriptor()
             await self._clear_module_programs()
+        await self._publish_mismatched()
         self._first_read += [circuit for circuit in new if circuit not in self._first_read]
         if engine.boilers_without_definitions != uncovered or engine.ebusd_reachable != reachable:
             await self.publish_health()  # now: a pass can be long
+
+    async def _publish_mismatched(self) -> None:
+        """What describes the messages, when ebusd was found to have others with other fields, or no more: also in the
+        middle of a pass (`WeishauptEngine._in_order`). The same when a heating module was found in place of a room unit."""
+        now = {*self.engine.mismatched, *self.engine.not_room_units()}
+        if now == self._mismatched:
+            return
+        self._mismatched = now
+        await self.publish_bridge_info()
+        await self.publish_metadata()
+        await self.publish_descriptor()
+        await self._clear_module_programs()
 
     async def _poll_programs(self, circuits: list[str] | None = None) -> None:
         changed = (
@@ -277,10 +293,11 @@ class MqttBridge:
 
     async def _poll_unread(self) -> None:
         # What a full read had not reached when ebusd stopped answering or the bus lost its signal, or could not read (nothing,
-        # as a rule), and what a write not confirmed may have changed: read now rather than at the next hourly pass, each
+        # as a rule), and what a write may have changed: read now rather than at the next hourly pass, each
         # circuit once ebusd holds its definitions again.
         # Only what is missing, so that an ebusd that keeps going away is never asked for the same settings again and again.
         engine = self.engine
+        engine.take_followers()
         circuits = await engine.unread_circuits()
         if not circuits:
             return
@@ -390,6 +407,7 @@ class MqttBridge:
             self.tick += 1
             engine.touch()
             engine.read_error = "; ".join(errors) or None
+        await self._publish_mismatched()
         await self.publish_health()
 
     async def poll_loop(self) -> None:
@@ -446,11 +464,13 @@ class MqttBridge:
         """Republish the retained state of an earlier run without the keys under a name the metadata no longer gives
         them (`Model.former_names`), every other key as it was. A device whose reads fail keeps its retained state;
         what it holds under `HolidayStartThird`, or a `broadcast/KaStatus` that `ka/Status` or `ob/Status` takes
-        over, is not shown as current next to the values under their new names."""
+        over, is not shown as current next to the values under their new names. Nor is a message no longer read because
+        ebusd has it with other fields."""
         state = self._retained.get(circuit)
         if state is None or circuit in self._stated:
             return
         stale = self.engine.model.former_names(circuit, state, self.engine.present_circuits, self.engine.manager_status)
+        stale += [name for name in state if f"{circuit}/{name}" in self.engine.mismatched and name not in stale]
         if not stale:
             return
         for name in stale:
@@ -705,6 +725,18 @@ def _refused(granted: Any) -> bool:
         return False
 
 
+async def _end(tasks: set[asyncio.Task[None]]) -> None:
+    """Cancel the tasks and wait until all have ended. A task can go on although cancelled: `asyncio.wait_for` of Python
+    3.11, which the MQTT client uses, swallows a cancellation that comes together with the answer. So whoever is still
+    there is cancelled again. A write cut short by the second cancellation counts as one cut short by the first."""
+    pending = tasks
+    while pending:
+        for task in pending:
+            task.cancel()
+        _, pending = await asyncio.wait(pending, timeout=CANCEL_AGAIN)
+    await asyncio.gather(*tasks, return_exceptions=True)  # all done: only takes their exceptions
+
+
 async def run_forever(config: Config) -> None:
     """Connect to ebusd and MQTT broker and run polling + command loops."""
     import aiomqtt
@@ -759,12 +791,9 @@ async def run_forever(config: Config) -> None:
                     try:
                         done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
                     finally:
-                        if bridge._report_task is not None and not bridge._report_task.done():
-                            bridge._report_task.cancel()
-                            await asyncio.gather(bridge._report_task, return_exceptions=True)
-                        for task in tasks:
-                            task.cancel()
-                        await asyncio.gather(*tasks, return_exceptions=True)
+                        await _end(tasks)
+                        if bridge._report_task is not None:  # after the command loop, which starts it
+                            await _end({bridge._report_task})
                     # None of the three ends by itself: whichever did, say so and start over on a new connection.
                     for task in done:
                         error = task.exception()

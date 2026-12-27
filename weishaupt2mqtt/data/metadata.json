@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "4.8.0",
-  "commit": "59389e6",
+  "version": "4.9.0",
+  "commit": "0107c47",
   "messages": 3606,
-  "csv_lines": 3972,
-  "loaded_by_ebusd": 4043,
-  "sidecar_sha256": "339063019268166bc090b487d6dd1843cba1acd0c2a9af8603d8f7c8fb368ae6"
+  "csv_lines": 4070,
+  "loaded_by_ebusd": 4141,
+  "sidecar_sha256": "66287947f5015b94cd14ad971bb754d74049776d8a92fe8654013d6c46a53e55"
  },
  "languages": [
   "en",
@@ -3896,6 +3896,92 @@
     "message": "bc1/Counters",
     "part": "whole",
     "field": "burnerhours"
+   }
+  },
+  "bc1/AutomatDHWSetpoint": {
+   "circuit": "bc1",
+   "name": "AutomatDHWSetpoint",
+   "address": "08",
+   "device": "boiler1",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Hot-water setpoint in force (automat)",
+    "fr": "Consigne d'eau chaude en vigueur (automate)",
+    "de": "Wirksamer Warmwassersollwert (Automat)",
+    "nl": "Geldende gewenste warmwatertemperatuur (automaat)",
+    "pl": "Obowiązująca zadana temperatura CWU (automat)",
+    "it": "Setpoint acqua calda in vigore (centralina)"
+   },
+   "description": {
+    "en": "hot-water setpoint in force of the boiler automat, RAM 0x6f; PowerDemand DHWSetTemp",
+    "fr": "consigne d'eau chaude en vigueur de l'automate de la chaudière, RAM 0x6f ; PowerDemand DHWSetTemp",
+    "de": "wirksamer Warmwassersollwert des Feuerungsautomaten, RAM 0x6f; PowerDemand DHWSetTemp",
+    "nl": "geldende gewenste warmwatertemperatuur van de branderautomaat, RAM 0x6f; PowerDemand DHWSetTemp",
+    "pl": "obowiązująca zadana temperatura CWU automatu kotła, RAM 0x6f; PowerDemand DHWSetTemp",
+    "it": "setpoint acqua calda in vigore della centralina caldaia, RAM 0x6f; PowerDemand DHWSetTemp"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "heat-demand",
+    "ebusd-test-session-2026-12-23",
+    "larger-cascades"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "SCH",
+     "unit": "°C",
+     "description": {
+      "en": "hot-water setpoint in force",
+      "fr": "consigne d'eau chaude en vigueur",
+      "de": "wirksamer Warmwassersollwert",
+      "nl": "geldende gewenste warmwatertemperatuur",
+      "pl": "obowiązująca zadana temperatura CWU",
+      "it": "setpoint acqua calda in vigore"
+     },
+     "label": {
+      "en": "Hot-water setpoint in force",
+      "fr": "Consigne d'eau chaude en vigueur",
+      "de": "Wirksamer Warmwassersollwert",
+      "nl": "Geldende gewenste warmwatertemperatuur",
+      "pl": "Obowiązująca zadana temperatura CWU",
+      "it": "Setpoint acqua calda in vigore"
+     },
+     "kind": "diagnostic"
+    }
+   ],
+   "level": "service",
+   "alternate": {
+    "message": "bc1/PowerDemand",
+    "part": "whole",
+    "field": "dhwsettemp"
    }
   },
   "ga315/AutomatOutsideTemp": {
@@ -10808,6 +10894,92 @@
     "field": "burnerhours"
    }
   },
+  "bc2/AutomatDHWSetpoint": {
+   "circuit": "bc2",
+   "name": "AutomatDHWSetpoint",
+   "address": "18",
+   "device": "boiler2",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Hot-water setpoint in force (automat)",
+    "fr": "Consigne d'eau chaude en vigueur (automate)",
+    "de": "Wirksamer Warmwassersollwert (Automat)",
+    "nl": "Geldende gewenste warmwatertemperatuur (automaat)",
+    "pl": "Obowiązująca zadana temperatura CWU (automat)",
+    "it": "Setpoint acqua calda in vigore (centralina)"
+   },
+   "description": {
+    "en": "hot-water setpoint in force of the boiler automat, RAM 0x6f; PowerDemand DHWSetTemp",
+    "fr": "consigne d'eau chaude en vigueur de l'automate de la chaudière, RAM 0x6f ; PowerDemand DHWSetTemp",
+    "de": "wirksamer Warmwassersollwert des Feuerungsautomaten, RAM 0x6f; PowerDemand DHWSetTemp",
+    "nl": "geldende gewenste warmwatertemperatuur van de branderautomaat, RAM 0x6f; PowerDemand DHWSetTemp",
+    "pl": "obowiązująca zadana temperatura CWU automatu kotła, RAM 0x6f; PowerDemand DHWSetTemp",
+    "it": "setpoint acqua calda in vigore della centralina caldaia, RAM 0x6f; PowerDemand DHWSetTemp"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "heat-demand",
+    "ebusd-test-session-2026-12-23",
+    "larger-cascades"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "SCH",
+     "unit": "°C",
+     "description": {
+      "en": "hot-water setpoint in force",
+      "fr": "consigne d'eau chaude en vigueur",
+      "de": "wirksamer Warmwassersollwert",
+      "nl": "geldende gewenste warmwatertemperatuur",
+      "pl": "obowiązująca zadana temperatura CWU",
+      "it": "setpoint acqua calda in vigore"
+     },
+     "label": {
+      "en": "Hot-water setpoint in force",
+      "fr": "Consigne d'eau chaude en vigueur",
+      "de": "Wirksamer Warmwassersollwert",
+      "nl": "Geldende gewenste warmwatertemperatuur",
+      "pl": "Obowiązująca zadana temperatura CWU",
+      "it": "Setpoint acqua calda in vigore"
+     },
+     "kind": "diagnostic"
+    }
+   ],
+   "level": "service",
+   "alternate": {
+    "message": "bc2/PowerDemand",
+    "part": "whole",
+    "field": "dhwsettemp"
+   }
+  },
   "ob_2/BurnerStartsRemainder": {
    "circuit": "ob_2",
    "name": "BurnerStartsRemainder",
@@ -11511,7 +11683,7 @@
    "kind": "diagnostic",
    "label": {
     "en": "Circulation request",
-    "fr": "Demande de circulation",
+    "fr": "Demande de bouclage",
     "de": "Zirkulationsanforderung",
     "nl": "Circulatieaanvraag",
     "pl": "Żądanie cyrkulacji",
@@ -11519,7 +11691,7 @@
    },
    "description": {
     "en": "circulation request, 3 off and 4 on, on a room unit that handles the hot water itself; PowerDemand Ukn2",
-    "fr": "demande de circulation, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
+    "fr": "demande de bouclage, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
     "de": "Zirkulationsanforderung, 3 aus und 4 ein, bei einer Fernbedienstation, die die Warmwasserbereitung selbst regelt; PowerDemand Ukn2",
     "nl": "circulatieaanvraag, 3 uit en 4 aan, bij een afstandsbedieningseenheid die het warm water zelf regelt; PowerDemand Ukn2",
     "pl": "żądanie cyrkulacji, 3 wył. i 4 zał., w module pokojowym, który sam steruje ciepłą wodą; PowerDemand Ukn2",
@@ -11609,7 +11781,7 @@
    "kind": "diagnostic",
    "label": {
     "en": "Circulation request",
-    "fr": "Demande de circulation",
+    "fr": "Demande de bouclage",
     "de": "Zirkulationsanforderung",
     "nl": "Circulatieaanvraag",
     "pl": "Żądanie cyrkulacji",
@@ -11617,7 +11789,7 @@
    },
    "description": {
     "en": "circulation request, 3 off and 4 on, on a room unit that handles the hot water itself; PowerDemand Ukn2",
-    "fr": "demande de circulation, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
+    "fr": "demande de bouclage, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
     "de": "Zirkulationsanforderung, 3 aus und 4 ein, bei einer Fernbedienstation, die die Warmwasserbereitung selbst regelt; PowerDemand Ukn2",
     "nl": "circulatieaanvraag, 3 uit en 4 aan, bij een afstandsbedieningseenheid die het warm water zelf regelt; PowerDemand Ukn2",
     "pl": "żądanie cyrkulacji, 3 wył. i 4 zał., w module pokojowym, który sam steruje ciepłą wodą; PowerDemand Ukn2",
@@ -11706,7 +11878,7 @@
    "kind": "diagnostic",
    "label": {
     "en": "Circulation request",
-    "fr": "Demande de circulation",
+    "fr": "Demande de bouclage",
     "de": "Zirkulationsanforderung",
     "nl": "Circulatieaanvraag",
     "pl": "Żądanie cyrkulacji",
@@ -11714,7 +11886,7 @@
    },
    "description": {
     "en": "circulation request, 3 off and 4 on, on a room unit that handles the hot water itself; PowerDemand Ukn2",
-    "fr": "demande de circulation, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
+    "fr": "demande de bouclage, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
     "de": "Zirkulationsanforderung, 3 aus und 4 ein, bei einer Fernbedienstation, die die Warmwasserbereitung selbst regelt; PowerDemand Ukn2",
     "nl": "circulatieaanvraag, 3 uit en 4 aan, bij een afstandsbedieningseenheid die het warm water zelf regelt; PowerDemand Ukn2",
     "pl": "żądanie cyrkulacji, 3 wył. i 4 zał., w module pokojowym, który sam steruje ciepłą wodą; PowerDemand Ukn2",
@@ -11738,6 +11910,92 @@
     "message": "fs1/PowerDemand",
     "part": "whole",
     "field": "ukn2"
+   }
+  },
+  "bc3/AutomatDHWSetpoint": {
+   "circuit": "bc3",
+   "name": "AutomatDHWSetpoint",
+   "address": "38",
+   "device": "boiler3",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Hot-water setpoint in force (automat)",
+    "fr": "Consigne d'eau chaude en vigueur (automate)",
+    "de": "Wirksamer Warmwassersollwert (Automat)",
+    "nl": "Geldende gewenste warmwatertemperatuur (automaat)",
+    "pl": "Obowiązująca zadana temperatura CWU (automat)",
+    "it": "Setpoint acqua calda in vigore (centralina)"
+   },
+   "description": {
+    "en": "hot-water setpoint in force of the boiler automat, RAM 0x6f; PowerDemand DHWSetTemp",
+    "fr": "consigne d'eau chaude en vigueur de l'automate de la chaudière, RAM 0x6f ; PowerDemand DHWSetTemp",
+    "de": "wirksamer Warmwassersollwert des Feuerungsautomaten, RAM 0x6f; PowerDemand DHWSetTemp",
+    "nl": "geldende gewenste warmwatertemperatuur van de branderautomaat, RAM 0x6f; PowerDemand DHWSetTemp",
+    "pl": "obowiązująca zadana temperatura CWU automatu kotła, RAM 0x6f; PowerDemand DHWSetTemp",
+    "it": "setpoint acqua calda in vigore della centralina caldaia, RAM 0x6f; PowerDemand DHWSetTemp"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "heat-demand",
+    "ebusd-test-session-2026-12-23",
+    "larger-cascades"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "SCH",
+     "unit": "°C",
+     "description": {
+      "en": "hot-water setpoint in force",
+      "fr": "consigne d'eau chaude en vigueur",
+      "de": "wirksamer Warmwassersollwert",
+      "nl": "geldende gewenste warmwatertemperatuur",
+      "pl": "obowiązująca zadana temperatura CWU",
+      "it": "setpoint acqua calda in vigore"
+     },
+     "label": {
+      "en": "Hot-water setpoint in force",
+      "fr": "Consigne d'eau chaude en vigueur",
+      "de": "Wirksamer Warmwassersollwert",
+      "nl": "Geldende gewenste warmwatertemperatuur",
+      "pl": "Obowiązująca zadana temperatura CWU",
+      "it": "Setpoint acqua calda in vigore"
+     },
+     "kind": "diagnostic"
+    }
+   ],
+   "level": "service",
+   "alternate": {
+    "message": "bc3/PowerDemand",
+    "part": "whole",
+    "field": "dhwsettemp"
    }
   },
   "ob_3/BurnerStartsRemainder": {
@@ -12443,7 +12701,7 @@
    "kind": "diagnostic",
    "label": {
     "en": "Circulation request",
-    "fr": "Demande de circulation",
+    "fr": "Demande de bouclage",
     "de": "Zirkulationsanforderung",
     "nl": "Circulatieaanvraag",
     "pl": "Żądanie cyrkulacji",
@@ -12451,7 +12709,7 @@
    },
    "description": {
     "en": "circulation request, 3 off and 4 on, on a room unit that handles the hot water itself; PowerDemand Ukn2",
-    "fr": "demande de circulation, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
+    "fr": "demande de bouclage, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
     "de": "Zirkulationsanforderung, 3 aus und 4 ein, bei einer Fernbedienstation, die die Warmwasserbereitung selbst regelt; PowerDemand Ukn2",
     "nl": "circulatieaanvraag, 3 uit en 4 aan, bij een afstandsbedieningseenheid die het warm water zelf regelt; PowerDemand Ukn2",
     "pl": "żądanie cyrkulacji, 3 wył. i 4 zał., w module pokojowym, który sam steruje ciepłą wodą; PowerDemand Ukn2",
@@ -12540,7 +12798,7 @@
    "kind": "diagnostic",
    "label": {
     "en": "Circulation request",
-    "fr": "Demande de circulation",
+    "fr": "Demande de bouclage",
     "de": "Zirkulationsanforderung",
     "nl": "Circulatieaanvraag",
     "pl": "Żądanie cyrkulacji",
@@ -12548,7 +12806,7 @@
    },
    "description": {
     "en": "circulation request, 3 off and 4 on, on a room unit that handles the hot water itself; PowerDemand Ukn2",
-    "fr": "demande de circulation, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
+    "fr": "demande de bouclage, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
     "de": "Zirkulationsanforderung, 3 aus und 4 ein, bei einer Fernbedienstation, die die Warmwasserbereitung selbst regelt; PowerDemand Ukn2",
     "nl": "circulatieaanvraag, 3 uit en 4 aan, bij een afstandsbedieningseenheid die het warm water zelf regelt; PowerDemand Ukn2",
     "pl": "żądanie cyrkulacji, 3 wył. i 4 zał., w module pokojowym, który sam steruje ciepłą wodą; PowerDemand Ukn2",
@@ -12572,6 +12830,92 @@
     "message": "fs2/PowerDemand",
     "part": "whole",
     "field": "ukn2"
+   }
+  },
+  "bc4/AutomatDHWSetpoint": {
+   "circuit": "bc4",
+   "name": "AutomatDHWSetpoint",
+   "address": "78",
+   "device": "boiler4",
+   "menu": "info",
+   "kind": "diagnostic",
+   "label": {
+    "en": "Hot-water setpoint in force (automat)",
+    "fr": "Consigne d'eau chaude en vigueur (automate)",
+    "de": "Wirksamer Warmwassersollwert (Automat)",
+    "nl": "Geldende gewenste warmwatertemperatuur (automaat)",
+    "pl": "Obowiązująca zadana temperatura CWU (automat)",
+    "it": "Setpoint acqua calda in vigore (centralina)"
+   },
+   "description": {
+    "en": "hot-water setpoint in force of the boiler automat, RAM 0x6f; PowerDemand DHWSetTemp",
+    "fr": "consigne d'eau chaude en vigueur de l'automate de la chaudière, RAM 0x6f ; PowerDemand DHWSetTemp",
+    "de": "wirksamer Warmwassersollwert des Feuerungsautomaten, RAM 0x6f; PowerDemand DHWSetTemp",
+    "nl": "geldende gewenste warmwatertemperatuur van de branderautomaat, RAM 0x6f; PowerDemand DHWSetTemp",
+    "pl": "obowiązująca zadana temperatura CWU automatu kotła, RAM 0x6f; PowerDemand DHWSetTemp",
+    "it": "setpoint acqua calda in vigore della centralina caldaia, RAM 0x6f; PowerDemand DHWSetTemp"
+   },
+   "read": true,
+   "passive": false,
+   "poll": "on_demand",
+   "poll_basis": "default",
+   "evidence": [
+    "heat-demand",
+    "ebusd-test-session-2026-12-23",
+    "larger-cascades"
+   ],
+   "compose": false,
+   "fields": [
+    {
+     "name": "firstbyte",
+     "type": "UCH",
+     "description": {
+      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
+      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
+      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
+      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
+      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
+      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
+     },
+     "label": {
+      "en": "First answer byte",
+      "fr": "Premier octet de la réponse",
+      "de": "Erstes Antwortbyte",
+      "nl": "Eerste antwoordbyte",
+      "pl": "Pierwszy bajt odpowiedzi",
+      "it": "Primo byte di risposta"
+     },
+     "kind": "diagnostic",
+     "guard": true
+    },
+    {
+     "name": "value",
+     "type": "SCH",
+     "unit": "°C",
+     "description": {
+      "en": "hot-water setpoint in force",
+      "fr": "consigne d'eau chaude en vigueur",
+      "de": "wirksamer Warmwassersollwert",
+      "nl": "geldende gewenste warmwatertemperatuur",
+      "pl": "obowiązująca zadana temperatura CWU",
+      "it": "setpoint acqua calda in vigore"
+     },
+     "label": {
+      "en": "Hot-water setpoint in force",
+      "fr": "Consigne d'eau chaude en vigueur",
+      "de": "Wirksamer Warmwassersollwert",
+      "nl": "Geldende gewenste warmwatertemperatuur",
+      "pl": "Obowiązująca zadana temperatura CWU",
+      "it": "Setpoint acqua calda in vigore"
+     },
+     "kind": "diagnostic"
+    }
+   ],
+   "level": "service",
+   "alternate": {
+    "message": "bc4/PowerDemand",
+    "part": "whole",
+    "field": "dhwsettemp"
    }
   },
   "ob_4/BurnerStartsRemainder": {
@@ -13277,7 +13621,7 @@
    "kind": "diagnostic",
    "label": {
     "en": "Circulation request",
-    "fr": "Demande de circulation",
+    "fr": "Demande de bouclage",
     "de": "Zirkulationsanforderung",
     "nl": "Circulatieaanvraag",
     "pl": "Żądanie cyrkulacji",
@@ -13285,7 +13629,7 @@
    },
    "description": {
     "en": "circulation request, 3 off and 4 on, on a room unit that handles the hot water itself; PowerDemand Ukn2",
-    "fr": "demande de circulation, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
+    "fr": "demande de bouclage, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
     "de": "Zirkulationsanforderung, 3 aus und 4 ein, bei einer Fernbedienstation, die die Warmwasserbereitung selbst regelt; PowerDemand Ukn2",
     "nl": "circulatieaanvraag, 3 uit en 4 aan, bij een afstandsbedieningseenheid die het warm water zelf regelt; PowerDemand Ukn2",
     "pl": "żądanie cyrkulacji, 3 wył. i 4 zał., w module pokojowym, który sam steruje ciepłą wodą; PowerDemand Ukn2",
@@ -13374,7 +13718,7 @@
    "kind": "diagnostic",
    "label": {
     "en": "Circulation request",
-    "fr": "Demande de circulation",
+    "fr": "Demande de bouclage",
     "de": "Zirkulationsanforderung",
     "nl": "Circulatieaanvraag",
     "pl": "Żądanie cyrkulacji",
@@ -13382,7 +13726,7 @@
    },
    "description": {
     "en": "circulation request, 3 off and 4 on, on a room unit that handles the hot water itself; PowerDemand Ukn2",
-    "fr": "demande de circulation, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
+    "fr": "demande de bouclage, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
     "de": "Zirkulationsanforderung, 3 aus und 4 ein, bei einer Fernbedienstation, die die Warmwasserbereitung selbst regelt; PowerDemand Ukn2",
     "nl": "circulatieaanvraag, 3 uit en 4 aan, bij een afstandsbedieningseenheid die het warm water zelf regelt; PowerDemand Ukn2",
     "pl": "żądanie cyrkulacji, 3 wył. i 4 zał., w module pokojowym, który sam steruje ciepłą wodą; PowerDemand Ukn2",
@@ -14111,7 +14455,7 @@
    "kind": "diagnostic",
    "label": {
     "en": "Circulation request",
-    "fr": "Demande de circulation",
+    "fr": "Demande de bouclage",
     "de": "Zirkulationsanforderung",
     "nl": "Circulatieaanvraag",
     "pl": "Żądanie cyrkulacji",
@@ -14119,7 +14463,7 @@
    },
    "description": {
     "en": "circulation request, 3 off and 4 on, on a room unit that handles the hot water itself; PowerDemand Ukn2",
-    "fr": "demande de circulation, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
+    "fr": "demande de bouclage, 3 arrêt et 4 marche, sur une commande à distance qui gère elle-même l'eau chaude ; PowerDemand Ukn2",
     "de": "Zirkulationsanforderung, 3 aus und 4 ein, bei einer Fernbedienstation, die die Warmwasserbereitung selbst regelt; PowerDemand Ukn2",
     "nl": "circulatieaanvraag, 3 uit en 4 aan, bij een afstandsbedieningseenheid die het warm water zelf regelt; PowerDemand Ukn2",
     "pl": "żądanie cyrkulacji, 3 wył. i 4 zał., w module pokojowym, który sam steruje ciepłą wodą; PowerDemand Ukn2",
@@ -23941,7 +24285,8 @@
       0,
       1092
      ],
-     "unit": "min"
+     "unit": "min",
+     "read_here": "0 on 08 and 18, P34 off"
     },
     "compare": {
      "what": "the cycle lock P34 after a burner stop: two reads a minute apart",
@@ -23954,12 +24299,16 @@
      "software": [
       "1104"
      ],
-     "note": "one read of this message beside the panel settles it"
+     "note": "needs a boiler with P34 set, just after a burner stop: with P34 off the value stays 0"
     },
     "sources": [
      {
       "kind": "vendor-tool",
       "note": "code of the boiler window and its symbol table WH11928: place, order, coding"
+     },
+     {
+      "kind": "bus-read",
+      "note": "08 and 18 answered 00 ff 00 00 on 2026-12-23, burners off: the two bytes read behind XRAM 0x77, request 07 03 77 13 b3; the last two bytes are this field, 0; P34 is off on both boilers"
      }
     ],
     "memory": {
@@ -24011,122 +24360,6 @@
       "nl": "Branderblokkering tegen pendelen",
       "pl": "Blokada taktowania palnika",
       "it": "Blocco cicli del bruciatore"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
-  "bc1/AutomatDHWSetpoint": {
-   "circuit": "bc1",
-   "name": "AutomatDHWSetpoint",
-   "address": "08",
-   "device": "boiler1",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Hot-water setpoint in force (automat)",
-    "fr": "Consigne d'eau chaude en vigueur (automate)",
-    "de": "Wirksamer Warmwassersollwert (Automat)",
-    "nl": "Geldende gewenste warmwatertemperatuur (automaat)",
-    "pl": "Obowiązująca zadana temperatura CWU (automat)",
-    "it": "Setpoint acqua calda in vigore (centralina)"
-   },
-   "description": {
-    "en": "hot-water setpoint in force of the boiler automat, RAM 0x6f; hypothesis, not established",
-    "fr": "consigne d'eau chaude en vigueur de l'automate de la chaudière, RAM 0x6f ; hypothèse, non établie",
-    "de": "wirksamer Warmwassersollwert des Feuerungsautomaten, RAM 0x6f; Hypothese, nicht belegt",
-    "nl": "geldende gewenste warmwatertemperatuur van de branderautomaat, RAM 0x6f; hypothese, niet vastgesteld",
-    "pl": "obowiązująca zadana temperatura CWU automatu kotła, RAM 0x6f; hipoteza, nieustalona",
-    "it": "setpoint acqua calda in vigore della centralina caldaia, RAM 0x6f; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "boiler-code-reading-2026-12-25",
-    "survey-reads"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h526",
-    "claim": "RAM 0x6f of the automat holds the hot-water setpoint in force, signed.",
-    "expect": {
-     "range": [
-      -40,
-      90
-     ],
-     "unit": "°C"
-    },
-    "compare": {
-     "what": "the hot-water setpoint of a boiler that heats a tank itself",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-GB with the R5 automat"
-     ],
-     "software": [
-      "1104"
-     ],
-     "note": "one read of this message beside the panel settles it"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "code of the boiler window and its symbol table WH11928: place, order, coding"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 111,
-     "length": 1
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "value",
-     "type": "SCH",
-     "unit": "°C",
-     "description": {
-      "en": "hot-water setpoint in force",
-      "fr": "consigne d'eau chaude en vigueur",
-      "de": "wirksamer Warmwassersollwert",
-      "nl": "geldende gewenste warmwatertemperatuur",
-      "pl": "obowiązująca zadana temperatura CWU",
-      "it": "setpoint acqua calda in vigore"
-     },
-     "label": {
-      "en": "Hot-water setpoint in force",
-      "fr": "Consigne d'eau chaude en vigueur",
-      "de": "Wirksamer Warmwassersollwert",
-      "nl": "Geldende gewenste warmwatertemperatuur",
-      "pl": "Obowiązująca zadana temperatura CWU",
-      "it": "Setpoint acqua calda in vigore"
      },
      "kind": "diagnostic"
     }
@@ -94258,7 +94491,7 @@
      "software": [
       "0315"
      ],
-     "note": "open: valve 1 against valve 2 (only seen together), the outputs MFA and VA (never on)"
+     "note": "open: valve 1 against valve 2 (only seen together), the output MFA (on once, nothing seen at the output) and VA (never on)"
     },
     "sources": [
      {
@@ -94272,6 +94505,10 @@
      {
       "kind": "report",
       "note": "WTC 25-A 03.15, its owner, 2026-12-25: both gas valves and the pump in operation; 00 40 with the pump alone, 00 00 at rest. Bit 20 on with the valves, not named by the tool"
+     },
+     {
+      "kind": "report",
+      "note": "the same boiler, 2026-12-26, one read: output MFA and pump on, burner off, pump signal 60 as set for hot water (P45); bit 80, not named by the tool, on as well. 00 60 at a start before the valves opened: bit 20 is not a valve"
      }
     ],
     "memory": {
@@ -95422,7 +95659,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h451",
-    "claim": "RAM byte 0x77 of the gas automat 03.xx holds fan PWM signal, raw, 0.4 % a step; never read on any bus.",
+    "claim": "RAM byte 0x77 of the gas automat 03.xx holds fan PWM signal, raw, 0.4 % a step.",
     "expect": {
      "range": [
       0,
@@ -95441,12 +95678,16 @@
      "software": [
       "0315"
      ],
-     "note": "a read of this automat by its owner settles it; reports through the add-on's GitHub report"
+     "note": "read with the burner on, but no window or panel value beside it: the panel shows the speed (I23), not the PWM"
     },
     "sources": [
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: two values set in this byte, both shown as claimed (03.15); no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 25-A 03.15, its owner, 2026-12-26: 45 twice in steady operation; 00 31 and 00 7b near a start; 00 00 with the burner off. Nothing beside it"
      }
     ],
     "memory": {
@@ -117784,12 +118025,12 @@
     "it": "Modalità di funzionamento"
    },
    "description": {
-    "en": "operating mode of the system manager, in the list of the heating circuits: 11 (HeatingProgram1) is its automatic mode",
-    "fr": "mode de fonctionnement du manager de cascade, dans la liste des circuits de chauffage : 11 (HeatingProgram1) est son mode automatique",
-    "de": "Betriebsart des Kaskadenmanagers, in der Liste der Heizkreise: 11 (HeatingProgram1) ist sein Automatikbetrieb",
-    "nl": "werkingsstand van de cascademanager, in de lijst van de stookkringen: 11 (HeatingProgram1) is de automatische stand",
-    "pl": "tryb pracy menedżera systemu, na liście obiegów grzewczych: 11 (HeatingProgram1) to jego tryb automatyczny",
-    "it": "modalità di funzionamento del gestore di sistema, nella lista dei circuiti di riscaldamento: 11 (HeatingProgram1) è la sua modalità automatica"
+    "en": "operating mode of the system manager, in the list of the heating circuits: 11 (HeatingProgram1) is its automatic mode; 5 (HolidaySummer), summer, stops the heating of all circuits; 1 (Standby) was not tried on a manager",
+    "fr": "mode de fonctionnement du manager de cascade, dans la liste des circuits de chauffage : 11 (HeatingProgram1) est son mode automatique ; 5 (HolidaySummer), été, arrête le chauffage de tous les circuits ; 1 (Standby) n'a pas été essayé sur un manager",
+    "de": "Betriebsart des Kaskadenmanagers, in der Liste der Heizkreise: 11 (HeatingProgram1) ist sein Automatikbetrieb; 5 (HolidaySummer), Sommer, beendet das Heizen aller Heizkreise; 1 (Standby) wurde an keinem Manager erprobt",
+    "nl": "werkingsstand van de cascademanager, in de lijst van de stookkringen: 11 (HeatingProgram1) is de automatische stand; 5 (HolidaySummer), zomer, stopt de verwarming van alle stookkringen; 1 (Standby) is op geen enkele manager beproefd",
+    "pl": "tryb pracy menedżera systemu, na liście obiegów grzewczych: 11 (HeatingProgram1) to jego tryb automatyczny; 5 (HolidaySummer), lato, wyłącza ogrzewanie wszystkich obiegów; 1 (Standby) nie wypróbowano na żadnym menedżerze",
+    "it": "modalità di funzionamento del gestore di sistema, nella lista dei circuiti di riscaldamento: 11 (HeatingProgram1) è la sua modalità automatica; 5 (HolidaySummer), estate, arresta il riscaldamento di tutti i circuiti; 1 (Standby) non è stato provato su un gestore"
    },
    "read": true,
    "passive": false,
@@ -117798,8 +118039,23 @@
    "evidence": [
     "ebusd-test-session-2026-12-18",
     "service-tool-pass-2026-11-29",
-    "vendor-tool-settings-coding-2026-12-23"
+    "vendor-tool-settings-coding-2026-12-23",
+    "operating-mode",
+    "write-tests-3-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "values": {
+     "1": "Standby",
+     "5": "HolidaySummer",
+     "11": "HeatingProgram1"
+    }
+   },
    "fields": [
     {
      "name": "value",
@@ -117920,8 +118176,17 @@
    "poll_basis": "default",
    "evidence": [
     "legionella-solar-circulation-2026-12-25",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -122791,9 +123056,22 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "ka-reads"
+    "ka-reads",
+    "write-tests-2026-12-27"
    ],
    "renamed_from": "ka/DHWOperationMode",
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "values": {
+     "0": "Priority",
+     "2": "Parallel"
+    }
+   },
    "fields": [
     {
      "name": "value",
@@ -122910,12 +123188,12 @@
     "it": "Sovratemperatura ACS"
    },
    "description": {
-    "en": "hot water excess over its setpoint, as a temperature difference; which parameter it is is not established",
-    "fr": "surélévation de l'ECS au-dessus de sa consigne, en différence de température ; le paramètre correspondant n'est pas établi",
-    "de": "Warmwasser-Überhöhung über den Sollwert, als Differenztemperatur; welcher Parameter es ist, ist nicht ermittelt",
-    "nl": "warmwaterverhoging boven de gewenste waarde, als temperatuurverschil; welke parameter het is, is niet vastgesteld",
-    "pl": "podwyższenie CWU ponad jej wartość zadaną, jako różnica temperatur; nie ustalono, który to parametr",
-    "it": "sovratemperatura ACS rispetto al suo setpoint, come differenza di temperatura; non è accertato di quale parametro si tratti"
+    "en": "hot water excess over its setpoint, as a temperature difference (parameter 576)",
+    "fr": "surélévation de l'ECS au-dessus de sa consigne, en différence de température (paramètre 576)",
+    "de": "Warmwasser-Überhöhung über den Sollwert, als Differenztemperatur (Parameter 576)",
+    "nl": "warmwaterverhoging boven de gewenste waarde, als temperatuurverschil (parameter 576)",
+    "pl": "podwyższenie CWU ponad jej wartość zadaną, jako różnica temperatur (parametr 576)",
+    "it": "sovratemperatura ACS rispetto al suo setpoint, come differenza di temperatura (parametro 576)"
    },
    "read": true,
    "passive": false,
@@ -122923,9 +123201,18 @@
    "poll_basis": "default",
    "evidence": [
     "ka-reads",
+    "write-tests-2026-12-27",
     "vendor-codes"
    ],
    "renamed_from": "ka/DHWExceeded",
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "576",
@@ -122939,6 +123226,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": 10,
+     "max": 30,
+     "step": 0.5,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -124176,8 +124466,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "538",
@@ -124191,6 +124490,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": 5,
+     "max": 20,
+     "step": 0.5,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -124231,8 +124533,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "551",
@@ -124246,6 +124557,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": 1,
+     "max": 10,
+     "step": 0.5,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -124286,8 +124600,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "561",
@@ -124301,6 +124624,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": 0,
+     "max": 10,
+     "step": 0.5,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -124341,8 +124667,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "593",
@@ -124353,7 +124688,9 @@
    "fields": [
     {
      "name": "value",
-     "type": "SIN"
+     "type": "SIN",
+     "min": 1,
+     "max": 31
     }
    ]
   },
@@ -124386,8 +124723,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "593",
@@ -124551,8 +124897,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "594",
@@ -124563,7 +124918,9 @@
    "fields": [
     {
      "name": "value",
-     "type": "SIN"
+     "type": "SIN",
+     "min": 1,
+     "max": 31
     }
    ]
   },
@@ -124596,8 +124953,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "594",
@@ -124761,6 +125127,7 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "vendor-tool-simulated-settings-2026-12-27",
     "vendor-codes"
    ],
    "vendor_codes": [
@@ -124836,6 +125203,7 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "vendor-tool-simulated-settings-2026-12-27",
     "vendor-codes"
    ],
    "vendor_codes": [
@@ -124911,6 +125279,7 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "vendor-tool-simulated-settings-2026-12-27",
     "vendor-codes"
    ],
    "vendor_codes": [
@@ -124986,6 +125355,7 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "vendor-tool-simulated-settings-2026-12-27",
     "vendor-codes"
    ],
    "vendor_codes": [
@@ -125873,8 +126243,18 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "below": "DHWSetpoint"
+   },
    "vendor_codes": [
     {
      "code": "573",
@@ -125888,6 +126268,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": 8,
+     "max": 80,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -125928,8 +126311,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "581",
@@ -126029,14 +126421,27 @@
    "poll_basis": "default",
    "evidence": [
     "ebusd-test-session-2026-12-18",
-    "service-tool-pass-2026-12-20"
+    "service-tool-pass-2026-12-20",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "above": "DHWSetpoint"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": 8,
+     "max": 65,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -126077,13 +126482,25 @@
    "poll_basis": "default",
    "evidence": [
     "ebusd-test-session-2026-12-18",
-    "service-tool-pass-2026-12-20"
+    "service-tool-pass-2026-12-20",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "unit": "%",
+     "min": 10,
+     "max": 100,
+     "step": 1,
      "description": {
       "en": "boiler load in whole percent, two bytes",
       "fr": "charge de la chaudière en pour cent entiers, deux octets",
@@ -126111,20 +126528,35 @@
     "it": "Funzione uscita MFA 1"
    },
    "description": {
-    "en": "function of output MFA 1 (register 65011)",
-    "fr": "fonction de la sortie MFA 1 (registre 65011)",
-    "de": "Funktion des Ausgangs MFA 1 (Register 65011)",
-    "nl": "functie van uitgang MFA 1 (register 65011)",
-    "pl": "funkcja wyjścia MFA 1 (rejestr 65011)",
-    "it": "funzione dell'uscita MFA 1 (registro 65011)"
+    "en": "function of output MFA 1 (register 65011); must match what is connected to the output",
+    "fr": "fonction de la sortie MFA 1 (registre 65011) ; doit correspondre à ce qui est raccordé à la sortie",
+    "de": "Funktion des Ausgangs MFA 1 (Register 65011); muss zum Anschluss am Ausgang passen",
+    "nl": "functie van uitgang MFA 1 (register 65011); moet overeenkomen met wat op de uitgang is aangesloten",
+    "pl": "funkcja wyjścia MFA 1 (rejestr 65011); musi odpowiadać temu, co podłączono do wyjścia",
+    "it": "funzione dell'uscita MFA 1 (registro 65011); deve corrispondere a ciò che è collegato all'uscita"
    },
    "read": true,
    "passive": false,
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-3-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "values": {
+     "0": "Fault",
+     "1": "DHWPump",
+     "2": "CirculationPump",
+     "3": "FeedPump"
+    }
+   },
    "fields": [
     {
      "name": "value",
@@ -126205,20 +126637,29 @@
     "it": "Funzione uscita MFA 2"
    },
    "description": {
-    "en": "function of output MFA 2 (register 64932)",
-    "fr": "fonction de la sortie MFA 2 (registre 64932)",
-    "de": "Funktion des Ausgangs MFA 2 (Register 64932)",
-    "nl": "functie van uitgang MFA 2 (register 64932)",
-    "pl": "funkcja wyjścia MFA 2 (rejestr 64932)",
-    "it": "funzione dell'uscita MFA 2 (registro 64932)"
+    "en": "function of output MFA 2 (register 64932); must match what is connected to the output",
+    "fr": "fonction de la sortie MFA 2 (registre 64932) ; doit correspondre à ce qui est raccordé à la sortie",
+    "de": "Funktion des Ausgangs MFA 2 (Register 64932); muss zum Anschluss am Ausgang passen",
+    "nl": "functie van uitgang MFA 2 (register 64932); moet overeenkomen met wat op de uitgang is aangesloten",
+    "pl": "funkcja wyjścia MFA 2 (rejestr 64932); musi odpowiadać temu, co podłączono do wyjścia",
+    "it": "funzione dell'uscita MFA 2 (registro 64932); deve corrispondere a ciò che è collegato all'uscita"
    },
    "read": true,
    "passive": false,
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-3-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -126299,20 +126740,35 @@
     "it": "Funzione uscita VA"
    },
    "description": {
-    "en": "function of output VA (register 65009)",
-    "fr": "fonction de la sortie VA (registre 65009)",
-    "de": "Funktion des Ausgangs VA (Register 65009)",
-    "nl": "functie van uitgang VA (register 65009)",
-    "pl": "funkcja wyjścia VA (rejestr 65009)",
-    "it": "funzione dell'uscita VA (registro 65009)"
+    "en": "function of output VA (register 65009); must match what is connected to the output",
+    "fr": "fonction de la sortie VA (registre 65009) ; doit correspondre à ce qui est raccordé à la sortie",
+    "de": "Funktion des Ausgangs VA (Register 65009); muss zum Anschluss am Ausgang passen",
+    "nl": "functie van uitgang VA (register 65009); moet overeenkomen met wat op de uitgang is aangesloten",
+    "pl": "funkcja wyjścia VA (rejestr 65009); musi odpowiadać temu, co podłączono do wyjścia",
+    "it": "funzione dell'uscita VA (registro 65009); deve corrispondere a ciò che è collegato all'uscita"
    },
    "read": true,
    "passive": false,
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-3-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "values": {
+     "0": "Fault",
+     "1": "DHWPump",
+     "2": "CirculationPump",
+     "3": "FeedPump"
+    }
+   },
    "fields": [
     {
      "name": "value",
@@ -126393,20 +126849,30 @@
     "it": "Funzione ingresso H1"
    },
    "description": {
-    "en": "function of input H1 (register 65007)",
-    "fr": "fonction de l'entrée H1 (registre 65007)",
-    "de": "Funktion des Eingangs H1 (Register 65007)",
-    "nl": "functie van ingang H1 (register 65007)",
-    "pl": "funkcja wejścia H1 (rejestr 65007)",
-    "it": "funzione dell'ingresso H1 (registro 65007)"
+    "en": "function of input H1 (register 65007); choices of the WCM-KA 2.0 and 3.0 (5 on the 3.0 only); on a first WCM-KA 2 is the system standby, 3 the special level",
+    "fr": "fonction de l'entrée H1 (registre 65007) ; choix des WCM-KA 2.0 et 3.0 (5 sur le 3.0 seulement) ; sur un premier WCM-KA, 2 est l'installation en veille, 3 le niveau spécial",
+    "de": "Funktion des Eingangs H1 (Register 65007); Auswahl des WCM-KA 2.0 und 3.0 (5 nur beim 3.0); bei einem ersten WCM-KA ist 2 Anlage Standby, 3 das Sonderniveau",
+    "nl": "functie van ingang H1 (register 65007); keuzes van de WCM-KA 2.0 en 3.0 (5 alleen op de 3.0); op een eerste WCM-KA is 2 installatie stand-by, 3 het speciale niveau",
+    "pl": "funkcja wejścia H1 (rejestr 65007); opcje WCM-KA 2.0 i 3.0 (5 tylko w 3.0); w pierwszym WCM-KA 2 to instalacja w czuwaniu, 3 poziom specjalny",
+    "it": "funzione dell'ingresso H1 (registro 65007); scelte del WCM-KA 2.0 e 3.0 (5 solo sul 3.0); su un primo WCM-KA 2 è l'impianto in standby, 3 il livello speciale"
    },
    "read": true,
    "passive": false,
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "vendor-tool-simulated-settings-2026-12-27",
+    "write-tests-3-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -126414,8 +126880,10 @@
      "values": {
       "0": "HeatingRelease",
       "1": "DHWRelease",
-      "2": "SystemStandby",
-      "3": "SpecialLevel"
+      "2": "BoilerStandby",
+      "3": "SystemStandby",
+      "4": "SpecialLevel",
+      "5": "BoilerLock"
      },
      "value_labels": {
       "0": {
@@ -126435,6 +126903,14 @@
        "it": "Abilitazione acqua calda sanitaria"
       },
       "2": {
+       "en": "Boiler standby (WTC)",
+       "fr": "Veille chaudière (WTC)",
+       "de": "Kessel-Standby (WTC)",
+       "nl": "Stand-by ketel (WTC)",
+       "pl": "Czuwanie kotła (WTC)",
+       "it": "Standby caldaia (WTC)"
+      },
+      "3": {
        "en": "System standby",
        "fr": "Installation en veille",
        "de": "Anlage Standby",
@@ -126442,13 +126918,21 @@
        "pl": "Instalacja w czuwaniu",
        "it": "Impianto in standby"
       },
-      "3": {
+      "4": {
        "en": "Special level",
        "fr": "Niveau spécial",
        "de": "Sonderniveau",
        "nl": "Speciaal niveau",
        "pl": "Poziom specjalny",
        "it": "Livello speciale"
+      },
+      "5": {
+       "en": "Boiler lock (WTC)",
+       "fr": "Blocage chaudière (WTC)",
+       "de": "Kesselsperre (WTC)",
+       "nl": "Ketelblokkering (WTC)",
+       "pl": "Blokada kotła (WTC)",
+       "it": "Blocco caldaia (WTC)"
       }
      },
      "description": {
@@ -126490,8 +126974,17 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-3-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -126557,8 +127050,17 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-3-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -136407,7 +136909,8 @@
       0,
       1092
      ],
-     "unit": "min"
+     "unit": "min",
+     "read_here": "0 on 08 and 18, P34 off"
     },
     "compare": {
      "what": "the cycle lock P34 after a burner stop: two reads a minute apart",
@@ -136420,12 +136923,16 @@
      "software": [
       "1104"
      ],
-     "note": "one read of this message beside the panel settles it"
+     "note": "needs a boiler with P34 set, just after a burner stop: with P34 off the value stays 0"
     },
     "sources": [
      {
       "kind": "vendor-tool",
       "note": "code of the boiler window and its symbol table WH11928: place, order, coding"
+     },
+     {
+      "kind": "bus-read",
+      "note": "08 and 18 answered 00 ff 00 00 on 2026-12-23, burners off: the two bytes read behind XRAM 0x77, request 07 03 77 13 b3; the last two bytes are this field, 0; P34 is off on both boilers"
      }
     ],
     "memory": {
@@ -136477,122 +136984,6 @@
       "nl": "Branderblokkering tegen pendelen",
       "pl": "Blokada taktowania palnika",
       "it": "Blocco cicli del bruciatore"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
-  "bc2/AutomatDHWSetpoint": {
-   "circuit": "bc2",
-   "name": "AutomatDHWSetpoint",
-   "address": "18",
-   "device": "boiler2",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Hot-water setpoint in force (automat)",
-    "fr": "Consigne d'eau chaude en vigueur (automate)",
-    "de": "Wirksamer Warmwassersollwert (Automat)",
-    "nl": "Geldende gewenste warmwatertemperatuur (automaat)",
-    "pl": "Obowiązująca zadana temperatura CWU (automat)",
-    "it": "Setpoint acqua calda in vigore (centralina)"
-   },
-   "description": {
-    "en": "hot-water setpoint in force of the boiler automat, RAM 0x6f; hypothesis, not established",
-    "fr": "consigne d'eau chaude en vigueur de l'automate de la chaudière, RAM 0x6f ; hypothèse, non établie",
-    "de": "wirksamer Warmwassersollwert des Feuerungsautomaten, RAM 0x6f; Hypothese, nicht belegt",
-    "nl": "geldende gewenste warmwatertemperatuur van de branderautomaat, RAM 0x6f; hypothese, niet vastgesteld",
-    "pl": "obowiązująca zadana temperatura CWU automatu kotła, RAM 0x6f; hipoteza, nieustalona",
-    "it": "setpoint acqua calda in vigore della centralina caldaia, RAM 0x6f; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "boiler-code-reading-2026-12-25",
-    "survey-reads"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h526",
-    "claim": "RAM 0x6f of the automat holds the hot-water setpoint in force, signed.",
-    "expect": {
-     "range": [
-      -40,
-      90
-     ],
-     "unit": "°C"
-    },
-    "compare": {
-     "what": "the hot-water setpoint of a boiler that heats a tank itself",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-GB with the R5 automat"
-     ],
-     "software": [
-      "1104"
-     ],
-     "note": "one read of this message beside the panel settles it"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "code of the boiler window and its symbol table WH11928: place, order, coding"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 111,
-     "length": 1
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "value",
-     "type": "SCH",
-     "unit": "°C",
-     "description": {
-      "en": "hot-water setpoint in force",
-      "fr": "consigne d'eau chaude en vigueur",
-      "de": "wirksamer Warmwassersollwert",
-      "nl": "geldende gewenste warmwatertemperatuur",
-      "pl": "obowiązująca zadana temperatura CWU",
-      "it": "setpoint acqua calda in vigore"
-     },
-     "label": {
-      "en": "Hot-water setpoint in force",
-      "fr": "Consigne d'eau chaude en vigueur",
-      "de": "Wirksamer Warmwassersollwert",
-      "nl": "Geldende gewenste warmwatertemperatuur",
-      "pl": "Obowiązująca zadana temperatura CWU",
-      "it": "Setpoint acqua calda in vigore"
      },
      "kind": "diagnostic"
     }
@@ -172474,7 +172865,7 @@
      "software": [
       "0315"
      ],
-     "note": "open: valve 1 against valve 2 (only seen together), the outputs MFA and VA (never on)"
+     "note": "open: valve 1 against valve 2 (only seen together), the output MFA (on once, nothing seen at the output) and VA (never on)"
     },
     "sources": [
      {
@@ -172488,6 +172879,10 @@
      {
       "kind": "report",
       "note": "WTC 25-A 03.15, its owner, 2026-12-25: both gas valves and the pump in operation; 00 40 with the pump alone, 00 00 at rest. Bit 20 on with the valves, not named by the tool"
+     },
+     {
+      "kind": "report",
+      "note": "the same boiler, 2026-12-26, one read: output MFA and pump on, burner off, pump signal 60 as set for hot water (P45); bit 80, not named by the tool, on as well. 00 60 at a start before the valves opened: bit 20 is not a valve"
      }
     ],
     "memory": {
@@ -173638,7 +174033,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h451",
-    "claim": "RAM byte 0x77 of the gas automat 03.xx holds fan PWM signal, raw, 0.4 % a step; never read on any bus.",
+    "claim": "RAM byte 0x77 of the gas automat 03.xx holds fan PWM signal, raw, 0.4 % a step.",
     "expect": {
      "range": [
       0,
@@ -173657,12 +174052,16 @@
      "software": [
       "0315"
      ],
-     "note": "a read of this automat by its owner settles it; reports through the add-on's GitHub report"
+     "note": "read with the burner on, but no window or panel value beside it: the panel shows the speed (I23), not the PWM"
     },
     "sources": [
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: two values set in this byte, both shown as claimed (03.15); no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 25-A 03.15, its owner, 2026-12-26: 45 twice in steady operation; 00 31 and 00 7b near a start; 00 00 with the burner off. Nothing beside it"
      }
     ],
     "memory": {
@@ -198441,12 +198840,12 @@
     "it": "Tipo di circuito di riscaldamento"
    },
    "description": {
-    "en": "heating circuit type, read only",
-    "fr": "type de circuit de chauffage, en lecture seule",
-    "de": "Heizkreistyp, nur lesbar",
-    "nl": "stookkringtype, alleen leesbaar",
-    "pl": "typ obiegu grzewczego, tylko do odczytu",
-    "it": "tipo di circuito di riscaldamento, sola lettura"
+    "en": "heating circuit type; a change resets the slope and can change the maximum flow temperature (50 °C at most for a floor type): check both afterwards",
+    "fr": "type de circuit de chauffage ; un changement réinitialise la pente et peut modifier la température de départ maximale (50 °C au plus pour un type plancher) : vérifier les deux ensuite",
+    "de": "Heizkreistyp; eine Änderung setzt die Steilheit zurück und kann die maximale Vorlauftemperatur ändern (höchstens 50 °C bei einem Fußbodentyp): danach beide prüfen",
+    "nl": "stookkringtype; een wijziging zet de steilheid terug en kan de maximale vertrektemperatuur wijzigen (hoogstens 50 °C bij een vloertype): daarna beide controleren",
+    "pl": "typ obiegu grzewczego; zmiana resetuje nachylenie i może zmienić maksymalną temperaturę zasilania (najwyżej 50 °C dla typu podłogowego): potem sprawdzić obie wartości",
+    "it": "tipo di circuito di riscaldamento; una modifica reimposta la pendenza e può cambiare la temperatura di mandata massima (al massimo 50 °C per un tipo a pavimento): controllare poi entrambe"
    },
    "read": true,
    "passive": false,
@@ -198454,7 +198853,8 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
-    "larger-cascades"
+    "larger-cascades",
+    "vendor-tool-simulated-settings-2026-12-27"
    ],
    "fields": [
     {
@@ -200588,12 +200988,12 @@
     "it": "Funzione ingresso H1"
    },
    "description": {
-    "en": "function of input H1 of the room unit",
-    "fr": "fonction de l'entrée H1 de la commande à distance",
-    "de": "Funktion des Eingangs H1 der Fernbedienstation",
-    "nl": "functie van ingang H1 van de afstandsbedieningseenheid",
-    "pl": "funkcja wejścia H1 modułu pokojowego",
-    "it": "funzione dell'ingresso H1 dell'unità ambiente"
+    "en": "function of input H1 of the room unit; with the contact closed a change acts within seconds, and 0 holds the circuit at frost protection",
+    "fr": "fonction de l'entrée H1 de la commande à distance ; contact fermé, un changement agit en quelques secondes et 0 maintient le circuit en hors-gel",
+    "de": "Funktion des Eingangs H1 der Fernbedienstation; bei geschlossenem Kontakt wirkt eine Änderung binnen Sekunden, und 0 hält den Heizkreis im Frostschutz",
+    "nl": "functie van ingang H1 van de afstandsbedieningseenheid; bij gesloten contact werkt een wijziging binnen enkele seconden, en 0 houdt de stookkring op vorstbeveiliging",
+    "pl": "funkcja wejścia H1 modułu pokojowego; przy zamkniętym styku zmiana działa w ciągu kilku sekund, a 0 utrzymuje obieg w ochronie przed zamarzaniem",
+    "it": "funzione dell'ingresso H1 dell'unità ambiente; a contatto chiuso una modifica agisce in pochi secondi e 0 mantiene il circuito in protezione antigelo"
    },
    "read": true,
    "passive": false,
@@ -201470,12 +201870,12 @@
     "it": "Funzionamento ridotto"
    },
    "description": {
-    "en": "reduced periods: frost protection or setback (parameter 501), read only",
-    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501), en lecture seule",
-    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501), nur lesbar",
-    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501), alleen leesbaar",
-    "pl": "okresy obniżone: ochrona przed zamarzaniem lub obniżenie (parametr 501), tylko do odczytu",
-    "it": "periodi ridotti: protezione antigelo o funzionamento ridotto (parametro 501), sola lettura"
+    "en": "reduced periods: frost protection or setback (parameter 501)",
+    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501)",
+    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501)",
+    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501)",
+    "pl": "okresy obniżone: ochrona przed zamarzaniem lub obniżenie (parametr 501)",
+    "it": "periodi ridotti: protezione antigelo o funzionamento ridotto (parametro 501)"
    },
    "read": true,
    "passive": false,
@@ -201539,12 +201939,12 @@
     "it": "Tipo di costruzione"
    },
    "description": {
-    "en": "building construction, heavy or light (parameter 504), read only",
-    "fr": "type de construction, lourde ou légère (paramètre 504), en lecture seule",
-    "de": "Bauweise, schwer oder leicht (Parameter 504), nur lesbar",
-    "nl": "bouwwijze, zwaar of licht (parameter 504), alleen leesbaar",
-    "pl": "konstrukcja budynku, ciężka lub lekka (parametr 504), tylko do odczytu",
-    "it": "tipo di costruzione dell'edificio, pesante o leggera (parametro 504), sola lettura"
+    "en": "building construction, heavy or light (parameter 504)",
+    "fr": "type de construction, lourde ou légère (paramètre 504)",
+    "de": "Bauweise, schwer oder leicht (Parameter 504)",
+    "nl": "bouwwijze, zwaar of licht (parameter 504)",
+    "pl": "konstrukcja budynku, ciężka lub lekka (parametr 504)",
+    "it": "tipo di costruzione dell'edificio, pesante o leggera (parametro 504)"
    },
    "read": true,
    "passive": false,
@@ -218557,12 +218957,12 @@
     "it": "Tipo di circuito di riscaldamento"
    },
    "description": {
-    "en": "heating circuit type, read only",
-    "fr": "type de circuit de chauffage, en lecture seule",
-    "de": "Heizkreistyp, nur lesbar",
-    "nl": "stookkringtype, alleen leesbaar",
-    "pl": "typ obiegu grzewczego, tylko do odczytu",
-    "it": "tipo di circuito di riscaldamento, sola lettura"
+    "en": "heating circuit type; a change resets the slope and can change the maximum flow temperature (50 °C at most for a floor type): check both afterwards",
+    "fr": "type de circuit de chauffage ; un changement réinitialise la pente et peut modifier la température de départ maximale (50 °C au plus pour un type plancher) : vérifier les deux ensuite",
+    "de": "Heizkreistyp; eine Änderung setzt die Steilheit zurück und kann die maximale Vorlauftemperatur ändern (höchstens 50 °C bei einem Fußbodentyp): danach beide prüfen",
+    "nl": "stookkringtype; een wijziging zet de steilheid terug en kan de maximale vertrektemperatuur wijzigen (hoogstens 50 °C bij een vloertype): daarna beide controleren",
+    "pl": "typ obiegu grzewczego; zmiana resetuje nachylenie i może zmienić maksymalną temperaturę zasilania (najwyżej 50 °C dla typu podłogowego): potem sprawdzić obie wartości",
+    "it": "tipo di circuito di riscaldamento; una modifica reimposta la pendenza e può cambiare la temperatura di mandata massima (al massimo 50 °C per un tipo a pavimento): controllare poi entrambe"
    },
    "read": true,
    "passive": false,
@@ -218570,7 +218970,8 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
-    "larger-cascades"
+    "larger-cascades",
+    "vendor-tool-simulated-settings-2026-12-27"
    ],
    "fields": [
     {
@@ -220704,12 +221105,12 @@
     "it": "Funzione ingresso H1"
    },
    "description": {
-    "en": "function of input H1 of the room unit",
-    "fr": "fonction de l'entrée H1 de la commande à distance",
-    "de": "Funktion des Eingangs H1 der Fernbedienstation",
-    "nl": "functie van ingang H1 van de afstandsbedieningseenheid",
-    "pl": "funkcja wejścia H1 modułu pokojowego",
-    "it": "funzione dell'ingresso H1 dell'unità ambiente"
+    "en": "function of input H1 of the room unit; with the contact closed a change acts within seconds, and 0 holds the circuit at frost protection",
+    "fr": "fonction de l'entrée H1 de la commande à distance ; contact fermé, un changement agit en quelques secondes et 0 maintient le circuit en hors-gel",
+    "de": "Funktion des Eingangs H1 der Fernbedienstation; bei geschlossenem Kontakt wirkt eine Änderung binnen Sekunden, und 0 hält den Heizkreis im Frostschutz",
+    "nl": "functie van ingang H1 van de afstandsbedieningseenheid; bij gesloten contact werkt een wijziging binnen enkele seconden, en 0 houdt de stookkring op vorstbeveiliging",
+    "pl": "funkcja wejścia H1 modułu pokojowego; przy zamkniętym styku zmiana działa w ciągu kilku sekund, a 0 utrzymuje obieg w ochronie przed zamarzaniem",
+    "it": "funzione dell'ingresso H1 dell'unità ambiente; a contatto chiuso una modifica agisce in pochi secondi e 0 mantiene il circuito in protezione antigelo"
    },
    "read": true,
    "passive": false,
@@ -221586,12 +221987,12 @@
     "it": "Funzionamento ridotto"
    },
    "description": {
-    "en": "reduced periods: frost protection or setback (parameter 501), read only",
-    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501), en lecture seule",
-    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501), nur lesbar",
-    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501), alleen leesbaar",
-    "pl": "okresy obniżone: ochrona przed zamarzaniem lub obniżenie (parametr 501), tylko do odczytu",
-    "it": "periodi ridotti: protezione antigelo o funzionamento ridotto (parametro 501), sola lettura"
+    "en": "reduced periods: frost protection or setback (parameter 501)",
+    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501)",
+    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501)",
+    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501)",
+    "pl": "okresy obniżone: ochrona przed zamarzaniem lub obniżenie (parametr 501)",
+    "it": "periodi ridotti: protezione antigelo o funzionamento ridotto (parametro 501)"
    },
    "read": true,
    "passive": false,
@@ -221655,12 +222056,12 @@
     "it": "Tipo di costruzione"
    },
    "description": {
-    "en": "building construction, heavy or light (parameter 504), read only",
-    "fr": "type de construction, lourde ou légère (paramètre 504), en lecture seule",
-    "de": "Bauweise, schwer oder leicht (Parameter 504), nur lesbar",
-    "nl": "bouwwijze, zwaar of licht (parameter 504), alleen leesbaar",
-    "pl": "konstrukcja budynku, ciężka lub lekka (parametr 504), tylko do odczytu",
-    "it": "tipo di costruzione dell'edificio, pesante o leggera (parametro 504), sola lettura"
+    "en": "building construction, heavy or light (parameter 504)",
+    "fr": "type de construction, lourde ou légère (paramètre 504)",
+    "de": "Bauweise, schwer oder leicht (Parameter 504)",
+    "nl": "bouwwijze, zwaar of licht (parameter 504)",
+    "pl": "konstrukcja budynku, ciężka lub lekka (parametr 504)",
+    "it": "tipo di costruzione dell'edificio, pesante o leggera (parametro 504)"
    },
    "read": true,
    "passive": false,
@@ -236514,14 +236915,24 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "wcm-fb-sw9634-2026-12-23"
+    "wcm-fb-sw9634-2026-12-23",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": []
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": -5,
+     "max": 5,
      "description": {
       "en": "room sensor correction",
       "fr": "Correction de la sonde d’ambiance",
@@ -236768,13 +237179,24 @@
    "poll_basis": "default",
    "evidence": [
     "boiler-room-readings-2026-12-23",
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": []
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "unit": "min",
+     "min": 0,
+     "max": 270,
+     "step": 5,
      "description": {
       "en": "minutes",
       "fr": "minutes",
@@ -236921,8 +237343,25 @@
     "on-site-displays-2026-11-29",
     "larger-cascades",
     "vendor-tool-against-new-data",
+    "write-tests-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "values": {
+     "1": "Standby",
+     "3": "HeatingOperation",
+     "4": "SetbackOperation",
+     "5": "HolidaySummer",
+     "11": "HeatingProgram1",
+     "12": "HeatingProgram2",
+     "13": "HeatingProgram3"
+    }
+   },
    "vendor_codes": [
     {
      "code": "P111",
@@ -237423,8 +237862,17 @@
    "evidence": [
     "legionella-solar-circulation-2026-12-25",
     "register-survey-findings",
-    "no-value-registers"
+    "no-value-registers",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -237492,8 +237940,17 @@
    "evidence": [
     "legionella-solar-circulation-2026-12-25",
     "register-survey-findings",
-    "no-value-registers"
+    "no-value-registers",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -237608,8 +238065,17 @@
    "poll_basis": "default",
    "evidence": [
     "legionella-start-time-room-units",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -239246,12 +239712,12 @@
     "it": "Tipo di circuito di riscaldamento"
    },
    "description": {
-    "en": "heating circuit type, read only",
-    "fr": "type de circuit de chauffage, en lecture seule",
-    "de": "Heizkreistyp, nur lesbar",
-    "nl": "stookkringtype, alleen leesbaar",
-    "pl": "typ obiegu grzewczego, tylko do odczytu",
-    "it": "tipo di circuito di riscaldamento, sola lettura"
+    "en": "heating circuit type; a change resets the slope and can change the maximum flow temperature (50 °C at most for a floor type): check both afterwards",
+    "fr": "type de circuit de chauffage ; un changement réinitialise la pente et peut modifier la température de départ maximale (50 °C au plus pour un type plancher) : vérifier les deux ensuite",
+    "de": "Heizkreistyp; eine Änderung setzt die Steilheit zurück und kann die maximale Vorlauftemperatur ändern (höchstens 50 °C bei einem Fußbodentyp): danach beide prüfen",
+    "nl": "stookkringtype; een wijziging zet de steilheid terug en kan de maximale vertrektemperatuur wijzigen (hoogstens 50 °C bij een vloertype): daarna beide controleren",
+    "pl": "typ obiegu grzewczego; zmiana resetuje nachylenie i może zmienić maksymalną temperaturę zasilania (najwyżej 50 °C dla typu podłogowego): potem sprawdzić obie wartości",
+    "it": "tipo di circuito di riscaldamento; una modifica reimposta la pendenza e può cambiare la temperatura di mandata massima (al massimo 50 °C per un tipo a pavimento): controllare poi entrambe"
    },
    "read": true,
    "passive": false,
@@ -239259,8 +239725,18 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "vendor-tool-simulated-settings-2026-12-27",
+    "write-tests-3-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P313",
@@ -239414,8 +239890,17 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "survey-reads"
+    "survey-reads",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -239491,8 +239976,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "below": "DHWSetpoint"
+   },
    "vendor_codes": [
     {
      "code": "P133",
@@ -239506,6 +240000,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": 8,
+     "max": 85,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -239546,8 +240043,18 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "above": "DHWSetbackTemp"
+   },
    "vendor_codes": [
     {
      "code": "P601",
@@ -239561,6 +240068,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": 8,
+     "max": 80,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -239601,8 +240111,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P605",
@@ -239731,8 +240250,17 @@
    "evidence": [
     "survey-reads",
     "ww-push-room-unit",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P609",
@@ -239745,6 +240273,9 @@
      "name": "value",
      "type": "SIN",
      "unit": "s",
+     "min": 30,
+     "max": 1200,
+     "step": 15,
      "description": {
       "en": "seconds",
       "fr": "secondes",
@@ -239786,8 +240317,18 @@
    "evidence": [
     "survey-reads",
     "no-value-registers",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "above": "DHWSetbackTemp"
+   },
    "vendor_codes": [
     {
      "code": "P606",
@@ -239801,6 +240342,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": 8,
+     "max": 80,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -239841,8 +240385,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P153",
@@ -239853,7 +240406,9 @@
    "fields": [
     {
      "name": "value",
-     "type": "SIN"
+     "type": "SIN",
+     "min": 1,
+     "max": 31
     }
    ]
   },
@@ -239886,8 +240441,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P153",
@@ -240051,8 +240615,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P154",
@@ -240063,7 +240636,9 @@
    "fields": [
     {
      "name": "value",
-     "type": "SIN"
+     "type": "SIN",
+     "min": 1,
+     "max": 31
     }
    ]
   },
@@ -240096,8 +240671,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P154",
@@ -241628,12 +242212,12 @@
     "it": "Funzione ingresso H1"
    },
    "description": {
-    "en": "function of input H1 of the room unit",
-    "fr": "fonction de l'entrée H1 de la commande à distance",
-    "de": "Funktion des Eingangs H1 der Fernbedienstation",
-    "nl": "functie van ingang H1 van de afstandsbedieningseenheid",
-    "pl": "funkcja wejścia H1 modułu pokojowego",
-    "it": "funzione dell'ingresso H1 dell'unità ambiente"
+    "en": "function of input H1 of the room unit; with the contact closed a change acts within seconds, and 0 holds the circuit at frost protection",
+    "fr": "fonction de l'entrée H1 de la commande à distance ; contact fermé, un changement agit en quelques secondes et 0 maintient le circuit en hors-gel",
+    "de": "Funktion des Eingangs H1 der Fernbedienstation; bei geschlossenem Kontakt wirkt eine Änderung binnen Sekunden, und 0 hält den Heizkreis im Frostschutz",
+    "nl": "functie van ingang H1 van de afstandsbedieningseenheid; bij gesloten contact werkt een wijziging binnen enkele seconden, en 0 houdt de stookkring op vorstbeveiliging",
+    "pl": "funkcja wejścia H1 modułu pokojowego; przy zamkniętym styku zmiana działa w ciągu kilku sekund, a 0 utrzymuje obieg w ochronie przed zamarzaniem",
+    "it": "funzione dell'ingresso H1 dell'unità ambiente; a contatto chiuso una modifica agisce in pochi secondi e 0 mantiene il circuito in protezione antigelo"
    },
    "read": true,
    "passive": false,
@@ -241642,8 +242226,17 @@
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
     "ebusd-test-session-2026-12-18",
+    "write-tests-3-2026-12-27",
     "boiler-room-readings-2026-12-23"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P401",
@@ -241727,8 +242320,17 @@
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
     "ebusd-test-session-2026-12-18",
+    "write-tests-2026-12-27",
     "boiler-room-readings-2026-12-23"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P430",
@@ -241741,6 +242343,9 @@
      "name": "value",
      "type": "SIN",
      "unit": "s",
+     "min": 0,
+     "max": 240,
+     "step": 10,
      "description": {
       "en": "seconds",
       "fr": "secondes",
@@ -242326,12 +242931,12 @@
     "it": "Funzionamento ridotto"
    },
    "description": {
-    "en": "reduced periods: frost protection or setback (parameter 501), read only",
-    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501), en lecture seule",
-    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501), nur lesbar",
-    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501), alleen leesbaar",
-    "pl": "okresy obniżone: ochrona przed zamarzaniem lub obniżenie (parametr 501), tylko do odczytu",
-    "it": "periodi ridotti: protezione antigelo o funzionamento ridotto (parametro 501), sola lettura"
+    "en": "reduced periods: frost protection or setback (parameter 501)",
+    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501)",
+    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501)",
+    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501)",
+    "pl": "okresy obniżone: ochrona przed zamarzaniem lub obniżenie (parametr 501)",
+    "it": "periodi ridotti: protezione antigelo o funzionamento ridotto (parametro 501)"
    },
    "read": true,
    "passive": false,
@@ -242339,8 +242944,17 @@
    "poll_basis": "default",
    "evidence": [
     "room-unit-reduced-operation-construction",
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -242394,12 +243008,12 @@
     "it": "Tipo di costruzione"
    },
    "description": {
-    "en": "building construction, heavy or light (parameter 504), read only",
-    "fr": "type de construction, lourde ou légère (paramètre 504), en lecture seule",
-    "de": "Bauweise, schwer oder leicht (Parameter 504), nur lesbar",
-    "nl": "bouwwijze, zwaar of licht (parameter 504), alleen leesbaar",
-    "pl": "konstrukcja budynku, ciężka lub lekka (parametr 504), tylko do odczytu",
-    "it": "tipo di costruzione dell'edificio, pesante o leggera (parametro 504), sola lettura"
+    "en": "building construction, heavy or light (parameter 504)",
+    "fr": "type de construction, lourde ou légère (paramètre 504)",
+    "de": "Bauweise, schwer oder leicht (Parameter 504)",
+    "nl": "bouwwijze, zwaar of licht (parameter 504)",
+    "pl": "konstrukcja budynku, ciężka lub lekka (parametr 504)",
+    "it": "tipo di costruzione dell'edificio, pesante o leggera (parametro 504)"
    },
    "read": true,
    "passive": false,
@@ -242408,8 +243022,17 @@
    "evidence": [
     "room-unit-reduced-operation-construction",
     "ebusd-test-session-2026-12-18",
-    "raw-probe-2026-12-16"
+    "raw-probe-2026-12-16",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -260423,6 +261046,10 @@
      {
       "kind": "report",
       "note": "the third-party files for remote controls read this register number too; they give no answer bytes"
+     },
+     {
+      "kind": "vendor-tool",
+      "note": "simulated bus: the tool shows 0 as off and 1 as on for a remote control 26.34 at 75, and writes the unit, then its module"
      }
     ],
     "register": 277
@@ -291156,7 +291783,8 @@
       0,
       1092
      ],
-     "unit": "min"
+     "unit": "min",
+     "read_here": "0 on 08 and 18, P34 off"
     },
     "compare": {
      "what": "the cycle lock P34 after a burner stop: two reads a minute apart",
@@ -291169,12 +291797,16 @@
      "software": [
       "1104"
      ],
-     "note": "one read of this message beside the panel settles it"
+     "note": "needs a boiler with P34 set, just after a burner stop: with P34 off the value stays 0"
     },
     "sources": [
      {
       "kind": "vendor-tool",
       "note": "code of the boiler window and its symbol table WH11928: place, order, coding"
+     },
+     {
+      "kind": "bus-read",
+      "note": "08 and 18 answered 00 ff 00 00 on 2026-12-23, burners off: the two bytes read behind XRAM 0x77, request 07 03 77 13 b3; the last two bytes are this field, 0; P34 is off on both boilers"
      }
     ],
     "memory": {
@@ -291226,122 +291858,6 @@
       "nl": "Branderblokkering tegen pendelen",
       "pl": "Blokada taktowania palnika",
       "it": "Blocco cicli del bruciatore"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
-  "bc3/AutomatDHWSetpoint": {
-   "circuit": "bc3",
-   "name": "AutomatDHWSetpoint",
-   "address": "38",
-   "device": "boiler3",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Hot-water setpoint in force (automat)",
-    "fr": "Consigne d'eau chaude en vigueur (automate)",
-    "de": "Wirksamer Warmwassersollwert (Automat)",
-    "nl": "Geldende gewenste warmwatertemperatuur (automaat)",
-    "pl": "Obowiązująca zadana temperatura CWU (automat)",
-    "it": "Setpoint acqua calda in vigore (centralina)"
-   },
-   "description": {
-    "en": "hot-water setpoint in force of the boiler automat, RAM 0x6f; hypothesis, not established",
-    "fr": "consigne d'eau chaude en vigueur de l'automate de la chaudière, RAM 0x6f ; hypothèse, non établie",
-    "de": "wirksamer Warmwassersollwert des Feuerungsautomaten, RAM 0x6f; Hypothese, nicht belegt",
-    "nl": "geldende gewenste warmwatertemperatuur van de branderautomaat, RAM 0x6f; hypothese, niet vastgesteld",
-    "pl": "obowiązująca zadana temperatura CWU automatu kotła, RAM 0x6f; hipoteza, nieustalona",
-    "it": "setpoint acqua calda in vigore della centralina caldaia, RAM 0x6f; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "boiler-code-reading-2026-12-25",
-    "survey-reads"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h526",
-    "claim": "RAM 0x6f of the automat holds the hot-water setpoint in force, signed.",
-    "expect": {
-     "range": [
-      -40,
-      90
-     ],
-     "unit": "°C"
-    },
-    "compare": {
-     "what": "the hot-water setpoint of a boiler that heats a tank itself",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-GB with the R5 automat"
-     ],
-     "software": [
-      "1104"
-     ],
-     "note": "one read of this message beside the panel settles it"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "code of the boiler window and its symbol table WH11928: place, order, coding"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 111,
-     "length": 1
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "value",
-     "type": "SCH",
-     "unit": "°C",
-     "description": {
-      "en": "hot-water setpoint in force",
-      "fr": "consigne d'eau chaude en vigueur",
-      "de": "wirksamer Warmwassersollwert",
-      "nl": "geldende gewenste warmwatertemperatuur",
-      "pl": "obowiązująca zadana temperatura CWU",
-      "it": "setpoint acqua calda in vigore"
-     },
-     "label": {
-      "en": "Hot-water setpoint in force",
-      "fr": "Consigne d'eau chaude en vigueur",
-      "de": "Wirksamer Warmwassersollwert",
-      "nl": "Geldende gewenste warmwatertemperatuur",
-      "pl": "Obowiązująca zadana temperatura CWU",
-      "it": "Setpoint acqua calda in vigore"
      },
      "kind": "diagnostic"
     }
@@ -327223,7 +327739,7 @@
      "software": [
       "0315"
      ],
-     "note": "open: valve 1 against valve 2 (only seen together), the outputs MFA and VA (never on)"
+     "note": "open: valve 1 against valve 2 (only seen together), the output MFA (on once, nothing seen at the output) and VA (never on)"
     },
     "sources": [
      {
@@ -327237,6 +327753,10 @@
      {
       "kind": "report",
       "note": "WTC 25-A 03.15, its owner, 2026-12-25: both gas valves and the pump in operation; 00 40 with the pump alone, 00 00 at rest. Bit 20 on with the valves, not named by the tool"
+     },
+     {
+      "kind": "report",
+      "note": "the same boiler, 2026-12-26, one read: output MFA and pump on, burner off, pump signal 60 as set for hot water (P45); bit 80, not named by the tool, on as well. 00 60 at a start before the valves opened: bit 20 is not a valve"
      }
     ],
     "memory": {
@@ -328387,7 +328907,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h451",
-    "claim": "RAM byte 0x77 of the gas automat 03.xx holds fan PWM signal, raw, 0.4 % a step; never read on any bus.",
+    "claim": "RAM byte 0x77 of the gas automat 03.xx holds fan PWM signal, raw, 0.4 % a step.",
     "expect": {
      "range": [
       0,
@@ -328406,12 +328926,16 @@
      "software": [
       "0315"
      ],
-     "note": "a read of this automat by its owner settles it; reports through the add-on's GitHub report"
+     "note": "read with the burner on, but no window or panel value beside it: the panel shows the speed (I23), not the PWM"
     },
     "sources": [
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: two values set in this byte, both shown as claimed (03.15); no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 25-A 03.15, its owner, 2026-12-26: 45 twice in steady operation; 00 31 and 00 7b near a start; 00 00 with the burner off. Nothing beside it"
      }
     ],
     "memory": {
@@ -353190,12 +353714,12 @@
     "it": "Tipo di circuito di riscaldamento"
    },
    "description": {
-    "en": "heating circuit type, read only",
-    "fr": "type de circuit de chauffage, en lecture seule",
-    "de": "Heizkreistyp, nur lesbar",
-    "nl": "stookkringtype, alleen leesbaar",
-    "pl": "typ obiegu grzewczego, tylko do odczytu",
-    "it": "tipo di circuito di riscaldamento, sola lettura"
+    "en": "heating circuit type; a change resets the slope and can change the maximum flow temperature (50 °C at most for a floor type): check both afterwards",
+    "fr": "type de circuit de chauffage ; un changement réinitialise la pente et peut modifier la température de départ maximale (50 °C au plus pour un type plancher) : vérifier les deux ensuite",
+    "de": "Heizkreistyp; eine Änderung setzt die Steilheit zurück und kann die maximale Vorlauftemperatur ändern (höchstens 50 °C bei einem Fußbodentyp): danach beide prüfen",
+    "nl": "stookkringtype; een wijziging zet de steilheid terug en kan de maximale vertrektemperatuur wijzigen (hoogstens 50 °C bij een vloertype): daarna beide controleren",
+    "pl": "typ obiegu grzewczego; zmiana resetuje nachylenie i może zmienić maksymalną temperaturę zasilania (najwyżej 50 °C dla typu podłogowego): potem sprawdzić obie wartości",
+    "it": "tipo di circuito di riscaldamento; una modifica reimposta la pendenza e può cambiare la temperatura di mandata massima (al massimo 50 °C per un tipo a pavimento): controllare poi entrambe"
    },
    "read": true,
    "passive": false,
@@ -353203,7 +353727,8 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
-    "larger-cascades"
+    "larger-cascades",
+    "vendor-tool-simulated-settings-2026-12-27"
    ],
    "fields": [
     {
@@ -355337,12 +355862,12 @@
     "it": "Funzione ingresso H1"
    },
    "description": {
-    "en": "function of input H1 of the room unit",
-    "fr": "fonction de l'entrée H1 de la commande à distance",
-    "de": "Funktion des Eingangs H1 der Fernbedienstation",
-    "nl": "functie van ingang H1 van de afstandsbedieningseenheid",
-    "pl": "funkcja wejścia H1 modułu pokojowego",
-    "it": "funzione dell'ingresso H1 dell'unità ambiente"
+    "en": "function of input H1 of the room unit; with the contact closed a change acts within seconds, and 0 holds the circuit at frost protection",
+    "fr": "fonction de l'entrée H1 de la commande à distance ; contact fermé, un changement agit en quelques secondes et 0 maintient le circuit en hors-gel",
+    "de": "Funktion des Eingangs H1 der Fernbedienstation; bei geschlossenem Kontakt wirkt eine Änderung binnen Sekunden, und 0 hält den Heizkreis im Frostschutz",
+    "nl": "functie van ingang H1 van de afstandsbedieningseenheid; bij gesloten contact werkt een wijziging binnen enkele seconden, en 0 houdt de stookkring op vorstbeveiliging",
+    "pl": "funkcja wejścia H1 modułu pokojowego; przy zamkniętym styku zmiana działa w ciągu kilku sekund, a 0 utrzymuje obieg w ochronie przed zamarzaniem",
+    "it": "funzione dell'ingresso H1 dell'unità ambiente; a contatto chiuso una modifica agisce in pochi secondi e 0 mantiene il circuito in protezione antigelo"
    },
    "read": true,
    "passive": false,
@@ -356219,12 +356744,12 @@
     "it": "Funzionamento ridotto"
    },
    "description": {
-    "en": "reduced periods: frost protection or setback (parameter 501), read only",
-    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501), en lecture seule",
-    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501), nur lesbar",
-    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501), alleen leesbaar",
-    "pl": "okresy obniżone: ochrona przed zamarzaniem lub obniżenie (parametr 501), tylko do odczytu",
-    "it": "periodi ridotti: protezione antigelo o funzionamento ridotto (parametro 501), sola lettura"
+    "en": "reduced periods: frost protection or setback (parameter 501)",
+    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501)",
+    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501)",
+    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501)",
+    "pl": "okresy obniżone: ochrona przed zamarzaniem lub obniżenie (parametr 501)",
+    "it": "periodi ridotti: protezione antigelo o funzionamento ridotto (parametro 501)"
    },
    "read": true,
    "passive": false,
@@ -356288,12 +356813,12 @@
     "it": "Tipo di costruzione"
    },
    "description": {
-    "en": "building construction, heavy or light (parameter 504), read only",
-    "fr": "type de construction, lourde ou légère (paramètre 504), en lecture seule",
-    "de": "Bauweise, schwer oder leicht (Parameter 504), nur lesbar",
-    "nl": "bouwwijze, zwaar of licht (parameter 504), alleen leesbaar",
-    "pl": "konstrukcja budynku, ciężka lub lekka (parametr 504), tylko do odczytu",
-    "it": "tipo di costruzione dell'edificio, pesante o leggera (parametro 504), sola lettura"
+    "en": "building construction, heavy or light (parameter 504)",
+    "fr": "type de construction, lourde ou légère (paramètre 504)",
+    "de": "Bauweise, schwer oder leicht (Parameter 504)",
+    "nl": "bouwwijze, zwaar of licht (parameter 504)",
+    "pl": "konstrukcja budynku, ciężka lub lekka (parametr 504)",
+    "it": "tipo di costruzione dell'edificio, pesante o leggera (parametro 504)"
    },
    "read": true,
    "passive": false,
@@ -379969,14 +380494,26 @@
    "poll_basis": "default",
    "evidence": [
     "module-hot-water-settings",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": -10,
+     "max": -1,
+     "step": 0.5,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -380017,13 +380554,25 @@
    "poll_basis": "default",
    "evidence": [
     "module-hot-water-settings",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "unit": "min",
+     "min": 0,
+     "max": 180,
+     "step": 10,
      "description": {
       "en": "minutes",
       "fr": "minutes",
@@ -380795,8 +381344,17 @@
    "evidence": [
     "survey-reads",
     "larger-cascades",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P465",
@@ -380810,6 +381368,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": 1,
+     "max": 24,
+     "step": 1,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -380991,8 +381552,25 @@
     "modules-programs",
     "on-site-displays-2026-11-29",
     "larger-cascades",
-    "vendor-tool-against-new-data"
+    "vendor-tool-against-new-data",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "values": {
+     "1": "Standby",
+     "3": "HeatingOperation",
+     "4": "SetbackOperation",
+     "5": "HolidaySummer",
+     "11": "HeatingProgram1",
+     "12": "HeatingProgram2",
+     "13": "HeatingProgram3"
+    }
+   },
    "fields": [
     {
      "name": "value",
@@ -381207,14 +381785,26 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": -10,
+     "max": 10,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -381255,13 +381845,26 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "above": "PumpSpeedMin"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "unit": "%",
+     "min": 20,
+     "max": 100,
+     "step": 1,
      "description": {
       "en": "percent",
       "fr": "pour cent",
@@ -381302,13 +381905,26 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "below": "PumpSpeedMax"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "unit": "%",
+     "min": 20,
+     "max": 100,
+     "step": 1,
      "description": {
       "en": "percent",
       "fr": "pour cent",
@@ -381387,14 +382003,26 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": -1,
+     "max": 3,
+     "step": 1,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -381435,14 +382063,24 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "ebusd-test-session-2026-12-19"
+    "ebusd-test-session-2026-12-19",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": []
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": 0,
+     "max": 10,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -381483,12 +382121,24 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "ebusd-test-session-2026-12-19"
+    "ebusd-test-session-2026-12-19",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
-     "type": "SIN"
+     "type": "SIN",
+     "min": 1,
+     "max": 20,
+     "step": 1
     }
    ]
   },
@@ -381589,14 +382239,26 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "ebusd-test-session-2026-12-19"
+    "ebusd-test-session-2026-12-19",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": -4,
+     "max": 4,
+     "step": 0.5,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -381637,8 +382299,17 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "ebusd-test-session-2026-12-19"
+    "ebusd-test-session-2026-12-19",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -381706,8 +382377,17 @@
    "evidence": [
     "survey-reads",
     "larger-cascades",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P610",
@@ -381721,6 +382401,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": 8,
+     "max": 60,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -382315,14 +382998,28 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "below": "SupplyMaxTemp",
+    "above": "SetbackSupplyTemp"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": 8,
+     "max": 85,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -382362,14 +383059,28 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "below": "NormalSupplyTemp",
+    "above": "SupplyMinTemp"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": 8,
+     "max": 85,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -382409,8 +383120,17 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -382545,8 +383265,17 @@
    "poll_basis": "default",
    "evidence": [
     "ebusd-test-session-2026-12-18",
-    "ebusd-test-session-2026-12-19"
+    "ebusd-test-session-2026-12-19",
+    "write-tests-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -383508,14 +384237,26 @@
    "poll_basis": "default",
    "evidence": [
     "module-hot-water-settings",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": -10,
+     "max": -1,
+     "step": 0.5,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -383556,13 +384297,25 @@
    "poll_basis": "default",
    "evidence": [
     "module-hot-water-settings",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "unit": "min",
+     "min": 0,
+     "max": 180,
+     "step": 10,
      "description": {
       "en": "minutes",
       "fr": "minutes",
@@ -384797,8 +385550,17 @@
    "evidence": [
     "survey-reads",
     "larger-cascades",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P425",
@@ -384812,6 +385574,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": 1,
+     "max": 24,
+     "step": 1,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -384994,8 +385759,25 @@
     "on-site-displays-2026-11-29",
     "larger-cascades",
     "vendor-tool-against-new-data",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "values": {
+     "1": "Standby",
+     "3": "HeatingOperation",
+     "4": "SetbackOperation",
+     "5": "HolidaySummer",
+     "11": "HeatingProgram1",
+     "12": "HeatingProgram2",
+     "13": "HeatingProgram3"
+    }
+   },
    "vendor_codes": [
     {
      "code": "P111",
@@ -385123,14 +385905,26 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": -10,
+     "max": 10,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -385171,13 +385965,26 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "above": "PumpSpeedMin"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "unit": "%",
+     "min": 20,
+     "max": 100,
+     "step": 1,
      "description": {
       "en": "percent",
       "fr": "pour cent",
@@ -385218,13 +386025,26 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "below": "PumpSpeedMax"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "unit": "%",
+     "min": 20,
+     "max": 100,
+     "step": 1,
      "description": {
       "en": "percent",
       "fr": "pour cent",
@@ -385303,14 +386123,26 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": -1,
+     "max": 3,
+     "step": 1,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -385351,14 +386183,24 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "ebusd-test-session-2026-12-19"
+    "ebusd-test-session-2026-12-19",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": []
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": 0,
+     "max": 10,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -385399,12 +386241,24 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "ebusd-test-session-2026-12-19"
+    "ebusd-test-session-2026-12-19",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
-     "type": "SIN"
+     "type": "SIN",
+     "min": 1,
+     "max": 20,
+     "step": 1
     }
    ]
   },
@@ -385505,14 +386359,26 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "ebusd-test-session-2026-12-19"
+    "ebusd-test-session-2026-12-19",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "K",
+     "min": -4,
+     "max": 4,
+     "step": 0.5,
      "description": {
       "en": "temperature difference",
       "fr": "différentiel de température",
@@ -385553,8 +386419,17 @@
    "poll_basis": "default",
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
-    "ebusd-test-session-2026-12-19"
+    "ebusd-test-session-2026-12-19",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -385622,8 +386497,17 @@
    "evidence": [
     "survey-reads",
     "larger-cascades",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P610",
@@ -385637,6 +386521,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": 8,
+     "max": 60,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -385768,14 +386655,28 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "below": "SupplyMaxTemp",
+    "above": "SetbackSupplyTemp"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": 8,
+     "max": 85,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -385815,14 +386716,28 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "below": "NormalSupplyTemp",
+    "above": "SupplyMinTemp"
+   },
    "fields": [
     {
      "name": "value",
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": 8,
+     "max": 80,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -385862,8 +386777,17 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -385998,8 +386922,17 @@
    "poll_basis": "default",
    "evidence": [
     "ebusd-test-session-2026-12-18",
-    "ebusd-test-session-2026-12-19"
+    "ebusd-test-session-2026-12-19",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -408801,8 +409734,11 @@
    "evidence": [
     "legionella-solar-circulation-2026-12-25",
     "register-survey-findings",
-    "no-value-registers"
+    "no-value-registers",
+    "room-units-shared-store",
+    "write-tests-2-2026-12-27"
    ],
+   "shared_with": "fs1/LegionellaSolar",
    "fields": [
     {
      "name": "value",
@@ -408870,8 +409806,11 @@
    "evidence": [
     "legionella-solar-circulation-2026-12-25",
     "register-survey-findings",
-    "no-value-registers"
+    "no-value-registers",
+    "room-units-shared-store",
+    "write-tests-2-2026-12-27"
    ],
+   "shared_with": "fs1/CircWithLegionella",
    "fields": [
     {
      "name": "value",
@@ -410624,12 +411563,12 @@
     "it": "Tipo di circuito di riscaldamento"
    },
    "description": {
-    "en": "heating circuit type, read only",
-    "fr": "type de circuit de chauffage, en lecture seule",
-    "de": "Heizkreistyp, nur lesbar",
-    "nl": "stookkringtype, alleen leesbaar",
-    "pl": "typ obiegu grzewczego, tylko do odczytu",
-    "it": "tipo di circuito di riscaldamento, sola lettura"
+    "en": "heating circuit type; a change resets the slope and can change the maximum flow temperature (50 °C at most for a floor type): check both afterwards",
+    "fr": "type de circuit de chauffage ; un changement réinitialise la pente et peut modifier la température de départ maximale (50 °C au plus pour un type plancher) : vérifier les deux ensuite",
+    "de": "Heizkreistyp; eine Änderung setzt die Steilheit zurück und kann die maximale Vorlauftemperatur ändern (höchstens 50 °C bei einem Fußbodentyp): danach beide prüfen",
+    "nl": "stookkringtype; een wijziging zet de steilheid terug en kan de maximale vertrektemperatuur wijzigen (hoogstens 50 °C bij een vloertype): daarna beide controleren",
+    "pl": "typ obiegu grzewczego; zmiana resetuje nachylenie i może zmienić maksymalną temperaturę zasilania (najwyżej 50 °C dla typu podłogowego): potem sprawdzić obie wartości",
+    "it": "tipo di circuito di riscaldamento; una modifica reimposta la pendenza e può cambiare la temperatura di mandata massima (al massimo 50 °C per un tipo a pavimento): controllare poi entrambe"
    },
    "read": true,
    "passive": false,
@@ -410637,8 +411576,18 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "vendor-tool-simulated-settings-2026-12-27",
+    "write-tests-3-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P314",
@@ -410792,8 +411741,17 @@
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "survey-reads"
+    "survey-reads",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -410979,8 +411937,11 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "room-units-shared-store",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "shared_with": "fs1/DHWLegionellaDay",
    "vendor_codes": [
     {
      "code": "P605",
@@ -411109,8 +412070,11 @@
    "evidence": [
     "survey-reads",
     "ww-push-room-unit",
+    "room-units-shared-store",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "shared_with": "fs1/LegionellaCirculationTime",
    "vendor_codes": [
     {
      "code": "P609",
@@ -411164,8 +412128,11 @@
    "evidence": [
     "survey-reads",
     "no-value-registers",
+    "room-units-shared-store",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "shared_with": "fs1/LegionellaSetpoint",
    "vendor_codes": [
     {
      "code": "P606",
@@ -411219,8 +412186,11 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "room-units-shared-store",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "shared_with": "fs1/SummerTimeStartDay",
    "vendor_codes": [
     {
      "code": "P153",
@@ -411264,8 +412234,11 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "room-units-shared-store",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "shared_with": "fs1/SummerTimeStartMonth",
    "vendor_codes": [
     {
      "code": "P153",
@@ -411429,8 +412402,11 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "room-units-shared-store",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "shared_with": "fs1/SummerTimeEndDay",
    "vendor_codes": [
     {
      "code": "P154",
@@ -411474,8 +412450,11 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "room-units-shared-store",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "shared_with": "fs1/SummerTimeEndMonth",
    "vendor_codes": [
     {
      "code": "P154",
@@ -413006,12 +413985,12 @@
     "it": "Funzione ingresso H1"
    },
    "description": {
-    "en": "function of input H1 of the room unit",
-    "fr": "fonction de l'entrée H1 de la commande à distance",
-    "de": "Funktion des Eingangs H1 der Fernbedienstation",
-    "nl": "functie van ingang H1 van de afstandsbedieningseenheid",
-    "pl": "funkcja wejścia H1 modułu pokojowego",
-    "it": "funzione dell'ingresso H1 dell'unità ambiente"
+    "en": "function of input H1 of the room unit; with the contact closed a change acts within seconds, and 0 holds the circuit at frost protection",
+    "fr": "fonction de l'entrée H1 de la commande à distance ; contact fermé, un changement agit en quelques secondes et 0 maintient le circuit en hors-gel",
+    "de": "Funktion des Eingangs H1 der Fernbedienstation; bei geschlossenem Kontakt wirkt eine Änderung binnen Sekunden, und 0 hält den Heizkreis im Frostschutz",
+    "nl": "functie van ingang H1 van de afstandsbedieningseenheid; bij gesloten contact werkt een wijziging binnen enkele seconden, en 0 houdt de stookkring op vorstbeveiliging",
+    "pl": "funkcja wejścia H1 modułu pokojowego; przy zamkniętym styku zmiana działa w ciągu kilku sekund, a 0 utrzymuje obieg w ochronie przed zamarzaniem",
+    "it": "funzione dell'ingresso H1 dell'unità ambiente; a contatto chiuso una modifica agisce in pochi secondi e 0 mantiene il circuito in protezione antigelo"
    },
    "read": true,
    "passive": false,
@@ -413020,8 +413999,11 @@
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
     "ebusd-test-session-2026-12-18",
+    "room-units-shared-store",
+    "write-tests-3-2026-12-27",
     "boiler-room-readings-2026-12-23"
    ],
+   "shared_with": "fs1/InputH1Function",
    "vendor_codes": [
     {
      "code": "P401",
@@ -413105,8 +414087,11 @@
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
     "ebusd-test-session-2026-12-18",
+    "room-units-shared-store",
+    "write-tests-2-2026-12-27",
     "boiler-room-readings-2026-12-23"
    ],
+   "shared_with": "fs1/WTCDelay",
    "vendor_codes": [
     {
      "code": "P470",
@@ -416275,6 +417260,10 @@
      {
       "kind": "report",
       "note": "the third-party files for remote controls read this register number too; they give no answer bytes"
+     },
+     {
+      "kind": "vendor-tool",
+      "note": "simulated bus: the tool shows 0 as off and 1 as on for a remote control 26.34 at 75, and writes the unit, then its module"
      }
     ],
     "register": 277
@@ -447008,7 +447997,8 @@
       0,
       1092
      ],
-     "unit": "min"
+     "unit": "min",
+     "read_here": "0 on 08 and 18, P34 off"
     },
     "compare": {
      "what": "the cycle lock P34 after a burner stop: two reads a minute apart",
@@ -447021,12 +448011,16 @@
      "software": [
       "1104"
      ],
-     "note": "one read of this message beside the panel settles it"
+     "note": "needs a boiler with P34 set, just after a burner stop: with P34 off the value stays 0"
     },
     "sources": [
      {
       "kind": "vendor-tool",
       "note": "code of the boiler window and its symbol table WH11928: place, order, coding"
+     },
+     {
+      "kind": "bus-read",
+      "note": "08 and 18 answered 00 ff 00 00 on 2026-12-23, burners off: the two bytes read behind XRAM 0x77, request 07 03 77 13 b3; the last two bytes are this field, 0; P34 is off on both boilers"
      }
     ],
     "memory": {
@@ -447078,122 +448072,6 @@
       "nl": "Branderblokkering tegen pendelen",
       "pl": "Blokada taktowania palnika",
       "it": "Blocco cicli del bruciatore"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
-  "bc4/AutomatDHWSetpoint": {
-   "circuit": "bc4",
-   "name": "AutomatDHWSetpoint",
-   "address": "78",
-   "device": "boiler4",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Hot-water setpoint in force (automat)",
-    "fr": "Consigne d'eau chaude en vigueur (automate)",
-    "de": "Wirksamer Warmwassersollwert (Automat)",
-    "nl": "Geldende gewenste warmwatertemperatuur (automaat)",
-    "pl": "Obowiązująca zadana temperatura CWU (automat)",
-    "it": "Setpoint acqua calda in vigore (centralina)"
-   },
-   "description": {
-    "en": "hot-water setpoint in force of the boiler automat, RAM 0x6f; hypothesis, not established",
-    "fr": "consigne d'eau chaude en vigueur de l'automate de la chaudière, RAM 0x6f ; hypothèse, non établie",
-    "de": "wirksamer Warmwassersollwert des Feuerungsautomaten, RAM 0x6f; Hypothese, nicht belegt",
-    "nl": "geldende gewenste warmwatertemperatuur van de branderautomaat, RAM 0x6f; hypothese, niet vastgesteld",
-    "pl": "obowiązująca zadana temperatura CWU automatu kotła, RAM 0x6f; hipoteza, nieustalona",
-    "it": "setpoint acqua calda in vigore della centralina caldaia, RAM 0x6f; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "boiler-code-reading-2026-12-25",
-    "survey-reads"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h526",
-    "claim": "RAM 0x6f of the automat holds the hot-water setpoint in force, signed.",
-    "expect": {
-     "range": [
-      -40,
-      90
-     ],
-     "unit": "°C"
-    },
-    "compare": {
-     "what": "the hot-water setpoint of a boiler that heats a tank itself",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-GB with the R5 automat"
-     ],
-     "software": [
-      "1104"
-     ],
-     "note": "one read of this message beside the panel settles it"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "code of the boiler window and its symbol table WH11928: place, order, coding"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 111,
-     "length": 1
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "value",
-     "type": "SCH",
-     "unit": "°C",
-     "description": {
-      "en": "hot-water setpoint in force",
-      "fr": "consigne d'eau chaude en vigueur",
-      "de": "wirksamer Warmwassersollwert",
-      "nl": "geldende gewenste warmwatertemperatuur",
-      "pl": "obowiązująca zadana temperatura CWU",
-      "it": "setpoint acqua calda in vigore"
-     },
-     "label": {
-      "en": "Hot-water setpoint in force",
-      "fr": "Consigne d'eau chaude en vigueur",
-      "de": "Wirksamer Warmwassersollwert",
-      "nl": "Geldende gewenste warmwatertemperatuur",
-      "pl": "Obowiązująca zadana temperatura CWU",
-      "it": "Setpoint acqua calda in vigore"
      },
      "kind": "diagnostic"
     }
@@ -483075,7 +483953,7 @@
      "software": [
       "0315"
      ],
-     "note": "open: valve 1 against valve 2 (only seen together), the outputs MFA and VA (never on)"
+     "note": "open: valve 1 against valve 2 (only seen together), the output MFA (on once, nothing seen at the output) and VA (never on)"
     },
     "sources": [
      {
@@ -483089,6 +483967,10 @@
      {
       "kind": "report",
       "note": "WTC 25-A 03.15, its owner, 2026-12-25: both gas valves and the pump in operation; 00 40 with the pump alone, 00 00 at rest. Bit 20 on with the valves, not named by the tool"
+     },
+     {
+      "kind": "report",
+      "note": "the same boiler, 2026-12-26, one read: output MFA and pump on, burner off, pump signal 60 as set for hot water (P45); bit 80, not named by the tool, on as well. 00 60 at a start before the valves opened: bit 20 is not a valve"
      }
     ],
     "memory": {
@@ -484239,7 +485121,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h451",
-    "claim": "RAM byte 0x77 of the gas automat 03.xx holds fan PWM signal, raw, 0.4 % a step; never read on any bus.",
+    "claim": "RAM byte 0x77 of the gas automat 03.xx holds fan PWM signal, raw, 0.4 % a step.",
     "expect": {
      "range": [
       0,
@@ -484258,12 +485140,16 @@
      "software": [
       "0315"
      ],
-     "note": "a read of this automat by its owner settles it; reports through the add-on's GitHub report"
+     "note": "read with the burner on, but no window or panel value beside it: the panel shows the speed (I23), not the PWM"
     },
     "sources": [
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: two values set in this byte, both shown as claimed (03.15); no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 25-A 03.15, its owner, 2026-12-26: 45 twice in steady operation; 00 31 and 00 7b near a start; 00 00 with the burner off. Nothing beside it"
      }
     ],
     "memory": {
@@ -509042,12 +509928,12 @@
     "it": "Tipo di circuito di riscaldamento"
    },
    "description": {
-    "en": "heating circuit type, read only",
-    "fr": "type de circuit de chauffage, en lecture seule",
-    "de": "Heizkreistyp, nur lesbar",
-    "nl": "stookkringtype, alleen leesbaar",
-    "pl": "typ obiegu grzewczego, tylko do odczytu",
-    "it": "tipo di circuito di riscaldamento, sola lettura"
+    "en": "heating circuit type; a change resets the slope and can change the maximum flow temperature (50 °C at most for a floor type): check both afterwards",
+    "fr": "type de circuit de chauffage ; un changement réinitialise la pente et peut modifier la température de départ maximale (50 °C au plus pour un type plancher) : vérifier les deux ensuite",
+    "de": "Heizkreistyp; eine Änderung setzt die Steilheit zurück und kann die maximale Vorlauftemperatur ändern (höchstens 50 °C bei einem Fußbodentyp): danach beide prüfen",
+    "nl": "stookkringtype; een wijziging zet de steilheid terug en kan de maximale vertrektemperatuur wijzigen (hoogstens 50 °C bij een vloertype): daarna beide controleren",
+    "pl": "typ obiegu grzewczego; zmiana resetuje nachylenie i może zmienić maksymalną temperaturę zasilania (najwyżej 50 °C dla typu podłogowego): potem sprawdzić obie wartości",
+    "it": "tipo di circuito di riscaldamento; una modifica reimposta la pendenza e può cambiare la temperatura di mandata massima (al massimo 50 °C per un tipo a pavimento): controllare poi entrambe"
    },
    "read": true,
    "passive": false,
@@ -509055,7 +509941,8 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
-    "larger-cascades"
+    "larger-cascades",
+    "vendor-tool-simulated-settings-2026-12-27"
    ],
    "fields": [
     {
@@ -511189,12 +512076,12 @@
     "it": "Funzione ingresso H1"
    },
    "description": {
-    "en": "function of input H1 of the room unit",
-    "fr": "fonction de l'entrée H1 de la commande à distance",
-    "de": "Funktion des Eingangs H1 der Fernbedienstation",
-    "nl": "functie van ingang H1 van de afstandsbedieningseenheid",
-    "pl": "funkcja wejścia H1 modułu pokojowego",
-    "it": "funzione dell'ingresso H1 dell'unità ambiente"
+    "en": "function of input H1 of the room unit; with the contact closed a change acts within seconds, and 0 holds the circuit at frost protection",
+    "fr": "fonction de l'entrée H1 de la commande à distance ; contact fermé, un changement agit en quelques secondes et 0 maintient le circuit en hors-gel",
+    "de": "Funktion des Eingangs H1 der Fernbedienstation; bei geschlossenem Kontakt wirkt eine Änderung binnen Sekunden, und 0 hält den Heizkreis im Frostschutz",
+    "nl": "functie van ingang H1 van de afstandsbedieningseenheid; bij gesloten contact werkt een wijziging binnen enkele seconden, en 0 houdt de stookkring op vorstbeveiliging",
+    "pl": "funkcja wejścia H1 modułu pokojowego; przy zamkniętym styku zmiana działa w ciągu kilku sekund, a 0 utrzymuje obieg w ochronie przed zamarzaniem",
+    "it": "funzione dell'ingresso H1 dell'unità ambiente; a contatto chiuso una modifica agisce in pochi secondi e 0 mantiene il circuito in protezione antigelo"
    },
    "read": true,
    "passive": false,
@@ -512071,12 +512958,12 @@
     "it": "Funzionamento ridotto"
    },
    "description": {
-    "en": "reduced periods: frost protection or setback (parameter 501), read only",
-    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501), en lecture seule",
-    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501), nur lesbar",
-    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501), alleen leesbaar",
-    "pl": "okresy obniżone: ochrona przed zamarzaniem lub obniżenie (parametr 501), tylko do odczytu",
-    "it": "periodi ridotti: protezione antigelo o funzionamento ridotto (parametro 501), sola lettura"
+    "en": "reduced periods: frost protection or setback (parameter 501)",
+    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501)",
+    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501)",
+    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501)",
+    "pl": "okresy obniżone: ochrona przed zamarzaniem lub obniżenie (parametr 501)",
+    "it": "periodi ridotti: protezione antigelo o funzionamento ridotto (parametro 501)"
    },
    "read": true,
    "passive": false,
@@ -512140,12 +513027,12 @@
     "it": "Tipo di costruzione"
    },
    "description": {
-    "en": "building construction, heavy or light (parameter 504), read only",
-    "fr": "type de construction, lourde ou légère (paramètre 504), en lecture seule",
-    "de": "Bauweise, schwer oder leicht (Parameter 504), nur lesbar",
-    "nl": "bouwwijze, zwaar of licht (parameter 504), alleen leesbaar",
-    "pl": "konstrukcja budynku, ciężka lub lekka (parametr 504), tylko do odczytu",
-    "it": "tipo di costruzione dell'edificio, pesante o leggera (parametro 504), sola lettura"
+    "en": "building construction, heavy or light (parameter 504)",
+    "fr": "type de construction, lourde ou légère (paramètre 504)",
+    "de": "Bauweise, schwer oder leicht (Parameter 504)",
+    "nl": "bouwwijze, zwaar of licht (parameter 504)",
+    "pl": "konstrukcja budynku, ciężka lub lekka (parametr 504)",
+    "it": "tipo di costruzione dell'edificio, pesante o leggera (parametro 504)"
    },
    "read": true,
    "passive": false,
@@ -527098,8 +527985,25 @@
     "on-site-displays-2026-11-29",
     "larger-cascades",
     "vendor-tool-against-new-data",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "values": {
+     "1": "Standby",
+     "3": "HeatingOperation",
+     "4": "SetbackOperation",
+     "5": "HolidaySummer",
+     "11": "HeatingProgram1",
+     "12": "HeatingProgram2",
+     "13": "HeatingProgram3"
+    }
+   },
    "vendor_codes": [
     {
      "code": "P111",
@@ -527600,8 +528504,17 @@
    "evidence": [
     "legionella-solar-circulation-2026-12-25",
     "register-survey-findings",
-    "no-value-registers"
+    "no-value-registers",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -527669,8 +528582,17 @@
    "evidence": [
     "legionella-solar-circulation-2026-12-25",
     "register-survey-findings",
-    "no-value-registers"
+    "no-value-registers",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -527785,8 +528707,17 @@
    "poll_basis": "default",
    "evidence": [
     "legionella-start-time-room-units",
-    "register-survey-findings"
+    "register-survey-findings",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -529423,20 +530354,30 @@
     "it": "Tipo di circuito di riscaldamento"
    },
    "description": {
-    "en": "heating circuit type, read only",
-    "fr": "type de circuit de chauffage, en lecture seule",
-    "de": "Heizkreistyp, nur lesbar",
-    "nl": "stookkringtype, alleen leesbaar",
-    "pl": "typ obiegu grzewczego, tylko do odczytu",
-    "it": "tipo di circuito di riscaldamento, sola lettura"
+    "en": "heating circuit type; a change resets the slope and can change the maximum flow temperature (50 °C at most for a floor type): check both afterwards",
+    "fr": "type de circuit de chauffage ; un changement réinitialise la pente et peut modifier la température de départ maximale (50 °C au plus pour un type plancher) : vérifier les deux ensuite",
+    "de": "Heizkreistyp; eine Änderung setzt die Steilheit zurück und kann die maximale Vorlauftemperatur ändern (höchstens 50 °C bei einem Fußbodentyp): danach beide prüfen",
+    "nl": "stookkringtype; een wijziging zet de steilheid terug en kan de maximale vertrektemperatuur wijzigen (hoogstens 50 °C bij een vloertype): daarna beide controleren",
+    "pl": "typ obiegu grzewczego; zmiana resetuje nachylenie i może zmienić maksymalną temperaturę zasilania (najwyżej 50 °C dla typu podłogowego): potem sprawdzić obie wartości",
+    "it": "tipo di circuito di riscaldamento; una modifica reimposta la pendenza e può cambiare la temperatura di mandata massima (al massimo 50 °C per un tipo a pavimento): controllare poi entrambe"
    },
    "read": true,
    "passive": false,
    "poll": "on_demand",
    "poll_basis": "default",
    "evidence": [
-    "survey-reads"
+    "survey-reads",
+    "vendor-tool-simulated-settings-2026-12-27",
+    "write-tests-3-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -529584,8 +530525,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P423",
@@ -529668,8 +530618,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "below": "DHWSetpoint"
+   },
    "vendor_codes": [
     {
      "code": "P133",
@@ -529683,6 +530642,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": 8,
+     "max": 85,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -529723,8 +530685,18 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "above": "DHWSetbackTemp"
+   },
    "vendor_codes": [
     {
      "code": "P601",
@@ -529738,6 +530710,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": 8,
+     "max": 80,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -529778,8 +530753,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P605",
@@ -529908,8 +530892,17 @@
    "evidence": [
     "survey-reads",
     "ww-push-room-unit",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P609",
@@ -529922,6 +530915,9 @@
      "name": "value",
      "type": "SIN",
      "unit": "s",
+     "min": 30,
+     "max": 1200,
+     "step": 15,
      "description": {
       "en": "seconds",
       "fr": "secondes",
@@ -529963,8 +530959,18 @@
    "evidence": [
     "survey-reads",
     "no-value-registers",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install",
+    "above": "DHWSetbackTemp"
+   },
    "vendor_codes": [
     {
      "code": "P606",
@@ -529978,6 +530984,9 @@
      "type": "SIN",
      "divisor": 10,
      "unit": "°C",
+     "min": 8,
+     "max": 80,
+     "step": 0.5,
      "description": {
       "en": "temperature",
       "fr": "température",
@@ -530018,8 +531027,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P153",
@@ -530030,7 +531048,9 @@
    "fields": [
     {
      "name": "value",
-     "type": "SIN"
+     "type": "SIN",
+     "min": 1,
+     "max": 31
     }
    ]
   },
@@ -530063,8 +531083,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P153",
@@ -530228,8 +531257,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P154",
@@ -530240,7 +531278,9 @@
    "fields": [
     {
      "name": "value",
-     "type": "SIN"
+     "type": "SIN",
+     "min": 1,
+     "max": 31
     }
    ]
   },
@@ -530273,8 +531313,17 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
+    "write-tests-2-2026-12-27",
     "vendor-codes"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P154",
@@ -531805,12 +532854,12 @@
     "it": "Funzione ingresso H1"
    },
    "description": {
-    "en": "function of input H1 of the room unit",
-    "fr": "fonction de l'entrée H1 de la commande à distance",
-    "de": "Funktion des Eingangs H1 der Fernbedienstation",
-    "nl": "functie van ingang H1 van de afstandsbedieningseenheid",
-    "pl": "funkcja wejścia H1 modułu pokojowego",
-    "it": "funzione dell'ingresso H1 dell'unità ambiente"
+    "en": "function of input H1 of the room unit; with the contact closed a change acts within seconds, and 0 holds the circuit at frost protection",
+    "fr": "fonction de l'entrée H1 de la commande à distance ; contact fermé, un changement agit en quelques secondes et 0 maintient le circuit en hors-gel",
+    "de": "Funktion des Eingangs H1 der Fernbedienstation; bei geschlossenem Kontakt wirkt eine Änderung binnen Sekunden, und 0 hält den Heizkreis im Frostschutz",
+    "nl": "functie van ingang H1 van de afstandsbedieningseenheid; bij gesloten contact werkt een wijziging binnen enkele seconden, en 0 houdt de stookkring op vorstbeveiliging",
+    "pl": "funkcja wejścia H1 modułu pokojowego; przy zamkniętym styku zmiana działa w ciągu kilku sekund, a 0 utrzymuje obieg w ochronie przed zamarzaniem",
+    "it": "funzione dell'ingresso H1 dell'unità ambiente; a contatto chiuso una modifica agisce in pochi secondi e 0 mantiene il circuito in protezione antigelo"
    },
    "read": true,
    "passive": false,
@@ -531819,8 +532868,17 @@
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
     "ebusd-test-session-2026-12-18",
+    "write-tests-3-2026-12-27",
     "boiler-room-readings-2026-12-23"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P401",
@@ -531904,8 +532962,17 @@
    "evidence": [
     "vendor-tool-settings-coding-2026-12-23",
     "ebusd-test-session-2026-12-18",
+    "write-tests-2-2026-12-27",
     "boiler-room-readings-2026-12-23"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "vendor_codes": [
     {
      "code": "P430",
@@ -531918,6 +532985,9 @@
      "name": "value",
      "type": "SIN",
      "unit": "s",
+     "min": 0,
+     "max": 240,
+     "step": 10,
      "description": {
       "en": "seconds",
       "fr": "secondes",
@@ -532503,12 +533573,12 @@
     "it": "Funzionamento ridotto"
    },
    "description": {
-    "en": "reduced periods: frost protection or setback (parameter 501), read only",
-    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501), en lecture seule",
-    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501), nur lesbar",
-    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501), alleen leesbaar",
-    "pl": "okresy obniżone: ochrona przed zamarzaniem lub obniżenie (parametr 501), tylko do odczytu",
-    "it": "periodi ridotti: protezione antigelo o funzionamento ridotto (parametro 501), sola lettura"
+    "en": "reduced periods: frost protection or setback (parameter 501)",
+    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501)",
+    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501)",
+    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501)",
+    "pl": "okresy obniżone: ochrona przed zamarzaniem lub obniżenie (parametr 501)",
+    "it": "periodi ridotti: protezione antigelo o funzionamento ridotto (parametro 501)"
    },
    "read": true,
    "passive": false,
@@ -532516,8 +533586,17 @@
    "poll_basis": "default",
    "evidence": [
     "room-unit-reduced-operation-construction",
-    "ebusd-test-session-2026-12-18"
+    "ebusd-test-session-2026-12-18",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -532571,12 +533650,12 @@
     "it": "Tipo di costruzione"
    },
    "description": {
-    "en": "building construction, heavy or light (parameter 504), read only",
-    "fr": "type de construction, lourde ou légère (paramètre 504), en lecture seule",
-    "de": "Bauweise, schwer oder leicht (Parameter 504), nur lesbar",
-    "nl": "bouwwijze, zwaar of licht (parameter 504), alleen leesbaar",
-    "pl": "konstrukcja budynku, ciężka lub lekka (parametr 504), tylko do odczytu",
-    "it": "tipo di costruzione dell'edificio, pesante o leggera (parametro 504), sola lettura"
+    "en": "building construction, heavy or light (parameter 504)",
+    "fr": "type de construction, lourde ou légère (paramètre 504)",
+    "de": "Bauweise, schwer oder leicht (Parameter 504)",
+    "nl": "bouwwijze, zwaar of licht (parameter 504)",
+    "pl": "konstrukcja budynku, ciężka lub lekka (parametr 504)",
+    "it": "tipo di costruzione dell'edificio, pesante o leggera (parametro 504)"
    },
    "read": true,
    "passive": false,
@@ -532585,8 +533664,17 @@
    "evidence": [
     "room-unit-reduced-operation-construction",
     "ebusd-test-session-2026-12-18",
-    "raw-probe-2026-12-16"
+    "raw-probe-2026-12-16",
+    "write-tests-2-2026-12-27"
    ],
+   "write": {
+    "source": "ff",
+    "runtime_checksum": true,
+    "risk": "regulation",
+    "proof": "change-observed",
+    "open": [],
+    "level": "install"
+   },
    "fields": [
     {
      "name": "value",
@@ -557491,7 +558579,8 @@
       0,
       1092
      ],
-     "unit": "min"
+     "unit": "min",
+     "read_here": "0 on 08 and 18, P34 off"
     },
     "compare": {
      "what": "the cycle lock P34 after a burner stop: two reads a minute apart",
@@ -557504,12 +558593,16 @@
      "software": [
       "1104"
      ],
-     "note": "one read of this message beside the panel settles it"
+     "note": "needs a boiler with P34 set, just after a burner stop: with P34 off the value stays 0"
     },
     "sources": [
      {
       "kind": "vendor-tool",
       "note": "code of the boiler window and its symbol table WH11928: place, order, coding"
+     },
+     {
+      "kind": "bus-read",
+      "note": "08 and 18 answered 00 ff 00 00 on 2026-12-23, burners off: the two bytes read behind XRAM 0x77, request 07 03 77 13 b3; the last two bytes are this field, 0; P34 is off on both boilers"
      }
     ],
     "memory": {
@@ -557561,122 +558654,6 @@
       "nl": "Branderblokkering tegen pendelen",
       "pl": "Blokada taktowania palnika",
       "it": "Blocco cicli del bruciatore"
-     },
-     "kind": "diagnostic"
-    }
-   ]
-  },
-  "bc5/AutomatDHWSetpoint": {
-   "circuit": "bc5",
-   "name": "AutomatDHWSetpoint",
-   "address": "f8",
-   "device": "boiler5",
-   "menu": "info",
-   "kind": "diagnostic",
-   "label": {
-    "en": "Hot-water setpoint in force (automat)",
-    "fr": "Consigne d'eau chaude en vigueur (automate)",
-    "de": "Wirksamer Warmwassersollwert (Automat)",
-    "nl": "Geldende gewenste warmwatertemperatuur (automaat)",
-    "pl": "Obowiązująca zadana temperatura CWU (automat)",
-    "it": "Setpoint acqua calda in vigore (centralina)"
-   },
-   "description": {
-    "en": "hot-water setpoint in force of the boiler automat, RAM 0x6f; hypothesis, not established",
-    "fr": "consigne d'eau chaude en vigueur de l'automate de la chaudière, RAM 0x6f ; hypothèse, non établie",
-    "de": "wirksamer Warmwassersollwert des Feuerungsautomaten, RAM 0x6f; Hypothese, nicht belegt",
-    "nl": "geldende gewenste warmwatertemperatuur van de branderautomaat, RAM 0x6f; hypothese, niet vastgesteld",
-    "pl": "obowiązująca zadana temperatura CWU automatu kotła, RAM 0x6f; hipoteza, nieustalona",
-    "it": "setpoint acqua calda in vigore della centralina caldaia, RAM 0x6f; ipotesi, non accertata"
-   },
-   "read": true,
-   "passive": false,
-   "poll": "on_demand",
-   "poll_basis": "default",
-   "evidence": [
-    "boiler-code-reading-2026-12-25",
-    "survey-reads"
-   ],
-   "compose": false,
-   "status": "hypothesis",
-   "level": "NOT_YET_CONFIRMED",
-   "hypothesis": {
-    "id": "h526",
-    "claim": "RAM 0x6f of the automat holds the hot-water setpoint in force, signed.",
-    "expect": {
-     "range": [
-      -40,
-      90
-     ],
-     "unit": "°C"
-    },
-    "compare": {
-     "what": "the hot-water setpoint of a boiler that heats a tank itself",
-     "level": "display"
-    },
-    "targets": {
-     "devices": [
-      "WTC-GB with the R5 automat"
-     ],
-     "software": [
-      "1104"
-     ],
-     "note": "one read of this message beside the panel settles it"
-    },
-    "sources": [
-     {
-      "kind": "vendor-tool",
-      "note": "code of the boiler window and its symbol table WH11928: place, order, coding"
-     }
-    ],
-    "memory": {
-     "area": "ram",
-     "address": 111,
-     "length": 1
-    }
-   },
-   "fields": [
-    {
-     "name": "firstbyte",
-     "type": "UCH",
-     "description": {
-      "en": "first answer byte: 0, or the number of bytes asked for when the data read 0",
-      "fr": "premier octet de la réponse : 0, ou le nombre d'octets demandés quand les données sont lues à 0",
-      "de": "erstes Antwortbyte: 0, oder die Anzahl der angefragten Bytes, wenn die Daten 0 lesen",
-      "nl": "eerste antwoordbyte: 0, of het aantal gevraagde bytes als de gegevens 0 lezen",
-      "pl": "pierwszy bajt odpowiedzi: 0 lub liczba żądanych bajtów, gdy odczytane dane wynoszą 0",
-      "it": "primo byte di risposta: 0, o il numero di byte richiesti quando i dati letti valgono 0"
-     },
-     "label": {
-      "en": "First answer byte",
-      "fr": "Premier octet de la réponse",
-      "de": "Erstes Antwortbyte",
-      "nl": "Eerste antwoordbyte",
-      "pl": "Pierwszy bajt odpowiedzi",
-      "it": "Primo byte di risposta"
-     },
-     "kind": "diagnostic",
-     "guard": true
-    },
-    {
-     "name": "value",
-     "type": "SCH",
-     "unit": "°C",
-     "description": {
-      "en": "hot-water setpoint in force",
-      "fr": "consigne d'eau chaude en vigueur",
-      "de": "wirksamer Warmwassersollwert",
-      "nl": "geldende gewenste warmwatertemperatuur",
-      "pl": "obowiązująca zadana temperatura CWU",
-      "it": "setpoint acqua calda in vigore"
-     },
-     "label": {
-      "en": "Hot-water setpoint in force",
-      "fr": "Consigne d'eau chaude en vigueur",
-      "de": "Wirksamer Warmwassersollwert",
-      "nl": "Geldende gewenste warmwatertemperatuur",
-      "pl": "Obowiązująca zadana temperatura CWU",
-      "it": "Setpoint acqua calda in vigore"
      },
      "kind": "diagnostic"
     }
@@ -593236,7 +594213,7 @@
      "software": [
       "0315"
      ],
-     "note": "open: valve 1 against valve 2 (only seen together), the outputs MFA and VA (never on)"
+     "note": "open: valve 1 against valve 2 (only seen together), the output MFA (on once, nothing seen at the output) and VA (never on)"
     },
     "sources": [
      {
@@ -593250,6 +594227,10 @@
      {
       "kind": "report",
       "note": "WTC 25-A 03.15, its owner, 2026-12-25: both gas valves and the pump in operation; 00 40 with the pump alone, 00 00 at rest. Bit 20 on with the valves, not named by the tool"
+     },
+     {
+      "kind": "report",
+      "note": "the same boiler, 2026-12-26, one read: output MFA and pump on, burner off, pump signal 60 as set for hot water (P45); bit 80, not named by the tool, on as well. 00 60 at a start before the valves opened: bit 20 is not a valve"
      }
     ],
     "memory": {
@@ -594400,7 +595381,7 @@
    "level": "NOT_YET_CONFIRMED",
    "hypothesis": {
     "id": "h451",
-    "claim": "RAM byte 0x77 of the gas automat 03.xx holds fan PWM signal, raw, 0.4 % a step; never read on any bus.",
+    "claim": "RAM byte 0x77 of the gas automat 03.xx holds fan PWM signal, raw, 0.4 % a step.",
     "expect": {
      "range": [
       0,
@@ -594419,12 +595400,16 @@
      "software": [
       "0315"
      ],
-     "note": "a read of this automat by its owner settles it; reports through the add-on's GitHub report"
+     "note": "read with the burner on, but no window or panel value beside it: the panel shows the speed (I23), not the PWM"
     },
     "sources": [
      {
       "kind": "vendor-tool",
       "note": "boiler window of the tool on a simulated bus: two values set in this byte, both shown as claimed (03.15); no real automat"
+     },
+     {
+      "kind": "report",
+      "note": "WTC 25-A 03.15, its owner, 2026-12-26: 45 twice in steady operation; 00 31 and 00 7b near a start; 00 00 with the burner off. Nothing beside it"
      }
     ],
     "memory": {
@@ -619042,12 +620027,12 @@
     "it": "Tipo di circuito di riscaldamento"
    },
    "description": {
-    "en": "heating circuit type, read only",
-    "fr": "type de circuit de chauffage, en lecture seule",
-    "de": "Heizkreistyp, nur lesbar",
-    "nl": "stookkringtype, alleen leesbaar",
-    "pl": "typ obiegu grzewczego, tylko do odczytu",
-    "it": "tipo di circuito di riscaldamento, sola lettura"
+    "en": "heating circuit type; a change resets the slope and can change the maximum flow temperature (50 °C at most for a floor type): check both afterwards",
+    "fr": "type de circuit de chauffage ; un changement réinitialise la pente et peut modifier la température de départ maximale (50 °C au plus pour un type plancher) : vérifier les deux ensuite",
+    "de": "Heizkreistyp; eine Änderung setzt die Steilheit zurück und kann die maximale Vorlauftemperatur ändern (höchstens 50 °C bei einem Fußbodentyp): danach beide prüfen",
+    "nl": "stookkringtype; een wijziging zet de steilheid terug en kan de maximale vertrektemperatuur wijzigen (hoogstens 50 °C bij een vloertype): daarna beide controleren",
+    "pl": "typ obiegu grzewczego; zmiana resetuje nachylenie i może zmienić maksymalną temperaturę zasilania (najwyżej 50 °C dla typu podłogowego): potem sprawdzić obie wartości",
+    "it": "tipo di circuito di riscaldamento; una modifica reimposta la pendenza e può cambiare la temperatura di mandata massima (al massimo 50 °C per un tipo a pavimento): controllare poi entrambe"
    },
    "read": true,
    "passive": false,
@@ -619055,7 +620040,8 @@
    "poll_basis": "default",
    "evidence": [
     "survey-reads",
-    "larger-cascades"
+    "larger-cascades",
+    "vendor-tool-simulated-settings-2026-12-27"
    ],
    "fields": [
     {
@@ -621189,12 +622175,12 @@
     "it": "Funzione ingresso H1"
    },
    "description": {
-    "en": "function of input H1 of the room unit",
-    "fr": "fonction de l'entrée H1 de la commande à distance",
-    "de": "Funktion des Eingangs H1 der Fernbedienstation",
-    "nl": "functie van ingang H1 van de afstandsbedieningseenheid",
-    "pl": "funkcja wejścia H1 modułu pokojowego",
-    "it": "funzione dell'ingresso H1 dell'unità ambiente"
+    "en": "function of input H1 of the room unit; with the contact closed a change acts within seconds, and 0 holds the circuit at frost protection",
+    "fr": "fonction de l'entrée H1 de la commande à distance ; contact fermé, un changement agit en quelques secondes et 0 maintient le circuit en hors-gel",
+    "de": "Funktion des Eingangs H1 der Fernbedienstation; bei geschlossenem Kontakt wirkt eine Änderung binnen Sekunden, und 0 hält den Heizkreis im Frostschutz",
+    "nl": "functie van ingang H1 van de afstandsbedieningseenheid; bij gesloten contact werkt een wijziging binnen enkele seconden, en 0 houdt de stookkring op vorstbeveiliging",
+    "pl": "funkcja wejścia H1 modułu pokojowego; przy zamkniętym styku zmiana działa w ciągu kilku sekund, a 0 utrzymuje obieg w ochronie przed zamarzaniem",
+    "it": "funzione dell'ingresso H1 dell'unità ambiente; a contatto chiuso una modifica agisce in pochi secondi e 0 mantiene il circuito in protezione antigelo"
    },
    "read": true,
    "passive": false,
@@ -622071,12 +623057,12 @@
     "it": "Funzionamento ridotto"
    },
    "description": {
-    "en": "reduced periods: frost protection or setback (parameter 501), read only",
-    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501), en lecture seule",
-    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501), nur lesbar",
-    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501), alleen leesbaar",
-    "pl": "okresy obniżone: ochrona przed zamarzaniem lub obniżenie (parametr 501), tylko do odczytu",
-    "it": "periodi ridotti: protezione antigelo o funzionamento ridotto (parametro 501), sola lettura"
+    "en": "reduced periods: frost protection or setback (parameter 501)",
+    "fr": "périodes réduites : hors-gel ou réduit (paramètre 501)",
+    "de": "Absenkzeiten: Frostschutz oder Absenkung (Parameter 501)",
+    "nl": "verlaagde perioden: vorstbeveiliging of verlaagd (parameter 501)",
+    "pl": "okresy obniżone: ochrona przed zamarzaniem lub obniżenie (parametr 501)",
+    "it": "periodi ridotti: protezione antigelo o funzionamento ridotto (parametro 501)"
    },
    "read": true,
    "passive": false,
@@ -622140,12 +623126,12 @@
     "it": "Tipo di costruzione"
    },
    "description": {
-    "en": "building construction, heavy or light (parameter 504), read only",
-    "fr": "type de construction, lourde ou légère (paramètre 504), en lecture seule",
-    "de": "Bauweise, schwer oder leicht (Parameter 504), nur lesbar",
-    "nl": "bouwwijze, zwaar of licht (parameter 504), alleen leesbaar",
-    "pl": "konstrukcja budynku, ciężka lub lekka (parametr 504), tylko do odczytu",
-    "it": "tipo di costruzione dell'edificio, pesante o leggera (parametro 504), sola lettura"
+    "en": "building construction, heavy or light (parameter 504)",
+    "fr": "type de construction, lourde ou légère (paramètre 504)",
+    "de": "Bauweise, schwer oder leicht (Parameter 504)",
+    "nl": "bouwwijze, zwaar of licht (parameter 504)",
+    "pl": "konstrukcja budynku, ciężka lub lekka (parametr 504)",
+    "it": "tipo di costruzione dell'edificio, pesante o leggera (parametro 504)"
    },
    "read": true,
    "passive": false,
@@ -637166,6 +638152,96 @@
     }
    ]
   },
+  "wrsol/YieldTotalLow": {
+   "circuit": "wrsol",
+   "name": "YieldTotalLow",
+   "address": "15",
+   "device": "solar",
+   "menu": "info",
+   "kind": "counter",
+   "label": {
+    "en": "Collector cumulated energy, low part",
+    "fr": "Énergie cumulée capteur, partie basse",
+    "de": "Gesamtertrag Kollektor, niederwertiger Teil",
+    "nl": "Totale opbrengst collector, laag deel",
+    "pl": "Uzysk całkowity kolektora, młodsza część",
+    "it": "Energia cumulata collettore, parte bassa"
+   },
+   "description": {
+    "en": "total collector yield, low part; hypothesis, not established",
+    "fr": "rendement cumulé du capteur, partie basse ; hypothèse, non établie",
+    "de": "Gesamtertrag des Kollektors, niederwertiger Teil; Hypothese, nicht belegt",
+    "nl": "totale collectoropbrengst, laag deel; hypothese, niet vastgesteld",
+    "pl": "całkowity uzysk kolektora, młodsza część; hipoteza, nieustalona",
+    "it": "resa totale del collettore, parte bassa; ipotesi, non accertata"
+   },
+   "read": true,
+   "passive": false,
+   "poll": null,
+   "poll_basis": null,
+   "evidence": [
+    "sol-identification"
+   ],
+   "status": "hypothesis",
+   "level": "NOT_YET_CONFIRMED",
+   "hypothesis": {
+    "id": "h660",
+    "claim": "RAM word 0xf548 of the WRSol 2.0 (software 2522), 0xf53c of the WRSol 2.40 (software 2422), holds the low part of the total collector yield, in kWh.",
+    "expect": {
+     "range": [
+      0,
+      9999
+     ],
+     "unit": "kWh",
+     "read_here": "not read here (no WRSol on this bus)"
+    },
+    "compare": {
+     "what": "its increase over a sunny day against that of the partial yield on the display (kWh), and whether it starts again when the total yield gains 0.1 MWh",
+     "level": "display"
+    },
+    "targets": {
+     "devices": [
+      "WRSol 2.0 solar controller, version 2.51",
+      "WRSol solar controller, internal version 2.40"
+     ],
+     "software": [
+      "2522",
+      "2422"
+     ],
+     "note": "two reads a few kWh apart settle the unit"
+    },
+    "sources": [
+     {
+      "kind": "vendor-memory-map",
+      "note": "RAM map for internal version 2.40: 0xf53c GewinnTotLow1, 0 to 9999 kWh; on software 2522 the words on both sides are the map's at +0x0c, read beside the display"
+     },
+     {
+      "kind": "report",
+      "note": "ThomasPietrzak's WRSol 2.0 (software 2522), 2026-12-17 and 18: 25, with a partial yield of 7724 kWh and a total of 107.7 MWh, none of the three moving"
+     }
+    ],
+    "memory": {
+     "area": "ram",
+     "address": 62792,
+     "length": 2
+    }
+   },
+   "fields": [
+    {
+     "name": "value",
+     "type": "UIN",
+     "unit": "kWh",
+     "description": {
+      "en": "total collector yield, low part",
+      "fr": "rendement cumulé du capteur, partie basse",
+      "de": "Gesamtertrag des Kollektors, niederwertiger Teil",
+      "nl": "totale collectoropbrengst, laag deel",
+      "pl": "całkowity uzysk kolektora, młodsza część",
+      "it": "resa totale del collettore, parte bassa"
+     }
+    }
+   ]
+  },
   "wrsol/CollectorPumpHours": {
    "circuit": "wrsol",
    "name": "CollectorPumpHours",
@@ -641080,20 +642156,70 @@
    "fs7/Presence",
    "wrsol/YieldPartial",
    "wrsol/YieldTotal",
+   "wrsol/YieldTotalLow",
    "wrsol/CollectorPumpHours",
    "wrsol/ErrorBits"
   ],
   "range": [
+   "ka/OperatingMode",
+   "ka/LegionellaSolar",
+   "ka/DHWLoadingPriority",
    "ka/DHWLegionellaDay",
    "ka/CircWithLegionella",
+   "ka/SummerTimeStartMonth",
+   "ka/SummerTimeEndMonth",
+   "ka/LegionellaStartTime",
+   "ka/OutputMFA1Function",
+   "ka/OutputMFA2Function",
+   "ka/OutputVAFunction",
+   "ka/InputH1Function",
+   "ka/InputN1Signal",
+   "ka/SequenceChange",
+   "fs1/OperatingMode",
+   "fs1/LegionellaSolar",
+   "fs1/CircWithLegionella",
+   "fs1/LegionellaStartTime",
+   "fs1/HeatingCircuitType",
+   "fs1/DHWLoadingPriority",
+   "fs1/DHWLegionellaDay",
+   "fs1/SummerTimeStartMonth",
+   "fs1/SummerTimeEndMonth",
    "fs1/HolidayTempLevel",
    "fs1/ControlVariation",
+   "fs1/InputH1Function",
+   "fs1/ReducedOperation",
+   "fs1/BuildingConstruction",
+   "em2/OperatingMode",
+   "em2/PumpSpeedVariant",
+   "em2/ReducedOperation",
+   "em2/SolarYieldHC",
+   "em3/OperatingMode",
+   "em3/PumpSpeedVariant",
+   "em3/ReducedOperation",
+   "em3/SolarYieldHC",
+   "fs2/HeatingCircuitType",
+   "fs2/DHWLoadingPriority",
    "fs2/HolidayTempLevel",
    "fs2/ControlVariation",
+   "fs3/OperatingMode",
+   "fs3/LegionellaSolar",
+   "fs3/CircWithLegionella",
+   "fs3/LegionellaStartTime",
+   "fs3/HeatingCircuitType",
+   "fs3/DHWLoadingPriority",
+   "fs3/DHWLegionellaDay",
+   "fs3/SummerTimeStartMonth",
+   "fs3/SummerTimeEndMonth",
    "fs3/HolidayTempLevel",
-   "fs3/ControlVariation"
+   "fs3/ControlVariation",
+   "fs3/InputH1Function",
+   "fs3/ReducedOperation",
+   "fs3/BuildingConstruction"
   ],
   "step": [
+   "ka/OperatingMode",
+   "ka/LegionellaSolar",
+   "ka/DHWLoadingPriority",
    "ka/BlockingTime",
    "ka/ChangeOverTime",
    "ka/DHWLegionellaDay",
@@ -641102,24 +642228,76 @@
    "ka/RegulationI",
    "ka/ModulationMax",
    "ka/ModulationMin",
+   "ka/SummerTimeStartDay",
+   "ka/SummerTimeStartMonth",
+   "ka/SummerTimeEndDay",
+   "ka/SummerTimeEndMonth",
+   "ka/LegionellaStartTime",
+   "ka/OutputMFA1Function",
+   "ka/OutputMFA2Function",
+   "ka/OutputVAFunction",
+   "ka/InputH1Function",
+   "ka/InputN1Signal",
+   "ka/SequenceChange",
+   "fs1/RoomSensorCorrection",
+   "fs1/OperatingMode",
+   "fs1/LegionellaSolar",
+   "fs1/CircWithLegionella",
+   "fs1/LegionellaStartTime",
+   "fs1/HeatingCircuitType",
+   "fs1/DHWLoadingPriority",
+   "fs1/DHWLegionellaDay",
+   "fs1/SummerTimeStartDay",
+   "fs1/SummerTimeStartMonth",
+   "fs1/SummerTimeEndDay",
+   "fs1/SummerTimeEndMonth",
    "fs1/HolidayTempLevel",
    "fs1/ControlVariation",
+   "fs1/InputH1Function",
    "fs1/HolidayStartDay",
    "fs1/HolidayStartMonth",
    "fs1/HolidayStartYear",
    "fs1/HolidayEndDay",
    "fs1/HolidayEndMonth",
    "fs1/HolidayEndYear",
+   "fs1/ReducedOperation",
+   "fs1/BuildingConstruction",
+   "em2/OperatingMode",
+   "em2/SolarSetpointReduction",
+   "em2/PumpSpeedVariant",
+   "em2/ReducedOperation",
+   "em2/SolarYieldHC",
+   "em3/OperatingMode",
+   "em3/SolarSetpointReduction",
+   "em3/PumpSpeedVariant",
+   "em3/ReducedOperation",
+   "em3/SolarYieldHC",
+   "fs2/HeatingCircuitType",
+   "fs2/DHWLoadingPriority",
    "fs2/HolidayTempLevel",
    "fs2/ControlVariation",
+   "fs3/OperatingMode",
+   "fs3/LegionellaSolar",
+   "fs3/CircWithLegionella",
+   "fs3/LegionellaStartTime",
+   "fs3/HeatingCircuitType",
+   "fs3/DHWLoadingPriority",
+   "fs3/DHWLegionellaDay",
+   "fs3/SummerTimeStartDay",
+   "fs3/SummerTimeStartMonth",
+   "fs3/SummerTimeEndDay",
+   "fs3/SummerTimeEndMonth",
    "fs3/HolidayTempLevel",
    "fs3/ControlVariation",
+   "fs3/InputH1Function",
    "fs3/HolidayStartDay",
    "fs3/HolidayStartMonth",
    "fs3/HolidayStartYear",
    "fs3/HolidayEndDay",
    "fs3/HolidayEndMonth",
-   "fs3/HolidayEndYear"
+   "fs3/HolidayEndYear",
+   "fs3/ReducedOperation",
+   "fs3/BuildingConstruction"
   ],
   "value_labels": [
    "Absent",
@@ -641219,7 +642397,6 @@
    "bc1/UserSettings",
    "bc1/ErrorEventCounters",
    "bc1/AutomatCycleLock",
-   "bc1/AutomatDHWSetpoint",
    "ga12/AutomatStandby",
    "ga12/AutomatDemandBits",
    "ga12/AutomatReleaseBits",
@@ -641385,7 +642562,6 @@
    "bc2/UserSettings",
    "bc2/ErrorEventCounters",
    "bc2/AutomatCycleLock",
-   "bc2/AutomatDHWSetpoint",
    "ga12_2/AutomatStandby",
    "ga12_2/AutomatDemandBits",
    "ga12_2/AutomatReleaseBits",
@@ -641694,7 +642870,6 @@
    "bc3/UserSettings",
    "bc3/ErrorEventCounters",
    "bc3/AutomatCycleLock",
-   "bc3/AutomatDHWSetpoint",
    "ga12_3/AutomatStandby",
    "ga12_3/AutomatDemandBits",
    "ga12_3/AutomatReleaseBits",
@@ -641999,7 +643174,6 @@
    "bc4/UserSettings",
    "bc4/ErrorEventCounters",
    "bc4/AutomatCycleLock",
-   "bc4/AutomatDHWSetpoint",
    "ga12_4/AutomatStandby",
    "ga12_4/AutomatDemandBits",
    "ga12_4/AutomatReleaseBits",
@@ -642143,7 +643317,6 @@
    "bc5/UserSettings",
    "bc5/ErrorEventCounters",
    "bc5/AutomatCycleLock",
-   "bc5/AutomatDHWSetpoint",
    "ga12_5/AutomatStandby",
    "ga12_5/AutomatDemandBits",
    "ga12_5/AutomatReleaseBits",
@@ -642264,6 +643437,7 @@
    "fs7/CircWithLegionella",
    "fs7/DHWSwitchDiff",
    "fs7/LegionellaStartTime",
+   "wrsol/YieldTotalLow",
    "wrsol/ErrorBits"
   ]
  }

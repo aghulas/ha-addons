@@ -37,7 +37,7 @@ configuration:
     description: "First level of every topic."
   writes_enabled:
     name: User-level writes at start
-    description: "Start value of the user-level write switch: room and hot-water setpoints, weekly programs."
+    description: "Start value of the user-level write switch: room and hot-water setpoints, operating mode of the heating circuits, holiday settings, weekly programs."
   installer_writes_enabled:
     name: Installer-level writes at start
     description: "Start value of the installer-level write switch. Acts only with user-level writes on; each command must also carry confirm."

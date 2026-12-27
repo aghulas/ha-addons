@@ -4,6 +4,69 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.16.0
+
+The bridge 0.7.0 and the definitions 4.9.0. 97 more settings of the system manager, the heating modules and the room units
+can be written, once you have switched writes on: 184 in all.
+
+**What you have to do**: to change the new settings from Home Assistant, update the integration `ha-weishaupt` to 2.17.0,
+before or after the add-on. 2.16.0 works as before with this add-on: it shows the 97 settings, and does not offer to change
+them. Nothing else, except in these cases:
+
+- **An automation that compares the text of `ka/InputH1Function`** (the input H1 of the system manager): change it. 2 is now
+  `BoilerStandby` (it was `SystemStandby`), 3 `SystemStandby` (it was `SpecialLevel`), 4 `SpecialLevel`, 5 `BoilerLock`. These
+  are the choices of a WCM-KA 2.0 or 3.0. On a first WCM-KA, `BoilerStandby` is shown for the standby of the system and sets
+  it, `SystemStandby` for the special level. The integration 2.16.0 shows `BoilerStandby` and `BoilerLock` as unknown.
+- **`ebusd_external`**: load the definitions 4.9.0 in that ebusd too. Until then the 97 settings are read only, and
+  `ka/InputH1Function` keeps its former names, two of which mean another choice.
+- **`experimental_reads` with a gas boiler WTC-GB**: `AutomatDHWSetpoint` is no longer published. On the boilers 1 to 4 it is
+  established, and equals a value of `PowerDemand`, which is read. New: `YieldTotalLow` of a solar controller WRSol.
+
+No option is added or removed. **Writes stay off by default**, and nothing is ever written to a boiler.
+
+**97 more settings can be written**
+
+- **10 with `writes_enabled` alone**: the operating mode of the room units `fs1` and `fs3` and of the heating modules `em2` and
+  `em3`, the reduced hot-water setpoint of `fs1` and `fs3`, the room sensor correction and the switch-on advance of `fs1`, the
+  solar setpoint reduction of `em2` and `em3`. If you have writes on already, these ten are open after the update.
+- **87 installer settings, with their own switch**: they also need `installer_writes_enabled`, and `"confirm": true` in each
+  command. Among them the operating mode of the system manager, the type of a heating circuit, the functions of inputs and
+  outputs, and the start time of the legionella protection.
+- **Read the `description` of a setting before you change it**, and note its value:
+  - Another type of heating circuit (`HeatingCircuitType`) resets the slope and can change the maximum flow temperature. Check
+    both afterwards.
+  - After Standby and back, the years of the holiday dates of a room unit are 0. Note them before, write them again after.
+  - `HolidaySummer` on the system manager stops the heating of all circuits.
+  - The function of an output must match what is connected to it.
+- **Some lists are writable in part.** The other entries, `BoilerStandby` for example, are shown, and refused when asked for.
+- **A time of day** is written as `"HH:MM"`, on a quarter of an hour.
+- **Eleven more settings of `fs2` are those of `fs1`**, and are written there.
+
+**Corrected**
+
+- **After a write, what it may have changed besides the setting is read again** at the first reading pass 10 s or more after
+  it, not up to an hour later: the slope after another circuit type, for example.
+- **A heating module that answers at the address of a room unit is no longer written there.** Use the settings of `em2` or
+  `em3`. Tested with a simulated one only.
+- **A bound set by another setting always counts.** The normal room temperature of `fs2` can no longer go below its setback
+  temperature, which `fs1` keeps.
+- **After a restart of the broker the bridge always connects again.** Rarely, it stayed away until the next value changed.
+- **A device that stopped sending is named in time** in `_silent`, also when ebusd was away meanwhile.
+
+**Ready for the definitions 5.0.0**, which are not released yet and change some names and values: they need this add-on or a
+later one, and the integration 2.17.0 or later. With `ebusd_external`, an ebusd on another release than the add-on no longer
+gives shifted values: a message with other fields is left out, and named in `mismatched_messages` of `weishaupt/bridge/info`
+and in the log.
+
+Also in this version:
+
+- Definitions 4.9.0 in place of 4.8.0, checked by SHA-256 against the release's `sha256sums-4.9.0.txt` (archive `68745f34…`,
+  metadata `7f62ca0c…`). Nothing public is removed or renamed, except the entries of `ka/InputH1Function` above. 1050
+  hypotheses are behind `experimental_reads` (1054 before).
+- Bridge 0.7.0 in place of 0.6.9; its [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md) has the
+  details.
+- ebusd `v26.1-weishaupt.3` unchanged.
+
 ## 0.15.0
 
 The bridge 0.6.9 and the definitions 4.8.0. A gas boiler WTC-A with software 02.16 is now read, and what is shown after a

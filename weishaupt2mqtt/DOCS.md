@@ -2,7 +2,7 @@
 
 This add-on reads a Weishaupt WTC / Kromschröder WCM heating system over eBUS and publishes it on
 MQTT under `weishaupt/…`. It bundles ebusd (the build `v26.1-weishaupt.3`, not reachable from
-outside the add-on), the Weishaupt definitions `weishaupt-4.8.0` (0.6.1 to 0.6.3 also bundled a pre-release of them
+outside the add-on), the Weishaupt definitions `weishaupt-4.9.0` (0.6.1 to 0.6.3 also bundled a pre-release of them
 for the option `definitions_preview`; 0.7.0 and later bundle none) and the bridge
 [weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt), whose README is the full manual:
 topics, writing, undoing, limits. This page covers the add-on only.
@@ -26,8 +26,8 @@ a bus.
   add-on bundles the definitions 3.x, which versions before 2.0.0 do not read; versions before
   1.5.0 cannot create their entry with this add-on alone either. An existing entry is switched
   from its *⋮ → Reconfigure* menu. From 0.4.0 the add-on bundles the definitions 3.2 (3.2.3 from
-  0.4.1; 3.3.0 from 0.4.2; 3.4.0 from 0.4.3; 3.5.0 from 0.4.4; 3.7.0 from 0.4.5; 3.8.0 from 0.5.1; 3.9.0 from 0.5.2; 4.0.0 from 0.7.0; 4.1.0 from 0.8.0; 4.2.0 from 0.9.0; 4.3.0 from 0.10.0; 4.4.0 from 0.11.0; 4.5.0 from 0.12.0; 4.6.0 from 0.13.0; 4.7.0 from 0.14.0; 4.7.1 from 0.14.2; 4.8.0 from 0.15.0): update it before the integration 2.3.0, or together (see [Definitions 3.2](#definitions-32));
-  for the definitions 3.3.0, the integration 2.3.2; for 3.4.0, 2.4.0; for 3.5.0, 2.4.1; for 3.7.0, 3.8.0 and 3.9.0, 2.5.0; for 4.0.0 and 4.1.0, 2.7.0; for 4.2.0, 2.8.0, for 4.3.0, 2.9.0, for 4.4.0, 2.10.0, for 4.5.0, 2.11.0, for 4.6.0, 2.12.0, for 4.7.0, 2.13.0, for 4.7.1, 2.14.0 and for 4.8.0, 2.16.0 to see their new values (2.6.0 and
+  0.4.1; 3.3.0 from 0.4.2; 3.4.0 from 0.4.3; 3.5.0 from 0.4.4; 3.7.0 from 0.4.5; 3.8.0 from 0.5.1; 3.9.0 from 0.5.2; 4.0.0 from 0.7.0; 4.1.0 from 0.8.0; 4.2.0 from 0.9.0; 4.3.0 from 0.10.0; 4.4.0 from 0.11.0; 4.5.0 from 0.12.0; 4.6.0 from 0.13.0; 4.7.0 from 0.14.0; 4.7.1 from 0.14.2; 4.8.0 from 0.15.0; 4.9.0 from 0.16.0): update it before the integration 2.3.0, or together (see [Definitions 3.2](#definitions-32));
+  for the definitions 3.3.0, the integration 2.3.2; for 3.4.0, 2.4.0; for 3.5.0, 2.4.1; for 3.7.0, 3.8.0 and 3.9.0, 2.5.0; for 4.0.0 and 4.1.0, 2.7.0; for 4.2.0, 2.8.0, for 4.3.0, 2.9.0, for 4.4.0, 2.10.0, for 4.5.0, 2.11.0, for 4.6.0, 2.12.0, for 4.7.0, 2.13.0, for 4.7.1, 2.14.0, for 4.8.0, 2.16.0 to see their new values and for 4.9.0, 2.17.0 to change its new settings (2.6.0 and
   earlier refuse definitions 4.x: update the integration together with the add-on 0.7.0).
 
 ## Set up
@@ -44,7 +44,7 @@ a bus.
    Supervisor token detected, checking for MQTT service...
    Waiting for internal ebusd on 127.0.0.1:8888...
    Address 08: definitions loaded, no scan needed.
-   … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 4.8.0, circuits=[…], checksum=present
+   … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 4.9.0, circuits=[…], checksum=present
    ```
 
    `circuits=` lists the device codes found (`bc1`, `bc2`, `ka`, `em1`–`em3`, `fs1`–`fs3`, from 0.12.0 `fs4`, from 0.14.0 `fs5`–`fs8` and `bc5`; `ob` in
@@ -84,13 +84,13 @@ counters are read once an hour, live values every 15 to 60 s.
 | `mqtt_host`, `mqtt_port` | `core-mosquitto`, `1883` | The broker. No TLS. |
 | `mqtt_username`, `mqtt_password` | *(empty)* | Empty: taken from the Mosquitto broker add-on. |
 | `base_topic` | `weishaupt` | First level of every topic. |
-| `writes_enabled` | `false` | Start value of the user-level write switch: room and hot-water setpoints, weekly programs. |
-| `installer_writes_enabled` | `false` | Start value of the installer-level write switch (heating curve, limits, holiday dates, cascade…). Acts only with `writes_enabled` on; each command must also carry `"confirm": true`. A change at run time lasts until the next start (below). |
+| `writes_enabled` | `false` | Start value of the user-level write switch: room and hot-water setpoints, holiday settings, weekly programs, from 0.16.0 the operating mode of the heating circuits (56 settings). |
+| `installer_writes_enabled` | `false` | Start value of the installer-level write switch (limits, legionella, cascade…, from 0.16.0 circuit type, inputs and outputs: 128 settings). Acts only with `writes_enabled` on; each command must also carry `"confirm": true`. A change at run time lasts until the next start (below). |
 | `allow_stock_ebusd` | `false` | Only with `ebusd_external` and an official ebusd. No effect with the bundled one. |
 | `max_writes_per_hour` | `30` | Hourly write budget, 1 to 200. |
 | `clock_sync_enabled` | `false` | `true`: every 30 minutes (first time 30 minutes after the start) the bridge sets the date and time of the whole installation from the clock of Home Assistant's machine, at second 00 of a minute. It is a write: it also needs `writes_enabled`, and counts in the hourly budget. Sending was not checked on a bus in 0.1.4: watch the time on a room unit after the first one. Each attempt is on `weishaupt/bridge/journal` (`"kind": "clock"`). **Up to 0.1.3 this option stopped all reading: update before switching it on.** |
 | `report_raw_reads` | `false` | `true`: the bundled ebusd starts with `--enablehex`, so that the installation report (asked by the companion's *Prepare an installation report*) can also read, as raw bytes, the requests of its fixed list that no definition covers yet. Reads only; the bridge sends nothing else as `hex`, but any other program on the add-on's loopback could. No effect with `ebusd_external`. Without it the report keeps the reads through definitions and says the others were not possible. |
-| `experimental_reads` | `false` | From 0.6.0, with definitions 4.0.0 and later (0.7.0 bundles 4.0.0 and its 326 hypotheses, 0.8.0 bundles 4.1.0 and its 373, 0.9.0 bundles 4.2.0 and its 334, 0.10.0 bundles 4.3.0 with the same 334, 0.11.0 bundles 4.4.0 and its 336, 0.12.0 bundles 4.5.0 and its 340, 0.13.0 bundles 4.6.0 and its 388, 0.14.0 bundles 4.7.0 and its 938, 0.14.2 bundles 4.7.1 and its 908, 0.15.0 bundles 4.8.0 and its 1054; with the 3.9.0 of 0.6.0 to 0.6.3, which carries none, no effect, the log says so). `true`: the bundled ebusd is also granted the level `NOT_YET_CONFIRMED`, at which the definitions ship their **hypotheses**, values whose meaning comes from the vendor's software and is not established yet. The bridge reads them with the settings, publishes them marked experimental, never writes them, and the installation report lists what each one read with what to compare on the panel, and a link to a new GitHub issue with those lines filled in: write the panel values, attach the report, and your installation helps confirm or refute them. Reads only. With `ebusd_external`, start that ebusd with `--accesslevel="install;NOT_YET_CONFIRMED"` yourself. |
+| `experimental_reads` | `false` | From 0.6.0, with definitions 4.0.0 and later (0.7.0 bundles 4.0.0 and its 326 hypotheses, 0.8.0 bundles 4.1.0 and its 373, 0.9.0 bundles 4.2.0 and its 334, 0.10.0 bundles 4.3.0 with the same 334, 0.11.0 bundles 4.4.0 and its 336, 0.12.0 bundles 4.5.0 and its 340, 0.13.0 bundles 4.6.0 and its 388, 0.14.0 bundles 4.7.0 and its 938, 0.14.2 bundles 4.7.1 and its 908, 0.15.0 bundles 4.8.0 and its 1054, 0.16.0 bundles 4.9.0 and its 1050; with the 3.9.0 of 0.6.0 to 0.6.3, which carries none, no effect, the log says so). `true`: the bundled ebusd is also granted the level `NOT_YET_CONFIRMED`, at which the definitions ship their **hypotheses**, values whose meaning comes from the vendor's software and is not established yet. The bridge reads them with the settings, publishes them marked experimental, never writes them, and the installation report lists what each one read with what to compare on the panel, and a link to a new GitHub issue with those lines filled in: write the panel values, attach the report, and your installation helps confirm or refute them. Reads only. With `ebusd_external`, start that ebusd with `--accesslevel="install;NOT_YET_CONFIRMED"` yourself. |
 | `definitions_preview` | `false` | From 0.6.0. `true`: the bundled ebusd and the bridge run the **pre-release** of the definitions bundled in this version of the add-on (a GitHub pre-release, its version ending in `-rc.N`, published for testing before the release) instead of the stable set. 0.7.0 bundles none: 4.0.0 is its stable set, and the option says so in the log (0.6.3 bundled `4.0.0-rc.4`, 0.6.2 `4.0.0-rc.3`, 0.6.1 `4.0.0-rc.2`, 0.6.0 none). The start of the log says which set is loaded (`Definitions: 4.0.0-rc.4, a pre-release …` or `Definitions: 3.9.0 (stable).`), `weishaupt/bridge/info` gives `definitions_version` and `definitions_set` (`stable` or `preview`), and the installation report's bridge line says `(preview)`. No effect, said in the log, when this version bundles no pre-release, when the one it bundles is not newer than the stable set (once the release is out), or with `ebusd_external` (the add-on cannot change that ebusd's definitions). Combines with `experimental_reads`: the pre-release's hypotheses are then read. A new pre-release comes with an update of the add-on, as the stable definitions do. Switch it off to come back to the stable set. |
 | `room_unit_modules` | *(empty)* | For the regulation descriptor (`weishaupt/bridge/descriptor`) only: which heating module drives the circuit of each room unit, by circuit, for example `fs2=em2,fs3=em3`. A fact of your installation; empty, each device is described on its own. Changes neither reads nor writes. |
 | `scan_addresses` | `08` | Addresses the add-on has ebusd scan once at start when no definitions are loaded there yet, comma-separated (`08,18`). A device that did not answer at start is asked again every 10 minutes (from 0.8.1). Empty: only the devices ebusd finds by itself. A scan reads the identification; nothing is written. No effect with `ebusd_external`. See [Finding the boiler](#finding-the-boiler). |
@@ -407,3 +407,17 @@ device is shown. `_silent` in `weishaupt/<circuit>/state` names what a device se
 phase. Update the integration to 2.16.0 too, before or after the add-on. 2.15.0 still works for the other boilers; for a
 WTC-A 02.16 it shows no device, and beside another boiler it can give a fault number the wrong meaning.
 With `ebusd_external`, load 4.8.0 in that ebusd too: 54 settings are read only while the two differ.
+
+The add-on 0.16.0 bundles the release 4.9.0 and the bridge 0.7.0. 97 more settings of the system manager, the heating
+modules and the room units can be written, 184 in all: 56 with `writes_enabled`, 128 with `installer_writes_enabled` too and
+`"confirm": true` in each command. Both switches stay off by default. With `writes_enabled` on, ten of the 97 are open after
+the update, among them the operating mode of `fs1`, `fs3`, `em2` and `em3`. To change the new settings from Home Assistant,
+update the integration to 2.17.0; 2.16.0 shows them and does not offer to change them. Before a change, read the
+`description` of the setting in `weishaupt/bridge/metadata` and note its value. Another `HeatingCircuitType` resets the slope and can
+change the maximum flow temperature: the bridge reads both again at the first reading pass 10 s or more after the write. After Standby and
+back, the years of the holiday dates of a room unit are 0: write them again. A setting that `fs2` shares with `fs1` is
+written on `fs1`. The entries of `ka/InputH1Function` have changed: 2 is `BoilerStandby`, 3 `SystemStandby`, 4
+`SpecialLevel`, 5 `BoilerLock`; change an automation that compares this text.
+With `ebusd_external`, load 4.9.0 in that ebusd too: the 97 settings are read only while it is on 4.8.0. A message that ebusd has with
+other fields than the add-on is left out, and named in `mismatched_messages` of `weishaupt/bridge/info`.
+The definitions 5.0.0, not released yet, need the add-on 0.16.0 or later and the integration 2.17.0 or later.

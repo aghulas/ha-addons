@@ -37,7 +37,7 @@ configuration:
     description: "Premier niveau de chaque topic."
   writes_enabled:
     name: Écritures utilisateur au démarrage
-    description: "Valeur de départ de l'interrupteur d'écriture utilisateur : consignes d'ambiance et d'eau chaude, programmes hebdomadaires."
+    description: "Valeur de départ de l'interrupteur d'écriture utilisateur : consignes d'ambiance et d'eau chaude, mode de fonctionnement des circuits de chauffage, réglages de vacances, programmes hebdomadaires."
   installer_writes_enabled:
     name: Écritures installateur au démarrage
     description: "Valeur de départ de l'interrupteur d'écriture installateur. N'agit qu'avec les écritures utilisateur actives ; chaque commande doit aussi porter confirm."
