@@ -4,8 +4,12 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import time
+import uuid
+from collections import Counter
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
@@ -21,10 +25,13 @@ from .decoding import (
     ranges_to_list as _ranges_to_list,
 )
 from .ebusd import (
+    CommandRefused,
     EbusdClient,
     EbusdConnectionError,
     EbusdError,
     EbusdInfo,
+    EbusdInvalidArgument,
+    EbusdInvalidValue,
     EbusdLate,
     EbusdNoData,
     EbusdNoSignal,
@@ -36,6 +43,7 @@ from .model import (
     ACCEPTED_DEFINITIONS,
     MODULE_ANSWERS,
     NEEDS_DEVICE_AT,
+    Group,
     Hypothesis,
     Message,
     Model,
@@ -57,39 +65,95 @@ from .writes import WriteSpec, linked
 _LOGGER = logging.getLogger(__name__)
 # Device types of the boiler automats (`devices[].type` of the metadata): nothing is ever written to them, whatever
 # the definitions or ebusd allow. `boiler_circuits` of the engine are their circuits, and always these five: the gas
-# boilers WTC-GB, the oil boiler WTC-OB, the gas automats of the WTC-A series (`gas_boiler_a`, definitions 3.1).
-BOILER_TYPES = frozenset({"boiler", "oil_boiler", "gas_boiler_a"})
+# boilers WTC-GB, the oil boiler WTC-OB, the gas automats of the WTC-A series (`gas_boiler_a`, definitions 3.1; the
+# software 02.16 is a type of its own from 4.8.0, `gas_boiler_a_early`, circuit `ga216`).
+BOILER_TYPES = frozenset({"boiler", "oil_boiler", "gas_boiler_a", "gas_boiler_a_early"})
 BOILER_CIRCUITS = frozenset({"bc1", "bc2", "ob", "ga12", "ga315"})
+PROGRAM_FAMILIES = ("program", "dhw_program", "circ_program")  # of the groups that are weekly programs
+MANAGER_CIRCUIT = "ka"  # the system manager
+MANAGER_MAKER = "Kromschroeder"  # as ebusd names it in the scan of the device
 CLOCK_KEY = "broadcast/Datetime"
 CLOCK_REGISTER = "fe:0700"  # key of the clock broadcast in the write guard
 CLOCK_QUIET = 1.0  # seconds before second 00 during which the reading loop sends nothing to ebusd
 REPORT_GAP = report_core.DEFAULT_GAP  # seconds between two requests of the installation report
 # Seconds for which the values of a device that is starting are held back (`WeishauptEngine._starting`)
 SETTLE = 180.0
+# Seconds without a passive message after which it is named silent (`_silent`). The devices send them every 10 to 30 s
+# (measured 2026-12-26), the longest gap on record between two statuses of a boiler being 6 minutes.
+SILENT_AFTER = 900.0
+_LOAD = re.compile(r"(/Boiler\d+)Power$")
 NO_OUTSIDE = -100.0  # what a room unit answers for the outside temperature while it has none
 # Seconds after which a boiler identified without a file is named, when ebusd still has none for it: it identifies a
 # device before it loads its file. While ebusd says its scan is running, up to `NO_FILE_AT_MOST`.
 NO_FILE_AFTER = 10.0
 NO_FILE_AT_MOST = 60.0
 LOSSES_AT_MOST = 3  # times ebusd may stop answering at the same setting, program or fault memory of a full read
-REFUSALS_AT_MOST = 3  # times a fault memory with an entry not answered is read before it is taken without it
+# times in a row a setting or weekly program the bus fails to read is asked for before the next hourly pass, and a fault
+# memory with an entry not answered before it is taken without it
+REFUSALS_AT_MOST = 3
+# errors of a write that say for sure that nothing went out. `no signal` does not: ebusd tries again by itself, and may
+# have sent the first time
+_NOT_SENT = (EbusdNotFound, EbusdInvalidArgument, CommandRefused, EbusdLate)
+# errors that are an answer, not a failure of the bus: asking again at once changes nothing
+_ANSWERS = (EbusdNoData, EbusdNotFound, EbusdInvalidArgument, EbusdInvalidValue, CommandRefused)
+# requests in a row of the installation report without an answer of ebusd, or without a signal, after which it is given up
+REPORT_LOSSES_AT_MOST = 5
 STALL_AFTER = 300.0  # seconds without any reading activity after which the reading loop counts as stalled
 
 
 class _ReportEbusd:
     """What report_core may ask of ebusd: reading commands, and `hex` for a read of its list only (the client
-    refuses anything else before sending). An error comes back as ebusd's text."""
+    refuses anything else before sending). An error comes back as ebusd's text. When ebusd, or the signal on the bus, is
+    gone for `REPORT_LOSSES_AT_MOST` requests in a row, the report ends with that error and the engine knows of it:
+    the reading loop, which waits for the report, does not see it."""
 
-    def __init__(self, client: EbusdClient) -> None:
-        self.client = client
+    def __init__(self, engine: WeishauptEngine) -> None:
+        self.engine, self.client = engine, engine.client
+        self.lost = 0
 
     async def command(self, text: str) -> str:
         try:
             if text.startswith("hex "):
-                return await self.client.report_hex(text.removeprefix("hex "))
-            return await self.client.command(text)
-        except EbusdError as err:
+                answer = await self.client.report_hex(text.removeprefix("hex "))
+            else:
+                answer = await self.client.command(text)
+        except (EbusdConnectionError, EbusdNoSignal) as err:
+            self.lost += 1
+            if self.lost >= REPORT_LOSSES_AT_MOST:
+                if isinstance(err, EbusdNoSignal):
+                    self.engine.signal_lost = True
+                else:
+                    self.engine.ebusd_reachable = False
+                raise
             return f"ERR: {err}"
+        except EbusdError as err:
+            answer = f"ERR: {err}"
+        self.engine.touch()  # the reading loop waits for the report, up to eight minutes and more: that is no stall
+        if not text.startswith("find "):  # answered from ebusd's memory, also without a signal
+            self.lost = 0
+        return answer
+
+
+@dataclass
+class _Heard:
+    """What is known of the receipt of a passive message."""
+
+    when: str  # the time ebusd gives, as it writes it
+    since: str  # when it was, by the bridge's clock (ISO), `_received_at`
+    at: float  # the same, monotonic
+
+
+def _received_at(known: _Heard | None, when: str, before: float, now: float) -> float:
+    """The monotonic time of a receipt ebusd gives as `when`, first seen `now` and not yet `before`: as long after the
+    one before as ebusd says. After a time without ebusd or without MQTT it may be long past. Never earlier than it was:
+    a clock of ebusd set meanwhile, or no receipt known before, gives `now`."""
+    if known is None:
+        return now
+    try:
+        later = (datetime.fromisoformat(when) - datetime.fromisoformat(known.when)).total_seconds()
+    except ValueError:
+        return now
+    return now if later < 0 else min(now, max(before, known.at + later))
 
 
 class WeishauptEngine:
@@ -128,6 +192,8 @@ class WeishauptEngine:
         # ebusd lists `ka/Status` next to an automat with a status of its own (definitions 3.2.0 and later): the
         # manager's broadcast is decoded as the manager's status, the automat's stays empty (`Model.superseded`)
         self.manager_status = False
+        # maker of the device at the manager's address in the last scan of it, None before the first (`system_manager`)
+        self._maker_at_15: str | None = None
         self.own_address: str | None = None
         self.checksum_capability: str = "unknown"
         self.specs: dict[str, WriteSpec] = {}
@@ -139,6 +205,8 @@ class WeishauptEngine:
         self.install_hidden: list[str] = []
         self.hypotheses_listed: list[str] = []
 
+        self._heard: dict[str, _Heard] = {}  # passive message -> when ebusd last received it
+        self._heard_taken = 0.0  # when ebusd was last asked for that (monotonic)
         self._starting_since: dict[str, float] = {}  # what `_starting` holds back, and since when
         self._outside_seen: set[str] = set()  # the room units that have answered an outside temperature
         self._outside_back: set[str] = set()  # of those held back, the ones that answered one again in the last pass
@@ -149,10 +217,23 @@ class WeishauptEngine:
         # settings by message key, `<circuit>/<program>`, `<circuit>/faults`
         self.unread: set[str] = set()
         self._losses: dict[str, int] = {}  # of `unread`: how often ebusd stopped answering at it (`_lost_at`)
-        self._refusals: dict[str, int] = {}  # circuit -> how often its fault memory was read with an entry missing
+        # one of `unread` -> how often the bus failed to read it (`_failed_at`); circuit -> how often its fault memory was
+        # read with an entry missing
+        self._refusals: dict[str, int] = {}
+        # messages of which the device may hold another value than ebusd's memory: read from the device, whatever ebusd
+        # holds, until it has answered (`_read_guarded`)
+        self._stale: set[str] = set()
+        # setting, weekly program or `<circuit>/faults` -> how often `_read_again` was asked for it, or `refresh` read a
+        # part of it: another number after a read than before says that a write or a refresh came during the read
+        self._written: Counter[str] = Counter()
         self._fault_reads: dict[str, tuple[str, ...]] = {}  # last answer of each message of the fault memories
+        # last value of the pointer and of the counters of the fault memories: another one says that there is a new fault
+        self._fault_marks: dict[str, Any] = {}
         self.signal_lost = False  # a read found no signal on the bus since ebusd was last asked for its state
 
+        # Of this run: in `bridge/info` and in each `<circuit>/state`. A client tells by it a state the bridge still holds from
+        # one the broker kept of an earlier run. No time: a host without a clock may start twice at the same one.
+        self.run = uuid.uuid4().hex
         # Latest decoded state per circuit / program / faults
         self.states: dict[str, dict[str, Any]] = {}
         self.programs_state: dict[str, dict[str, dict[str, Any]]] = {}
@@ -195,7 +276,7 @@ class WeishauptEngine:
         self._room_units = {c.circuit for d in self.model.devices.values() if d.type == "room" for c in d.circuits}
         self._groups_by_circuit: dict[str, dict[str, Any]] = {}
         for group in self.model.groups.values():
-            if group.family in ("program", "dhw_program", "circ_program"):
+            if group.family in PROGRAM_FAMILIES:
                 self._groups_by_circuit.setdefault(group.circuit, {})[group.id] = group
 
     async def _take_modules(self) -> None:
@@ -222,7 +303,22 @@ class WeishauptEngine:
         self._index()
         self.unread = {key for key in self.unread
                        if key in self.model.messages or key in self.model.groups or key.endswith("/faults")}
+        for circuit in modules:  # what the room unit that was there had, and the module has not
+            for prog_id in self.programs_state.pop(circuit, {}):
+                self._unreported.discard(f"{circuit}/{prog_id}")
+            state = self.states.get(circuit, {})
+            gone = [name for name in state if not name.startswith("_") and f"{circuit}/{name}" not in self.model.messages]
+            for name in gone:
+                del state[name]
+            if gone:
+                self._unreported.add(circuit)
         _LOGGER.info("A heating module answers at the room unit address of %s: only what it has is read", modules)
+
+    def programs_of_modules(self) -> list[tuple[str, str]]:
+        """`(circuit, program)` of the weekly programs a room unit has where a heating module answers now: their topics may
+        still be retained."""
+        return [(group["circuit"], group["id"]) for group in self._full_metadata.get("groups") or ()
+                if group["circuit"] in self.module_circuits and group["family"] in PROGRAM_FAMILIES]
 
     async def start(self, *, wait_for_slaves: bool = False) -> None:
         """Query ebusd info, load definitions for present circuits, and probe write capability."""
@@ -260,6 +356,9 @@ class WeishauptEngine:
         """Add to `present_circuits` and `_new_circuits` the listed circuits ebusd can now read; update
         `waiting_circuits` and `boilers_without_definitions`."""
         assert self.info is not None
+        at_15 = self.info.slave(self.model.address_of(MANAGER_CIRCUIT) or "")
+        if at_15 is not None and at_15.scanned:
+            self._maker_at_15 = at_15.manufacturer or ""
         listed = discovery.listed_circuits(self.model, self.info)
         for circuit in listed:
             if circuit not in self.present_circuits and (
@@ -366,6 +465,7 @@ class WeishauptEngine:
         self.signal_lost = False  # `info` says whether there is one now
         try:
             await self._take_circuits()
+            self._correct_stored_only()
             new_circuits = list(self._new_circuits)
             if new_circuits:
                 await self._load_definitions()
@@ -416,6 +516,7 @@ class WeishauptEngine:
         """Payload for `weishaupt/bridge/info`."""
         return {
             "bridge_version": __version__,
+            "run": self.run,
             "definitions_version": self.model.version,
             # `preview`: the add-on runs its bundled pre-release of the definitions (option definitions_preview)
             "definitions_set": self.config.definitions_set or None,
@@ -522,6 +623,7 @@ class WeishauptEngine:
             specs=specs,
             programs=programs,
             max_per_hour=self.guard.max_per_hour,
+            system_manager=self.system_manager,
         )
 
     def _of_present(self, circuits: list[str] | None) -> list[str]:
@@ -532,8 +634,10 @@ class WeishauptEngine:
 
     def begin_full_read(self, circuits: list[str] | None = None, *, settings: bool = True, faults: bool = True) -> None:
         """Note what a full read of the present circuits (or `circuits` of them) is to read: the settings and the
-        programs, the fault memory. Each is taken out of `unread` once ebusd has answered for it, a value or an error
-        of the device (not that the bus has no signal, or that its file is not loaded), or has stopped answering at it `LOSSES_AT_MOST` times."""
+        programs, the fault memory. Each is taken out of `unread` once ebusd has answered for it (a value, that it holds
+        none, or that it refuses the one of the device), once the bus has failed to read it `REFUSALS_AT_MOST` times, or
+        once ebusd has stopped answering at it `LOSSES_AT_MOST` times; not because the bus has no signal, or because its
+        file is not loaded."""
         for circuit in self._of_present(circuits):
             if settings:
                 self.unread |= {m.key for m in self._messages_by_circuit.get(circuit, ()) if self._is_setting(m)}
@@ -544,6 +648,26 @@ class WeishauptEngine:
     def _answered(self, key: str) -> None:
         self.unread.discard(key)
         self._losses.pop(key, None)
+        self._refusals.pop(key, None)
+
+    def _failed_at(self, key: str) -> None:
+        """The bus failed to read this one of `unread` (a timeout, an answer cut short): asked for again in the next
+        passes, `REFUSALS_AT_MOST` times in all, then by the next hourly one."""
+        if key not in self.unread:
+            return
+        self._refusals[key] = self._refusals.get(key, 0) + 1
+        if self._refusals[key] >= REFUSALS_AT_MOST:
+            _LOGGER.debug("%s not read %d times in a row: left to the next hourly pass", key, REFUSALS_AT_MOST)
+            self._answered(key)
+
+    def _read_again(self, key: str, *messages: str) -> None:
+        """Read this setting or weekly program again in the next pass, `messages` of it from the device: something was sent
+        there, and the bridge does not know what it holds now. Nothing is written again. The failures of before do not
+        count: it gets all its tries."""
+        self._answered(key)
+        self.unread.add(key)
+        self._stale.update(messages)
+        self._written[key] += 1
 
     def _lost_at(self, key: str) -> None:
         """ebusd stopped answering at this one of `unread`. Tried again and again, a read it never answers in time, or
@@ -574,8 +698,9 @@ class WeishauptEngine:
             self.ebusd_reachable = False
             return []
 
-    async def _poll_read(self, circuit: str, name: str, max_age: int, *, full: bool = False) -> tuple[str, ...]:
-        """One read of the reading loop: not while a clock broadcast is about to go out. An ebusd that does not
+    async def _poll_read(self, circuit: str, name: str, max_age: int | None, *, full: bool = False) -> tuple[str, ...]:
+        """One read of the reading loop: not while a clock broadcast is about to go out. `max_age` `None`: from the device,
+        whatever ebusd holds. An ebusd that does not
         answer is marked unreachable and ends the pass (EbusdConnectionError). In a full read (`full`), one that
         restarted unnoticed, and has not loaded the file of the device again, is told from one that never had the
         message (EbusdNotLoaded); a live value is read again a minute later anyway. `before_read`, when the reading
@@ -589,6 +714,8 @@ class WeishauptEngine:
         self.last_activity = self._monotonic()
         try:
             try:
+                if max_age is None:
+                    return await self.client.read_from_bus(circuit, name)
                 return await self.client.read(circuit, name, max_age=max_age)
             except EbusdNotFound as err:
                 if (full and circuit != "broadcast" and circuit in self.present_circuits
@@ -602,18 +729,47 @@ class WeishauptEngine:
             self.signal_lost = True
             raise
 
-    async def _read_message(self, msg: Message, max_age: int) -> tuple[str, ...]:
-        """A read of the reading loop for `msg` (`_with_fallbacks`). Answered, it is no longer `unread`."""
+    async def _read_guarded(self, msg: Message, max_age: int | None) -> tuple[str, ...]:
+        """A read of a full read for `msg` (`_with_fallbacks`). An answer whose first byte is not 0 (`guard` in the metadata)
+        is no reading, and ebusd holds it as long as one: the device is asked once more, at once. EbusdInvalidValue when
+        it answers so again. A message of `_stale` is read from the device in any case, also when a write not confirmed
+        makes it one during the read."""
+        async def read(age: int | None) -> tuple[str, ...]:
+            written = self._written[msg.key]
+            raw = await self._with_fallbacks(msg, lambda circuit, name: self._poll_read(circuit, name, age, full=True))
+            if not decode_message(msg, raw)[0]:
+                raise EbusdInvalidValue(f"{msg.key}: the first byte of the answer is not 0")
+            if self._written[msg.key] != written:
+                return await read(None)
+            self._stale.discard(msg.key)
+            return raw
+
+        if msg.key in self._stale:
+            max_age = None
         try:
-            raw = await self._with_fallbacks(
-                msg, lambda circuit, name: self._poll_read(circuit, name, max_age, full=self._is_setting(msg)))
+            return await read(max_age)
+        except EbusdInvalidValue:
+            if msg.guard is None:
+                raise
+            return await read(None)
+
+    async def _read_message(self, msg: Message, max_age: int) -> tuple[str, ...]:
+        """A read of the reading loop for `msg`. Answered, it is no longer `unread`."""
+        try:
+            if self._is_setting(msg):
+                raw = await self._read_guarded(msg, max_age)
+            else:  # a live value: read again within a minute anyway
+                raw = await self._with_fallbacks(msg, lambda circuit, name: self._poll_read(circuit, name, max_age))
         except EbusdConnectionError:
             self._lost_at(msg.key)
             raise
         except (EbusdNoSignal, EbusdNotLoaded):
             raise
-        except EbusdError:
+        except _ANSWERS:
             self._answered(msg.key)
+            raise
+        except EbusdError:
+            self._failed_at(msg.key)
             raise
         self._answered(msg.key)
         return raw
@@ -692,12 +848,102 @@ class WeishauptEngine:
                 and not self._outside_known(decoded))
         return (lost or msg.circuit in self._starting_since) and self._starting(msg.circuit, True)
 
+    async def _take_last_heard(self) -> None:
+        """Note which passive messages ebusd received since the last pass: it answers a passive value however old it is. The
+        time ebusd gives is only compared with the one before, never with the bridge's clock: ebusd's host may run
+        another time zone, and change to summer time. A message already silent when the bridge starts counts from the
+        start. EbusdConnectionError when ebusd is gone."""
+        try:
+            heard = await self.client.last_heard()
+        except EbusdConnectionError:
+            self.ebusd_reachable = False
+            raise
+        except EbusdError as err:
+            _LOGGER.debug("Time of receipt of the passive messages not read: %s", err)
+            return
+        before, self._heard_taken = self._heard_taken, self._monotonic()
+        for msg in self.model.messages.values():
+            if not msg.passive:
+                continue
+            when = next((heard[key] for key in (msg.key, *self.model.fallbacks(msg)) if key in heard), None)
+            known = self._heard.get(msg.key)
+            # None: ebusd restarted and heard nothing since, which is no news of the device
+            if when is not None and (known is None or known.when != when):
+                at = _received_at(known, when, before, self._heard_taken)
+                since = datetime.now().astimezone() - timedelta(seconds=self._heard_taken - at)
+                self._heard[msg.key] = _Heard(when, since.isoformat(timespec="seconds"), at)
+
+    def _silent(self, circuit: str, state: dict[str, Any]) -> dict[str, str]:
+        """The passive messages of `state` no longer received, with the time they were last seen to be. As of when ebusd was
+        asked: an installation report can make the pass wait a quarter of an hour after that."""
+        found = {}
+        for msg in self._messages_by_circuit.get(circuit, ()):
+            if not msg.passive or msg.name not in state or msg.key not in self._heard:
+                continue
+            # a boiler sends its load only while heat is asked of it: it is silent when its status is
+            judged = self._heard.get(_LOAD.sub(r"\1Status", msg.key))
+            if judged is not None and self._heard_taken - judged.at > SILENT_AFTER:
+                found[msg.name] = self._heard[msg.key].since
+        return found
+
+    def _judge_silent(self, circuit: str) -> bool:
+        """Put `_silent` into the state of `circuit`. Returns whether it changed: once when a silence starts, once when it
+        ends."""
+        state = self.states[circuit]
+        if not any(m.key in self._heard and m.name in state for m in self._messages_by_circuit.get(circuit, ())):
+            return False
+        silent = self._silent(circuit, state)
+        if state.get("_silent") == silent:
+            return False
+        state["_silent"] = silent
+        return True
+
+    async def judge_states(self) -> None:
+        """Bring `_silent` of every state up to now, before the states are given again: it dates from the last pass, which may
+        be long past. From ebusd's memory, nothing is sent to the bus. EbusdConnectionError when ebusd is gone."""
+        if not self.states:
+            return
+        await self._take_last_heard()
+        for circuit, state in self.states.items():
+            # `_unreported`: values of a pass cut short, given with it
+            if (self._judge_silent(circuit) or circuit in self._unreported) and "_updated" in state:
+                state["_updated"] = _now_iso()
+
+    @staticmethod
+    def _phase_fault(msg: Message, raw: tuple[str, ...]) -> int | None:
+        """The number of a warning or a fault a boiler sends in place of its operating phase: 11 or more, and only while
+        the bit `80` of the byte after the phase is set (`error`, still `ukn2_8` on the WTC-A: seen for 33 on a 03.15,
+        `evidence/broadcast-kastatus.md` of the definitions). Without the bit such a number is a phase without a name.
+        Not on the oil boiler, where that bit is `cutoff`."""
+        values = {fld.name: value for fld, value in zip(msg.fields, raw)}
+        number = values.get("operatingphase", "")
+        if not msg.passive or not number.isdecimal() or int(number) < 11:
+            return None
+        return int(number) if values.get("error", values.get("ukn2_8")) in ("on", "1") else None
+
+    def _take_value(self, msg: Message, raw: tuple[str, ...], decoded: Any) -> bool:
+        """Put a value read into the state of its circuit, `_phase_fault` with it. Returns whether the state changed."""
+        state = self.states.setdefault(msg.circuit, {})
+        changed = False
+        if (fault := self._phase_fault(msg, raw)) != state.get("_phase_fault", {}).get(msg.name):
+            faults_now = {k: v for k, v in state.get("_phase_fault", {}).items() if k != msg.name}
+            if fault is not None:
+                faults_now[msg.name] = fault
+            state["_phase_fault"] = faults_now
+            changed = True
+        if msg.name not in state or state[msg.name] != decoded:  # a first `null` counts
+            state[msg.name] = decoded
+            changed = True
+        return changed
+
     async def poll_messages(self, poll_classes: tuple[str, ...], circuits: list[str] | None = None, *,
                             unread: bool = False) -> list[str]:
         """Poll messages matching `poll_classes` across present circuits (or `circuits` of them), with `unread` only
         those of `self.unread`. Returns changed circuits."""
         changed: list[str] = []
         superseded = self.model.superseded(self.present_circuits, self.manager_status)  # left empty here: not read
+        if "passive" in poll_classes:
+            await self._take_last_heard()
         for circuit in self._of_present(circuits):
             circuit_state = self.states.setdefault(circuit, {})
             circuit_changed = circuit in self._unreported
@@ -708,6 +954,7 @@ class WeishauptEngine:
                     # read before the device that takes it over was there (ebusd had not loaded its file yet): the
                     # value stops here, it must not stay beside the message that replaces it
                     if circuit_state.pop(msg.name, None) is not None:
+                        circuit_state.get("_phase_fault", {}).pop(msg.name, None)
                         circuit_changed = True
                         self._unreported.add(circuit)
                     self.unread.discard(msg.key)
@@ -735,16 +982,20 @@ class WeishauptEngine:
                 if unit is not None and msg.reading_class == "cyclic":
                     unit[msg.name] = decoded
                     continue
-                if msg.name not in circuit_state or circuit_state[msg.name] != decoded:  # a first `null` counts
-                    circuit_state[msg.name] = decoded
+                if self._take_value(msg, raw, decoded):
                     circuit_changed = True
                     self._unreported.add(circuit)
             if unit is not None and "cyclic" in poll_classes and not self._unit_held(circuit, unit):
                 for name, decoded in unit.items():
+                    if f"{circuit}/{name}" not in self.model.messages:  # a module was found meanwhile in its place
+                        continue
                     if name not in circuit_state or circuit_state[name] != decoded:
                         circuit_state[name] = decoded
                         circuit_changed = True
                         self._unreported.add(circuit)
+            if "passive" in poll_classes and self._judge_silent(circuit):
+                circuit_changed = True
+                self._unreported.add(circuit)
             if circuit_changed:
                 # the values of hypotheses (experimental reads): named, so that a client can mark them
                 experimental = sorted(name for name in circuit_state
@@ -759,12 +1010,16 @@ class WeishauptEngine:
         return changed
 
     async def _poll_single_program(self, circuit: str, prog_id: str, group: Any) -> bool:
-        """Read one weekly program across 7 days; return True if its state changed. EbusdNoSignal when the bus has no
-        signal, EbusdNotLoaded when ebusd restarted: the week is not read whole, and the last good one stays."""
+        """Read one weekly program across 7 days; return True if its state changed. An EbusdError when the week is not read
+        whole and is to be read again soon, the last good one staying: the bus has no signal, ebusd restarted
+        (EbusdNotLoaded), or the bus failed to read a slot. A week written, or refreshed, while it was read is read once
+        more: its first slots may be those of before."""
+        prog_key = f"{circuit}/{prog_id}"
+        written = self._written[prog_key]
         days_map: dict[str, list[str]] = {}
         shared_with: str | None = None
-        stored_only = False
         incomplete = False  # a slot read failed in this pass: the week read is not the week of the device
+        failed: EbusdError | None = None  # it failed on the bus
         held = False  # ebusd holds a line of the program
         for day in range(1, 8):
             ranges: list[tuple[int, int]] = []
@@ -777,10 +1032,11 @@ class WeishauptEngine:
                     continue
                 if msg.shared_with:
                     shared_with = msg.shared_with.rsplit("/", 1)[0] + "/" + prog_id
-                if msg.write and getattr(msg.write, "stored_only", False):
-                    stored_only = True
+                max_age = None if msg.key in self._stale else self.config.program_cache_age
                 try:
-                    raw_fields = await self._poll_read(circuit, msg.name, self.config.program_cache_age, full=True)
+                    raw_fields = await self._poll_read(circuit, msg.name, max_age, full=True)
+                    if self._written[prog_key] == written:
+                        self._stale.discard(msg.key)
                 except (EbusdConnectionError, EbusdNoSignal, EbusdNotLoaded):
                     raise
                 except EbusdNotFound:
@@ -792,6 +1048,8 @@ class WeishauptEngine:
                     _LOGGER.debug("Read %s/%s failed: %s", circuit, msg.name, err)
                     # the other slots are still read, so that ebusd holds them for the next pass
                     incomplete = True
+                    if not isinstance(err, _ANSWERS):
+                        failed = err
                     continue
                 held = True
                 raw_val = raw_of_fields(raw_fields)
@@ -802,19 +1060,24 @@ class WeishauptEngine:
             ranges.sort()
             days_map[str(day)] = _ranges_to_list(ranges)
 
+        if self._written[prog_key] != written:
+            return await self._poll_single_program(circuit, prog_id, group)
+        if failed is not None:
+            raise failed
         if incomplete:
             # a failed read is not an empty slot: the last good week stays (nothing is published for a program that
             # never had one), so that a bus timeout is not published as a schedule change
             return False
         if not held:  # nor is a program ebusd has no line of
             return False
-        prog_key = f"{circuit}/{prog_id}"
+        if prog_id not in self._groups_by_circuit.get(circuit, {}):  # a module was found meanwhile in place of the unit
+            return False
         payload = {
             "circuit": circuit,
             "program": prog_id,
             "writable": prog_key in self.programs and shared_with is None,
             "shared_with": shared_with,
-            "stored_only": stored_only,
+            "stored_only": self.stored_only(group),
             "days": days_map,
         }
         prev = self.programs_state.setdefault(circuit, {}).get(prog_id)
@@ -824,6 +1087,37 @@ class WeishauptEngine:
         payload["_updated"] = _now_iso()
         self.programs_state[circuit][prog_id] = payload
         return True
+
+    @property
+    def system_manager(self) -> bool:
+        """Whether a system manager is on the bus, its file loaded or not yet. Not whether something answers at its address,
+        15: the solar controller WRSol does too. With a software the definitions have no file of, that one leaves every
+        circuit of the address waiting: once ebusd has scanned the device, its maker counts, also while ebusd scans it
+        again after a restart."""
+        if MANAGER_CIRCUIT in self.present_circuits:
+            return True
+        if MANAGER_CIRCUIT not in self.waiting_circuits:
+            return False
+        return self._maker_at_15 in (None, MANAGER_MAKER)
+
+    def stored_only(self, group: Group) -> bool:
+        """Whether a weekly program is kept by the device and not followed by the installation: the hot water and
+        circulation programs of a room unit (`stored_only` of the metadata) beside a system manager, which follows its
+        own. Without one, the unit may handle the hot water itself."""
+        return group.stored_only and self.system_manager
+
+    def _correct_stored_only(self) -> None:
+        """`stored_only` of the programs already read, when a system manager is found after them. They are then published
+        with what is left to report."""
+        for circuit, programs in self.programs_state.items():
+            for prog_id, payload in programs.items():
+                group = self._groups_by_circuit.get(circuit, {}).get(prog_id)
+                if group is None:  # read while a module was found in place of the room unit (`_take_modules`)
+                    continue
+                stored_only = self.stored_only(group)
+                if payload["stored_only"] != stored_only:
+                    payload.update({"stored_only": stored_only, "_updated": _now_iso()})
+                    self._unreported.add(f"{circuit}/{prog_id}")
 
     async def poll_programs(self, circuits: list[str] | None = None, *, unread: bool = False) -> list[tuple[str, str]]:
         """Read weekly schedules for present circuits (or `circuits` of them), with `unread` only those of
@@ -841,6 +1135,8 @@ class WeishauptEngine:
                         raise
                     except (EbusdNoSignal, EbusdNotLoaded):
                         pass  # it stays `unread`
+                    except EbusdError:
+                        self._failed_at(key)
                     else:
                         self._answered(key)
                 if key in self._unreported:
@@ -851,8 +1147,13 @@ class WeishauptEngine:
     async def _poll_circuit_faults(self, circuit: str) -> bool:
         """Read fault memory and counters for one circuit; return True if its faults state changed. An EbusdError when
         it is to be read again soon, the last good history staying: without a signal on the bus, when ebusd
-        restarted, or, up to `REFUSALS_AT_MOST` times, when an entry is not answered. Such an entry is then taken as last read, or left out,
-        so that it does not keep the others from being shown."""
+        restarted, or, up to `REFUSALS_AT_MOST` times, when an entry is not answered. Such an entry is then taken as last
+        read, or left out when it was never read or may have changed since (`_stale`), so that it does not keep the others
+        from being shown.
+
+        The pointer and the counters are read first. One that is not what it was, or was not read yet, says that there may
+        be a new fault: ebusd then still holds the entry as it was before, for up to a day, so the entries are read from
+        the device."""
         hist_group = next(
             (g for g in self.model.groups.values() if g.circuit == circuit and g.family == "fault_history"),
             None,
@@ -862,18 +1163,23 @@ class WeishauptEngine:
         pointer_name = hist_group.pointer.message if hist_group.pointer else None
         raw_map: dict[str, tuple[str, ...]] = {}
         refused: EbusdError | None = None
-        for msg in self._messages_by_circuit.get(circuit, ()):
+        none_read = False
+        refreshed = self._written[f"{circuit}/faults"]
+        messages = self._messages_by_circuit.get(circuit, ())
+        entries = [m for m in messages if m.family == "fault_history"]
+        marks = [m for m in messages if m.family == "fault_counter" or m.name == pointer_name]
+        for msg in marks + entries:
             if msg.family == "fault_history":
                 max_age = int(self.config.faults_cache_age)
-            elif msg.family == "fault_counter" or msg.name == pointer_name:
+            else:
                 resolved_age = self.config.max_age_for("passive" if msg.passive else (msg.poll or "on_demand"))
                 assert resolved_age is not None
                 max_age = resolved_age
-            else:
-                continue
             try:
-                raw_map[msg.key] = self._fault_reads[msg.key] = await self._poll_read(
-                    circuit, msg.name, max_age, full=True)
+                raw_map[msg.key] = self._fault_reads[msg.key] = await self._read_guarded(msg, max_age)
+                if msg.family != "fault_history" and self._fault_marks.get(msg.key) != raw_map[msg.key]:
+                    self._fault_marks[msg.key] = raw_map[msg.key]
+                    self._stale.update(entry.key for entry in entries)
             except (EbusdConnectionError, EbusdNoSignal, EbusdNotLoaded):
                 raise
             except (EbusdNoData, EbusdNotFound):
@@ -881,8 +1187,10 @@ class WeishauptEngine:
             except EbusdError as err:
                 _LOGGER.debug("Read %s failed: %s", msg.key, err)
                 refused = err
-                if msg.key in self._fault_reads:
+                if msg.key in self._fault_reads and msg.key not in self._stale:
                     raw_map[msg.key] = self._fault_reads[msg.key]
+        if self._written[f"{circuit}/faults"] != refreshed:  # an entry read before may be the former one
+            return await self._poll_circuit_faults(circuit)
         if refused is None:
             self._refusals.pop(circuit, None)
         else:
@@ -890,11 +1198,14 @@ class WeishauptEngine:
             if self._refusals[circuit] < REFUSALS_AT_MOST:
                 raise refused
             del self._refusals[circuit]
-            if raw_map.keys().isdisjoint(hist_group.members):
-                return False  # no entry was ever read: that is no empty memory
+            if raw_map.keys().isdisjoint(hist_group.members):  # no entry read: that is no empty memory
+                if circuit not in self.faults_state:
+                    return False
+                none_read = True
 
         pointer_key = f"{circuit}/{pointer_name}" if pointer_name else None
-        history_list = faults.history(self.model, raw_map.get, hist_group, pointer_key)
+        history_list = (self.faults_state[circuit]["history"] if none_read
+                        else faults.history(self.model, raw_map.get, hist_group, pointer_key))
         counters_list = faults.counters(self.model, raw_map.get, circuit)
         payload = {"circuit": circuit, "history": history_list, "counters": counters_list}
         prev = self.faults_state.get(circuit)
@@ -1078,6 +1389,19 @@ class WeishauptEngine:
             linked_used = True
         return before_raw, before_display, low_bound, high_bound, linked_used
 
+    async def _counted(self, register_id: str, write: Awaitable[str]) -> None:
+        """Await a write and count it for the guard (hourly limit, pause per register), also one that failed or was cut
+        short: the device may have taken it. Only one that surely was not sent (`_NOT_SENT`) does not count."""
+        sent = True
+        try:
+            await write
+        except _NOT_SENT:
+            sent = False
+            raise
+        finally:
+            if sent:
+                self.guard.record(register_id)
+
     async def write_setting(
         self,
         circuit: str,
@@ -1129,28 +1453,34 @@ class WeishauptEngine:
                 is_installer=spec.installer,
                 linked=linked_used,
             )
-            await self.client.write_register(circuit, telegram, spec.ebusd_source)
-            self.guard.record(spec.register_id)
-
+            confirmed = False
             try:
-                after_vals = await self.client.read_from_bus(circuit, name)
-                after_raw = spec.raw_of_values(after_vals)
-            except EbusdError as err:
-                return {
-                    **base,
-                    "source": spec.source,
-                    "status": "error",
-                    "reason": f"read_back_failed: {err}",
-                    "before": before_display,
-                }
+                await self._counted(spec.register_id,
+                                    self.client.write_register(circuit, telegram, spec.ebusd_source))
 
-            after_display = self._display_value(spec, after_raw) if after_raw is not None else None
-            if after_raw == requested_raw:
-                self.states.setdefault(circuit, {})[name] = after_display
-                self.states[circuit]["_updated"] = _now_iso()
-                status = "ok"
-            else:
-                status = "not_taken"
+                try:
+                    after_vals = await self.client.read_from_bus(circuit, name)
+                    after_raw = spec.raw_of_values(after_vals)
+                except EbusdError as err:
+                    return {
+                        **base,
+                        "source": spec.source,
+                        "status": "error",
+                        "reason": f"read_back_failed: {err}",
+                        "before": before_display,
+                    }
+
+                after_display = self._display_value(spec, after_raw) if after_raw is not None else None
+                if after_raw == requested_raw:
+                    self.states.setdefault(circuit, {})[name] = after_display
+                    self.states[circuit]["_updated"] = _now_iso()
+                    status = "ok"
+                    confirmed = True
+                else:
+                    status = "not_taken"
+            finally:  # also when the command is cut short: the MQTT connection was lost meanwhile
+                if not confirmed:
+                    self._read_again(spec.key, spec.key)
             return {
                 **base,
                 "source": spec.source,
@@ -1246,20 +1576,36 @@ class WeishauptEngine:
                 self.guard.check_register(slot_spec.register_id, float(target_raw), 0.0, 65535.0, is_installer=False)
 
             written = 0
-            for slot_spec, target_raw in to_write:
-                telegram = self._telegram_for(slot_spec, float(target_raw))
-                await self.client.write_register(circuit, telegram, slot_spec.ebusd_source)
-                self.guard.record(slot_spec.register_id)
-                after_vals = await self.client.read_from_bus(circuit, slot_spec.name)
-                if slot_spec.raw_of_values(after_vals) != target_raw:
-                    return {
-                        **base,
-                        "status": "not_taken",
-                        "slots_written": written,
-                        "slots_unchanged": unchanged_count,
-                        "failed_slot": slot_spec.name,
-                    }
-                written += 1
+            unsure: str | None = None  # the slot sent and not confirmed
+            try:
+                for slot_spec, target_raw in to_write:
+                    telegram = self._telegram_for(slot_spec, float(target_raw))
+                    unsure = slot_spec.key
+                    await self._counted(slot_spec.register_id,
+                                        self.client.write_register(circuit, telegram, slot_spec.ebusd_source))
+                    after_vals = await self.client.read_from_bus(circuit, slot_spec.name)
+                    if slot_spec.raw_of_values(after_vals) != target_raw:
+                        return {
+                            **base,
+                            "status": "not_taken",
+                            "slots_written": written,
+                            "slots_unchanged": unchanged_count,
+                            "failed_slot": slot_spec.name,
+                        }
+                    unsure = None
+                    written += 1
+            except EbusdError as err:
+                return {
+                    **base,
+                    "status": "error",
+                    "reason": "ebusd_error",
+                    "detail": str(err),
+                    "slots_written": written,
+                    "slots_unchanged": unchanged_count,
+                    "failed_slot": slot_spec.name,
+                }
+            finally:  # the week is not what is published: read in the next pass, if not before (`_handle_program_cmd`)
+                self._read_again(prog_key, *((unsure,) if unsure else ()))
 
             return {
                 **base,
@@ -1286,7 +1632,7 @@ class WeishauptEngine:
         slaves = [report_core.Slave(a.address, a.manufacturer, a.ident, a.software, a.hardware,
                                     tuple(report_core.circuit_of(f) for f in a.files))
                   for a in self.info.addresses.values() if a.role == "slave" and not a.own]
-        ebusd = _ReportEbusd(self.client)
+        ebusd = _ReportEbusd(self)
         definitions = report_core.parse_read_definitions(await ebusd.command("find -f"))
         last = [0.0]
 
@@ -1312,9 +1658,13 @@ class WeishauptEngine:
         return report
 
     async def _refresh_messages(self, targets: list[Any]) -> tuple[list[str], list[dict[str, Any]]]:
-        """Read each `<circuit>/<message>` in `targets` directly from the bus and update `self.states`."""
+        """Read each `<circuit>/<message>` in `targets` directly from the bus and update `self.states`. A slot of a weekly
+        program or an entry of a fault memory is no value of the state: its program or fault memory is built again
+        (`programs_state`, `faults_state`). A message the device sends by itself cannot be asked for (`read -f` of ebusd
+        does not find it): what ebusd last heard is taken, as in the reading loop."""
         refreshed: list[str] = []
         not_refreshed: list[dict[str, Any]] = []
+        parts: dict[str, list[str]] = {}  # `<circuit>/<program>` or `<circuit>/faults` -> what was read of it here
         for item in targets:
             if not isinstance(item, str) or "/" not in item:
                 not_refreshed.append({"item": _echo(item), "reason": "invalid_payload",
@@ -1327,8 +1677,19 @@ class WeishauptEngine:
                                       "detail": "not a message of the metadata"})
                 continue
             circuit, msg_name = msg.circuit, msg.name
+            part = None
+            if msg.kind == "program_slot":
+                if msg.group not in self._groups_by_circuit.get(circuit, {}):
+                    not_refreshed.append({"item": item, "reason": "read_failed",
+                                          "detail": "a slot of a weekly program that is not published"})
+                    continue
+                part = f"{circuit}/{msg.group}"
+            elif msg.family == "fault_history":
+                part = f"{circuit}/faults"
+            heard = self.config.max_age_for("passive") or 0
             try:
-                raw = await self._with_fallbacks(msg, self.client.read_from_bus)
+                raw = await self._with_fallbacks(
+                    msg, (lambda c, n: self.client.read(c, n, max_age=heard)) if msg.passive else self.client.read_from_bus)
             except EbusdError as err:
                 not_refreshed.append({"item": item, "reason": "read_failed", "detail": str(err)})
                 continue
@@ -1336,13 +1697,30 @@ class WeishauptEngine:
             if valid and self._refresh_held(msg, decoded):
                 not_refreshed.append({"item": item, "reason": "read_failed",
                                       "detail": "the device is starting: its first values are not taken"})
+            elif valid and part is not None:
+                self._stale.discard(msg.key)
+                self._written[part] += 1  # the reading loop may have read the former one, and be about to publish it
+                parts.setdefault(part, []).append(msg.key)
             elif valid:
-                self.states.setdefault(circuit, {})[msg_name] = decoded
+                self._stale.discard(msg.key)
+                self._take_value(msg, raw, decoded)
                 self.states[circuit]["_updated"] = _now_iso()
                 refreshed.append(f"{circuit}/{msg_name}")
             else:
                 not_refreshed.append({"item": item, "reason": "read_failed",
                                       "detail": "the device answered no valid value"})
+        for part, keys in parts.items():
+            circuit, name = part.split("/", 1)
+            try:
+                if name == "faults":
+                    await self._poll_circuit_faults(circuit)
+                else:
+                    await self._poll_single_program(circuit, name, self._groups_by_circuit[circuit][name])
+            except EbusdError as err:
+                self.unread.add(part)  # the rest of it is read in the next passes
+                not_refreshed += [{"item": key, "reason": "read_failed", "detail": str(err)} for key in keys]
+            else:
+                refreshed += keys
         return refreshed, not_refreshed
 
     async def handle_bridge_config(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -1446,8 +1824,8 @@ class WeishauptEngine:
                 wait = (target - self._now()).total_seconds()
                 if wait > 0:
                     await self._sleep(wait)
-                await self.client.write_broadcast(telegram, lambda: self._now() <= deadline)
-                self.guard.record(CLOCK_REGISTER)
+                await self._counted(CLOCK_REGISTER,
+                                    self.client.write_broadcast(telegram, lambda: self._now() <= deadline))
                 entry["late"] = round((self._now() - target).total_seconds(), 3)
             finally:
                 self._bus_free.set()

@@ -7,8 +7,8 @@ checksum). Its two bytes, low first, are the end and the start of the slot: each
 (`evidence/room-units-programs.md` and `evidence/choice-date-program-writes.md` of the definitions).
 
 The text of a day is what the program sensors already show: `06:30-18:00, 19:00-21:00`, up to three ranges in
-quarters of an hour, `-` for none. A slot with only one of its two flags enabled is shown as unused, and is
-rewritten unused when its day is written.
+quarters of an hour, `-` for none. A slot with only one of its two flags enabled, or with an end equal to its start, is
+shown as unused, and is rewritten unused when its day is written.
 """
 from __future__ import annotations
 
@@ -94,11 +94,18 @@ def raws_of_day(ranges: list[tuple[int, int]]) -> list[int]:
 
 
 def range_of_raw(raw: int) -> tuple[int, int] | None:
-    """A slot as a range, None when unused (either flag disabled)."""
+    """A slot as a range, None when unused: either flag disabled, or an end equal to the start (`00 00`), a range of no
+    length, which `parse_day` refuses. An inverted range (22:00-00:00) is what the device holds, and is shown."""
     end, start = raw & 0xFF, raw >> 8
-    if end & 0x80 or start & 0x80:
+    if end & 0x80 or start & 0x80 or start == end:
         return None
     return (start, end)
+
+
+def slot_time(text: str) -> str:
+    """A time of a slot as ebusd answers it. TTQ keeps the byte 00 for "no value" and answers `-:-`; in a slot it
+    is an enabled midnight (a disabled one is 80), and in `LegionellaStartTime` midnight as well."""
+    return "00:00" if text == "-:-" else text
 
 
 def raw_of_fields(values: tuple[str, ...]) -> int | None:
@@ -106,8 +113,8 @@ def raw_of_fields(values: tuple[str, ...]) -> int | None:
     if len(values) != 4:
         return None
     try:
-        to_h, to_m = values[0].split(":")
-        from_h, from_m = values[2].split(":")
+        to_h, to_m = slot_time(values[0]).split(":")
+        from_h, from_m = slot_time(values[2]).split(":")
         to_q = _quarter(to_h, to_m, values[0])
         from_q = _quarter(from_h, from_m, values[2])
     except (DayError, TypeError, ValueError):

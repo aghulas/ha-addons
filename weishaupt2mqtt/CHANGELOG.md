@@ -4,6 +4,56 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.15.0
+
+The bridge 0.6.9 and the definitions 4.8.0. A gas boiler WTC-A with software 02.16 is now read, and what is shown after a
+failed read, a failed write or a new fault is corrected.
+
+**What you have to do**: update the integration `ha-weishaupt` to 2.16.0 too, before or after the add-on. Nothing else,
+except in these cases:
+
+- **WTC-A with software 02.16**: you need the integration 2.16.0. 2.15.0 shows no device for this boiler, and beside another
+  boiler it can give a fault number the wrong meaning.
+- **`ebusd_external`**: load the definitions 4.8.0 in that ebusd too. Until then 54 settings are read only (setpoints, flow
+  limits, holiday dates, most settings of the system manager).
+- **`experimental_reads` on a WTC-A**: `ga315/AutomatLoad` is gone (the load is in `ga315/Status`), and `UserSettings` and
+  `AutomatFanSpeed` have fewer fields. What was not confirmed was taken out.
+
+No option is added or removed. Writes stay off by default. No write is added, and nothing is ever written to a boiler.
+
+**New and changed values**
+
+- **WTC-A 02.16**: its user settings, read only, on `weishaupt/ga216/state`.
+- **WTC-A 03.15 and 12.00**: `UserSettings`, read only, without `experimental_reads`. On 03.15 the fan speed and the
+  signal to the heating pump too.
+- **A setting without a value is empty** (`null`), a flow limit of a room unit for example. Before, it was missing or kept its
+  last value. Such a setting cannot be written.
+- **A holiday day or month that is not set is `0`.** It cannot be written as `0`.
+
+**Corrected**
+
+- **A new fault of a boiler shows at the next hourly read, with its own values.** An old fault could stand first for up to a
+  day.
+- **After a write that was not confirmed, the value of the device is shown.** The former value could stay for two hours, or a
+  day for a weekly program. The bridge reads the device again; it never repeats the write.
+- **A write that failed counts** for the hourly limit and for the pause of 10 s per setting, as the device may have taken it.
+- **A weekly program written while the bridge reads it is shown as written.** The former week could come back for up to a day.
+- **One failed read no longer leaves a setting or a weekly program missing for an hour.** It is tried again soon.
+- **A wrong answer of a boiler is asked for again at once.** A fault counter read wrongly no longer shows 0.
+- **A program slot starting at 00:00 is read**, and so is a legionella start time of 00:00.
+- **A device that no longer sends is named**, in `_silent` of `weishaupt/<circuit>/state`, after 15 minutes. Its last values stay.
+- **A fault number that a boiler sends in place of its operating phase** is in `_phase_fault` of `weishaupt/<circuit>/state`.
+- **`stored_only`** of the hot-water and circulation programs of a room unit is `true` only beside a system manager.
+- **The installation report** reads larger installations in full. The bridge no longer shows itself `offline` during a long one.
+
+Also in this version:
+
+- Definitions 4.8.0 in place of 4.7.1, checked by SHA-256 against the release's `sha256sums-4.8.0.txt` (archive `3c96155e…`,
+  metadata `d48fb755…`). Nothing public is removed or renamed. 1054 hypotheses are behind `experimental_reads` (908 before).
+- Bridge 0.6.9 in place of 0.6.8; its [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md) has the
+  details.
+- ebusd `v26.1-weishaupt.3` unchanged.
+
 ## 0.14.4
 
 - **Bridge 0.6.8** (in place of 0.6.6). A failure of a moment no longer leaves values missing or empty in Home Assistant

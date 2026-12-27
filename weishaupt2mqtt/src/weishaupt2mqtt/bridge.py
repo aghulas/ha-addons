@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from contextlib import suppress
 from typing import Any, Protocol
 
 from . import descriptor, metadata_parts
@@ -12,6 +13,7 @@ from .ebusd import EbusdConnectionError
 from .engine import WeishauptEngine, _now_iso as _now
 
 _LOGGER = logging.getLogger(__name__)
+STOP_TIMEOUT = 3.0  # seconds the bridge, when stopped, waits for the broker to take its `offline`
 
 
 class MqttPublisher(Protocol):
@@ -35,10 +37,12 @@ class MqttBridge:
         # errors of the MQTT connection itself: they leave `handle_message` and the reading loop (reconnection)
         self.transport_errors: tuple[type[BaseException], ...] = ()
         self._state: str | None = None  # last `bridge/state` published
+        self._health_lock = asyncio.Lock()  # one `publish_health` at a time: the reading loop and `watch_health` call it
         self._info: str | None = None  # last `bridge/info` published
         self._descriptor: str | None = None  # last `bridge/descriptor` published ("" when it was cleared)
         self._metadata: str | None = None  # last `bridge/metadata` published (the index of the parts)
         self._parts: dict[str, str] = {}  # the parts `bridge/metadata/<circuit>/<n>` published on this connection
+        self._cleared: set[tuple[str, str]] = set()  # weekly programs cleared (`_clear_module_programs`)
         self._stated: set[str] = set()  # circuits whose `<circuit>/state` was published on this connection
         # `<circuit>/state` retained by the broker from an earlier run, while this connection has not published it
         self._retained: dict[str, dict[str, Any]] = {}
@@ -63,24 +67,49 @@ class MqttBridge:
         self._parts = {}
         self._stated = set()
         self._retained = {}
+        self._cleared = set()
+        # the states of an earlier connection of this run (none at the start of the bridge), before `online` as in
+        # `publish_health`
+        await self._judge_states()
+        await self._publish_states()
         await self.publish_health()
         await self.publish_metadata()
         await self.publish_descriptor()
+        await self._clear_module_programs()
         await self._publish_read()
 
+    async def _clear_module_programs(self) -> None:
+        """Clear the retained weekly programs of a room unit where a heating module answers now, also those of an earlier
+        run: once per connection, and again when a room unit was back meanwhile."""
+        gone = set(self.engine.programs_of_modules())
+        for circuit, program_id in sorted(gone - self._cleared):
+            await self.pub.publish(self.topic(f"{circuit}/program/{program_id}"), "", retain=True, qos=1)
+        self._cleared = gone
+
     async def _publish_read(self) -> None:
-        """What the engine has read on an earlier connection (nothing at the start of the bridge). A state, program or
-        fault memory is published when it changes: one that changed while the connection failed, sent or not, would not
+        """The programs and fault memories read on an earlier connection (none at the start of the bridge). Like a state,
+        each is published when it changes: one that changed while the connection failed, sent or not, would not
         reach the broker before its next change, and a broker that restarted may have lost the retained ones."""
         engine = self.engine
-        for circuit, state in list(engine.states.items()):
-            if "_updated" in state:  # else its first reading was cut short: published once it is read
-                await self.publish_circuit_state(circuit)
         for circuit, programs in list(engine.programs_state.items()):
             for program_id in list(programs):
                 await self.publish_program(circuit, program_id)
         for circuit in list(engine.faults_state):
             await self.publish_faults(circuit)
+
+    async def _publish_states(self) -> None:
+        for circuit, state in list(self.engine.states.items()):
+            if "_updated" in state:  # else its first reading was cut short: published once it is read
+                await self.publish_circuit_state(circuit)
+
+    async def _judge_states(self) -> bool:
+        """`WeishauptEngine.judge_states`. False when ebusd does not answer: the bridge is `offline` then."""
+        try:
+            await self.engine.judge_states()
+        except EbusdConnectionError as err:
+            _LOGGER.warning("ebusd does not answer: %s", err)
+            return False
+        return True
 
     def _fits(self, topic: str, payload: str) -> bool:
         """Whether `payload` is within `mqtt_max_payload`. A broker closes the connection of a client that sends a
@@ -148,16 +177,25 @@ class MqttBridge:
 
     async def publish_health(self) -> None:
         """Publish `bridge/state` and `bridge/info` if they changed. `online` means values are being read:
-        ebusd answers, it has a signal on the bus and the reading loop works (`health` in `bridge/info`)."""
-        info = self.engine.bridge_info()
-        state = "online" if info["health"]["ok"] else "offline"
-        if state != self._state:
-            if self._state is not None:
-                _LOGGER.warning("Bridge state %s: %s", state, info["health"]["reason"] or "reading again")
-            self._state = state
-            await self.pub.publish(self.topic("bridge/state"), state, retain=True, qos=1)
-        if json.dumps(info, ensure_ascii=False) != self._info:
-            await self.publish_bridge_info()
+        ebusd answers, it has a signal on the bus and the reading loop works (`health` in `bridge/info`).
+
+        Back from `offline`, the states read are published again first, `_silent` as of now: it dates from before. Then
+        `bridge/info`, which names the run, then `bridge/state`: at `online` a client knows which states still count."""
+        async with self._health_lock:
+            info = self.engine.bridge_info()
+            if info["health"]["ok"] and self._state == "offline":
+                if await self._judge_states():
+                    await self._publish_states()
+                info = self.engine.bridge_info()  # ebusd may be gone again
+            state = "online" if info["health"]["ok"] else "offline"
+            if state != self._state:
+                if self._state is not None:
+                    _LOGGER.warning("Bridge state %s: %s", state, info["health"]["reason"] or "reading again")
+            if json.dumps(info, ensure_ascii=False) != self._info:
+                await self.publish_bridge_info()
+            if state != self._state:
+                self._state = state
+                await self.pub.publish(self.topic("bridge/state"), state, retain=True, qos=1)
 
     async def publish_offline(self) -> None:
         """Before a deliberate disconnection: the broker only sends the last will on an unexpected one."""
@@ -193,11 +231,14 @@ class MqttBridge:
         engine = self.engine
         checksum, listed = engine.checksum_capability, list(engine.hypotheses_listed)
         uncovered, reachable = engine.boilers_without_definitions, engine.ebusd_reachable
+        manager = engine.system_manager
         new = await engine.refresh_devices()
-        if new or engine.checksum_capability != checksum or engine.hypotheses_listed != listed:
+        if (new or engine.checksum_capability != checksum or engine.hypotheses_listed != listed
+                or engine.system_manager != manager):
             await self.publish_bridge_info()
             await self.publish_metadata()
             await self.publish_descriptor()
+            await self._clear_module_programs()
         self._first_read += [circuit for circuit in new if circuit not in self._first_read]
         if engine.boilers_without_definitions != uncovered or engine.ebusd_reachable != reachable:
             await self.publish_health()  # now: a pass can be long
@@ -235,15 +276,15 @@ class MqttBridge:
             await self.clean_retained(circuit)
 
     async def _poll_unread(self) -> None:
-        # What a full read had not reached when ebusd stopped answering or the bus lost its signal, or could not read yet
-        # (nothing, as a rule): read now rather than at the next hourly pass, each circuit once ebusd holds its
-        # definitions again. Only what is missing, so that an ebusd that keeps going away is never asked for the same
-        # settings again and again.
+        # What a full read had not reached when ebusd stopped answering or the bus lost its signal, or could not read (nothing,
+        # as a rule), and what a write not confirmed may have changed: read now rather than at the next hourly pass, each
+        # circuit once ebusd holds its definitions again.
+        # Only what is missing, so that an ebusd that keeps going away is never asked for the same settings again and again.
         engine = self.engine
         circuits = await engine.unread_circuits()
         if not circuits:
             return
-        _LOGGER.info("Reading what a full read left unread: %s", circuits)
+        _LOGGER.info("Reading what is still to be read: %s", circuits)
         try:
             for circuit in await engine.poll_messages(("on_demand",), circuits, unread=True):
                 await self.publish_circuit_state(circuit)
@@ -376,7 +417,7 @@ class MqttBridge:
             self._retained.pop(circuit, None)
             await self.pub.publish(
                 self.topic(f"{circuit}/state"),
-                json.dumps(state, ensure_ascii=False),
+                json.dumps({**state, "_run": self.engine.run}, ensure_ascii=False),
                 retain=True,
                 qos=0,
             )
@@ -527,7 +568,14 @@ class MqttBridge:
             )
         await self.publish_bridge_info()
         for item in res.get("changed", {}).get("refreshed", []):
-            await self.publish_circuit_state(item.split("/", 1)[0])
+            message = self.engine.model.messages[item]
+            # a slot or an entry is shown in its weekly program or fault memory, not in the state
+            if message.kind == "program_slot" and message.group is not None:
+                await self.publish_program(message.circuit, message.group)
+            elif message.family == "fault_history":
+                await self.publish_faults(message.circuit)
+            else:
+                await self.publish_circuit_state(message.circuit)
 
     async def _handle_setting_cmd(self, circuit: str, topic_level: str, payload: dict[str, Any]) -> None:
         confirm = payload.get("confirm") is True
@@ -574,9 +622,10 @@ class MqttBridge:
         )
         await self._publish_command_result(circuit, res)
         if res.get("status") == "ok" or res.get("slots_written", 0) > 0:
-            changed = await self.engine.poll_programs([circuit])
-            for c, pid in changed:
-                await self.publish_program(c, pid)
+            if res["status"] != "error":  # ebusd or the bus has just failed: the next pass reads it
+                changed = await self.engine.poll_programs([circuit])
+                for c, pid in changed:
+                    await self.publish_program(c, pid)
             await self.publish_bridge_info()
 
     async def _dispatch(self, topic: str, raw_payload: str | bytes) -> None:
@@ -682,48 +731,54 @@ async def run_forever(config: Config) -> None:
             ) as client:
                 bridge = MqttBridge(config, engine, _AiomqttAdapter(client))
                 bridge.transport_errors = (aiomqtt.MqttError,)
-                for sub in bridge.subscriptions():
-                    if sub not in (bridge.topic("+/state"), bridge.topic(f"{metadata_parts.TOPIC}/+/+")):
-                        await client.subscribe(sub, qos=1)
-                        continue
-                    # Only to clean the retained states and metadata parts of an earlier run: a broker that refuses
-                    # it leaves them as they are, and the bridge goes on.
-                    try:
-                        granted = await client.subscribe(sub, qos=1)
-                    except aiomqtt.MqttError as err:
-                        _LOGGER.warning("No subscription to %s (%s): retained messages left as they are", sub, err)
-                    else:
-                        if _refused(granted):
-                            _LOGGER.warning("The broker refused %s: retained messages left as they are", sub)
-                await bridge.publish_startup()
-
-                async def listen() -> None:
-                    async for message in client.messages:
-                        await bridge.handle_message(str(message.topic), message.payload, retained=message.retain)
-
-                tasks = {
-                    asyncio.create_task(bridge.poll_loop(), name="reading loop"),
-                    asyncio.create_task(bridge.watch_health(), name="health watch"),
-                    asyncio.create_task(listen(), name="command loop"),
-                }
                 try:
-                    done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
-                finally:
-                    if bridge._report_task is not None and not bridge._report_task.done():
-                        bridge._report_task.cancel()
-                        await asyncio.gather(bridge._report_task, return_exceptions=True)
-                    for task in tasks:
-                        task.cancel()
-                    await asyncio.gather(*tasks, return_exceptions=True)
-                # None of the three ends by itself: whichever did, say so and start over on a new connection.
-                for task in done:
-                    error = task.exception()
-                    if error is None or not isinstance(error, aiomqtt.MqttError):
-                        _LOGGER.error("The %s ended (%r): restarting on a new connection", task.get_name(), error)
-                        await bridge.publish_offline()
-                    if error is not None:
-                        raise error
-                raise RuntimeError("a loop of the bridge ended")
+                    for sub in bridge.subscriptions():
+                        if sub not in (bridge.topic("+/state"), bridge.topic(f"{metadata_parts.TOPIC}/+/+")):
+                            await client.subscribe(sub, qos=1)
+                            continue
+                        # Only to clean the retained states and metadata parts of an earlier run: a broker that refuses
+                        # it leaves them as they are, and the bridge goes on.
+                        try:
+                            granted = await client.subscribe(sub, qos=1)
+                        except aiomqtt.MqttError as err:
+                            _LOGGER.warning("No subscription to %s (%s): retained messages left as they are", sub, err)
+                        else:
+                            if _refused(granted):
+                                _LOGGER.warning("The broker refused %s: retained messages left as they are", sub)
+                    await bridge.publish_startup()
+
+                    async def listen() -> None:
+                        async for message in client.messages:
+                            await bridge.handle_message(str(message.topic), message.payload, retained=message.retain)
+
+                    tasks = {
+                        asyncio.create_task(bridge.poll_loop(), name="reading loop"),
+                        asyncio.create_task(bridge.watch_health(), name="health watch"),
+                        asyncio.create_task(listen(), name="command loop"),
+                    }
+                    try:
+                        done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+                    finally:
+                        if bridge._report_task is not None and not bridge._report_task.done():
+                            bridge._report_task.cancel()
+                            await asyncio.gather(bridge._report_task, return_exceptions=True)
+                        for task in tasks:
+                            task.cancel()
+                        await asyncio.gather(*tasks, return_exceptions=True)
+                    # None of the three ends by itself: whichever did, say so and start over on a new connection.
+                    for task in done:
+                        error = task.exception()
+                        if error is None or not isinstance(error, aiomqtt.MqttError):
+                            _LOGGER.error("The %s ended (%r): restarting on a new connection", task.get_name(), error)
+                            await bridge.publish_offline()
+                        if error is not None:
+                            raise error
+                    raise RuntimeError("a loop of the bridge ended")
+                except asyncio.CancelledError:
+                    # Stopped (Ctrl-C): the connection is closed in order, and the broker does not send the will.
+                    with suppress(Exception):
+                        await asyncio.wait_for(bridge.publish_offline(), STOP_TIMEOUT)
+                    raise
         except asyncio.CancelledError:
             raise
         except (aiomqtt.MqttError, OSError) as err:
