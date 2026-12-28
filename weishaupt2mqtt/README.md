@@ -10,7 +10,7 @@ One container holds everything:
 - **ebusd** (the build [aghulas/ebusd v26.1-weishaupt.2](https://github.com/aghulas/ebusd/releases/tag/v26.1-weishaupt.2)),
   bound to the loopback interface of the container: no ebusd port is published, ebusd's own MQTT
   is off;
-- the **Weishaupt definitions** [weishaupt-4.9.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-4.9.0)
+- the **Weishaupt definitions** [weishaupt-4.10.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-4.10.0)
   and their metadata (labels, ranges, write conditions);
 - the **bridge** itself (Python), with the write guards.
 
@@ -19,7 +19,8 @@ payloads are specified in [docs/mqtt-contract.md](docs/mqtt-contract.md).
 
 **What it is not.** It does not create Home Assistant entities by itself (no MQTT discovery): the
 entities come from the integration [ha-weishaupt](https://github.com/aghulas/ha-weishaupt), or from
-MQTT sensors you declare yourself. It does not write to the boiler automats, ever. It is not a
+MQTT sensors you declare yourself. It does not write to the boiler
+automats, except one setting of one automat when you turn that on ([Settings of a boiler](#settings-of-a-boiler)). It is not a
 general ebusd-to-MQTT gateway: it knows only the devices of these definitions.
 
 **Checked on one installation:** two Weishaupt WTC-GB 250 condensing boilers in cascade (automat
@@ -87,6 +88,7 @@ candidate 4.0.0-rc.2 of the definitions, which runs instead only with the option
 | `base_topic` | `weishaupt` | First level of every topic. |
 | `writes_enabled` | `false` | Start value of the user-level write switch. See [Writing](#writing). |
 | `installer_writes_enabled` | `false` | Start value of the installer-level write switch. It only acts when `writes_enabled` is on too. |
+| `boiler_writes_enabled` | `false` | **Not tried on a real boiler by this project: read [Settings of a boiler](#settings-of-a-boiler) first.** Allows the writes to a boiler automat, on top of the two switches above. Only this option turns them on. With `ebusd_external`, grant the level to that ebusd yourself (`--accesslevel=install;boiler`). |
 | `allow_stock_ebusd` | `false` | Only for `ebusd_external` with an official ebusd, which does not compute the write checksum: allow writes to the system manager, heating modules and room units with the placeholder checksum of the definitions. No effect with the bundled ebusd. |
 | `max_writes_per_hour` | `30` | Hourly write budget, 1 to 200. |
 | `clock_sync_enabled` | `false` | `true`: the bridge sets the date and time of the installation from its own clock every 30 minutes (first time 30 minutes after the start). It is a write: it also needs `writes_enabled`. See [Set the date and time](#set-the-date-and-time) before switching it on. |
@@ -317,9 +319,10 @@ Nothing is written unless a command arrives on a `set` topic **and** the matchin
 
 | Level | Settings | Topic | Needs |
 |---|---|---|---|
-| 1, user | room temperatures (normal, setback, frost protection), slope, summer/winter changeover, holiday settings, hot-water setpoints of the room units, operating mode of the heating circuits… (56 settings with the definitions 4.9.0), weekly programs | `weishaupt/<circuit>/set`, `weishaupt/<circuit>/program/<id>/set` | `writes_enabled` |
-| 2, installer | every other writable setting of the system manager, heating modules and room units (flow limits, control variation, legionella, cascade, circuit type, inputs and outputs…: 128 settings) | `weishaupt/<circuit>/installer/set` | `writes_enabled` and `installer_writes_enabled`, and `"confirm": true` in the payload |
-| boilers | `bc1` to `bc5`, `ob`, `ga12`, `ga315`, `ga306`, `ga216`, and the automats at places 2 to 5 (`ob_2`, `ga12_3`…) | none | read only, always |
+| 1, user | room temperatures (normal, setback, frost protection), slope, summer/winter changeover, holiday settings, hot-water setpoints of the room units, operating mode of the heating circuits… (56 settings with the definitions 4.10.0), weekly programs | `weishaupt/<circuit>/set`, `weishaupt/<circuit>/program/<id>/set` | `writes_enabled` |
+| 2, installer | every other writable setting of the system manager, heating modules and room units (flow limits, control variation, legionella, cascade, circuit type, inputs and outputs…: 130 settings with the definitions 4.10.0) | `weishaupt/<circuit>/installer/set` | `writes_enabled` and `installer_writes_enabled`, and `"confirm": true` in the payload |
+| 3, boiler | minimum pump speed (P42) of a WTC-A with software 03.15 at address 08 (`ga315`) | `weishaupt/ga315/boiler/set` | both of the above and the option `boiler_writes_enabled`; `"expected"` and `"confirm": true` in the payload |
+| other boilers and their other settings | `bc1` to `bc5`, `ob`, `ga12`, `ga306`, `ga216`, and the automats at places 2 to 5 (`ob_2`, `ga12_3`…) | none | read only, always |
 
 The field `"mqtt_level"` of each message in `bridge/metadata` says `user`, `installer` or
 `readonly`. With definitions before 4.0.0 fewer settings are at the user level (room normal and setback
@@ -380,6 +383,31 @@ and nothing in the integration switches the installer level on: send the second 
 before changing an installer-level setting from the integration, and again after each time its
 **Writes** switch was off. A switch changed this way lasts until the bridge restarts: then the
 options `writes_enabled` and `installer_writes_enabled` are in force again.
+
+### Settings of a boiler
+
+One setting: the minimum pump speed (P42) of a gas boiler WTC-A with software 03.15.
+
+> **Before you turn this on.** This write is not proven like the others. One owner of a WTC 25-A with software 03.15 reports writing P42
+> this way and reading it back; the raw answers were not given. Whether the boiler then renews the check byte of its stored
+> settings was not seen on a real boiler, and this bridge wrote to a simulated boiler only. If the byte is not renewed, the
+> boiler may lock with fault 51 (settings not valid), at once or at its next start: no heating and no hot water until its settings
+> are entered again. Do it only when you can stand at the boiler, and note all its settings (P10 to P72) first.
+
+```bash
+mosquitto_pub -h <broker-address> -q 1 -t weishaupt/ga315/boiler/set -m '{"setting": "PumpSpeedMin", "value": 41, "expected": 40, "confirm": true}'
+```
+
+`expected` is the value the boiler has now. The write takes about three minutes: the bridge waits for the next status of the
+boiler, refuses when the burner is on or hot water is being heated (try again later), reads the stored settings and their check
+byte, sends the value, and reads everything again after two minutes. A fault the boiler reports meanwhile, or a boiler that
+sends no status any more, makes the write `doubtful` too. It refuses beside a system manager and while the boiler reports a fault. If the result is
+`doubtful`, do not switch the boiler off. Set the value it names under `restore` at the panel of the boiler (shown already: change it and
+set it back), check that the boiler runs, and then send
+`{"boiler_unblock": true}` on `weishaupt/bridge/config/set`. Until then the bridge writes to no boiler, also after a restart
+or a power cut: it keeps this in `/data/boiler_write.json` (`BOILER_STATE_FILE`). Outside Home Assistant, mount a folder there
+that outlives the container; without the folder it writes to no boiler.
+Details: [docs/mqtt-contract.md](docs/mqtt-contract.md), "Settings of a boiler".
 
 ### Write a setting
 
@@ -498,7 +526,8 @@ Watch the time shown on a room unit after the first use.
 ### The guards, in one place
 
 - Two switches, both off by default; the installer level needs both, and a `"confirm": true`.
-- Boiler automats are never written. Nor is a setting the definitions give no write conditions (the order of the boilers
+- Boiler automats are not written, except the one of [Settings of a boiler](#settings-of-a-boiler), with a switch and a
+  sequence of its own. Nor is a setting the definitions give no write conditions (the order of the boilers
   in the cascade, for example).
 - Range, step and linked bounds are checked against the device's present values.
 - Every write is read back from the device; `ok` means the device holds the value.
@@ -540,7 +569,7 @@ the definitions put ebusd
 **access levels** on some lines, and ebusd neither lists nor writes nor reads a line whose level its client was not
 granted:
 
-- `install` on the write line of the settings the panel shows on its installer level (41 write lines with 4.0.0, 128 with 4.9.0; at first every
+- `install` on the write line of the settings the panel shows on its installer level (41 write lines with 4.0.0, 128 with 4.9.0, 130 with 4.10.0; at first every
   setting of the system manager, the supply bounds of the modules and room units, and the boost, control variation,
   frost limit and switch-on runtime of the room units). The add-on's ebusd is started with `--accesslevel=install` always: the bridge's own
   installer switch (`installer_writes_enabled`) stays the gate. An external ebusd needs that option, or the bridge
@@ -562,7 +591,8 @@ With an **external ebusd**, keep its definitions and the metadata of the bridge 
 setting only when ebusd loaded the write line the metadata describes: until both match, those that differ are read only.
 4.8.0 changes the number type of 54 settings (setpoints, flow limits, holiday dates, most settings of the system
 manager), 4.7.1 that of 19 others (legionella, slope, setback temperature, holiday level, control variation). With an ebusd
-still on 4.8.0, the 97 settings 4.9.0 adds are read only.
+still on 4.8.0, the 97 settings 4.9.0 adds are read only; still on 4.9.0, the hot-water switching differential of the room units
+`fs1` and `fs3` is, and no boiler is written.
 
 ## Definitions 3.x
 

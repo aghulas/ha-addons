@@ -13,7 +13,31 @@ boiler WTC-A with software 03.15. **Off by default**, with the new option `boile
 this write was not tried on a real boiler with this add-on, and the boiler may lock with fault 51 if it does not renew the check
 byte of its stored settings. To write it from Home Assistant, update the integration `ha-weishaupt` to 2.19.0.
 
+- **`installer_writes_enabled` on already**: two more settings are open after the update, the hot-water switching differential of the
+  room units `fs1` and `fs3` (`DHWSwitchDiff`). 186 settings in all, and the one of the boiler.
 - **`ebusd_external`**: load the definitions 4.10.0 in that ebusd, and start it with `--accesslevel=install;boiler` to write that setting.
+
+**The write to a boiler**
+
+- The bridge writes only while the burner is off and the boiler reports no fault, not during a hot-water charge nor beside a system
+  manager. It reads the stored settings and their check byte before, and two minutes after.
+- If something does not fit, if the boiler reports a fault meanwhile or sends no status any more, the bridge writes to no boiler any
+  more, also after a restart or a power cut, and names the value to set at the panel.
+- All other boilers and settings stay read only.
+
+**From the definitions 4.9.1 to 4.9.3**
+
+- Three more readings of a gas boiler WTC-A 03.15 no longer need `experimental_reads`: the time left of the burner cycle lock, the command
+  of the changeover valve and the hot-water demand.
+- Six more settings of `fs2` are those of `fs1`: `LegionellaStartTime`, `SwitchOnAdvance`, `DHWSetbackTemp`, `DHWMaxTemp`, `ReducedOperation`
+  and `DHWSwitchDiff`. They are read there and written on `fs1`.
+
+Also in this version:
+
+- Definitions 4.10.0 in place of 4.9.0, checked by SHA-256 against the release's `sha256sums-4.10.0.txt` (archive `7f29a591…`,
+  metadata `57f176e7…`). Nothing public is removed or renamed. 1035 hypotheses are behind `experimental_reads` (1050 before).
+- Bridge 0.8.0 in place of 0.7.0; its [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md) has the details.
+- ebusd `v26.1-weishaupt.3` unchanged.
 
 ## 0.16.0
 

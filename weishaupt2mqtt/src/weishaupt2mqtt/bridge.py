@@ -7,7 +7,7 @@ import logging
 from contextlib import suppress
 from typing import Any, Protocol
 
-from . import descriptor, metadata_parts
+from . import boiler_writes, descriptor, metadata_parts
 from .config import Config
 from .ebusd import EbusdConnectionError
 from .engine import WeishauptEngine, _now_iso as _now
@@ -32,6 +32,7 @@ class MqttBridge:
         self.tick = 0  # reading passes done on this connection
         self._heard_at: float | None = None  # when what ebusd heard was last taken (`_poll_heard`)
         self._hearing = False  # `_poll_heard` is at work
+        self._unblocks: set[asyncio.Task[None]] = set()  # the answers to `boiler_unblock` under way
         self._report_task: asyncio.Task[None] | None = None  # the installation report being read (`report`)
         # circuits ebusd became able to read since the start, still to be read in full (settings, programs, faults)
         self._first_read: list[str] = []
@@ -54,10 +55,12 @@ class MqttBridge:
 
     def subscriptions(self) -> list[str]:
         return [
+            self.topic(boiler_writes.STATE_TOPIC),  # what an earlier run left of a boiler write: before any command
             self.topic("bridge/config/set"),
             self.topic("+/set"),
             self.topic("+/installer/set"),
             self.topic("+/program/+/set"),
+            self.topic("+/boiler/set"),
             # the retained states of an earlier run, to take out what they hold under a former name
             self.topic("+/state"),
             # the retained metadata parts of an earlier run, to clear those the index no longer lists
@@ -80,6 +83,11 @@ class MqttBridge:
         await self.publish_descriptor()
         await self._clear_module_programs()
         await self._publish_read()
+        # Not before this run has something to say: it would cover what an earlier run left in the broker.
+        writer = self.engine.boiler_writes
+        writer.publish_state, writer.publish_result = self.publish_boiler_state, self._boiler_result
+        if writer.has_state:
+            await self.publish_boiler_state(writer.state())
 
     async def _clear_module_programs(self) -> None:
         """Clear the retained weekly programs of a room unit where a heating module answers now, and those ebusd has with
@@ -513,6 +521,9 @@ class MqttBridge:
             if topic.startswith(parts_prefix):
                 await self._metadata_part(topic[len(parts_prefix):], raw_payload, retained)
                 return
+            if topic == self.topic(boiler_writes.STATE_TOPIC):
+                await self._retained_boiler_state(raw_payload, retained)
+                return
             if retained and await self._refuse_retained_command(topic, raw_payload):
                 return
             await self._dispatch(topic, raw_payload)
@@ -580,6 +591,19 @@ class MqttBridge:
         if "report" in payload:
             await self._start_report(payload)
             return
+        if "boiler_unblock" in payload:  # waits for a status of the boiler: the other commands do not
+            task = asyncio.create_task(self._bridge_config(payload), name="boiler unblock")
+            self._unblocks.add(task)
+            task.add_done_callback(self._unblock_done)
+            return
+        await self._bridge_config(payload)
+
+    def _unblock_done(self, task: asyncio.Task[None]) -> None:
+        self._unblocks.discard(task)
+        if not task.cancelled() and (err := task.exception()) is not None:
+            _LOGGER.warning("The answer to boiler_unblock was not published: %s: %s", type(err).__name__, err)
+
+    async def _bridge_config(self, payload: dict[str, Any]) -> None:
         res = await self.engine.handle_bridge_config(payload)
         await self.pub.publish(self.topic("bridge/result"), json.dumps(res, ensure_ascii=False), retain=False, qos=1)
         if "clock" in res:
@@ -587,6 +611,10 @@ class MqttBridge:
                 self.topic("bridge/journal"), json.dumps(res["clock"], ensure_ascii=False), retain=False, qos=1
             )
         await self.publish_bridge_info()
+        if "boiler_unblock" in res.get("changed", {}):
+            await self.publish_boiler_state(self.engine.boiler_writes.state())
+            for circuit in sorted({key.split("/")[0] for key in self.engine.boiler_writes.specs}):
+                await self.publish_circuit_state(circuit)  # read again before the block went
         for item in res.get("changed", {}).get("refreshed", []):
             message = self.engine.model.messages[item]
             # a slot or an entry is shown in its weekly program or fault memory, not in the state
@@ -635,6 +663,42 @@ class MqttBridge:
         if any_written:
             await self.publish_circuit_state(circuit)
             await self.publish_bridge_info()
+
+    async def publish_boiler_state(self, state: dict[str, Any]) -> None:
+        await self.pub.publish(self.topic(boiler_writes.STATE_TOPIC), json.dumps(state, ensure_ascii=False), retain=True, qos=1)
+
+    async def _boiler_result(self, circuit: str, result: dict[str, Any]) -> None:
+        await self._publish_command_result(circuit, result)
+        if result["status"] != "in_progress":
+            await self.publish_circuit_state(circuit)
+            await self.publish_bridge_info()
+
+    async def _retained_boiler_state(self, raw_payload: str | bytes, retained: bool) -> None:
+        """What the broker holds of a boiler write when the bridge subscribes. The bridge's own messages come back to it
+        unretained: they are left alone."""
+        if not retained or not raw_payload:
+            return
+        try:
+            payload = json.loads(raw_payload)
+        except ValueError:
+            payload = None
+        if self.engine.boiler_writes.take_retained(payload):
+            await self.publish_boiler_state(self.engine.boiler_writes.state())
+            await self.publish_bridge_info()
+
+    async def _handle_boiler_cmd(self, circuit: str, payload: dict[str, Any]) -> None:
+        """`<circuit>/boiler/set`: the checks that need no traffic are answered at once, the rest runs beside the command
+        loop for some three minutes and answers with the same `correlation_id`. The task belongs to the engine: it goes on
+        when the connection to the broker is lost."""
+        writer = self.engine.boiler_writes
+        checked = writer.request(circuit, payload)
+        if isinstance(checked, dict):
+            await self._publish_command_result(circuit, checked)
+        elif writer.task is not None and not writer.task.done():
+            busy = {"status": "refused", "reason": "boiler_write_running"}
+            await self._publish_command_result(circuit, {**writer.base(circuit, payload), **busy})
+        else:
+            writer.task = asyncio.create_task(writer.run(circuit, payload), name="boiler write")
 
     async def _handle_program_cmd(self, circuit: str, program_id: str, payload: dict[str, Any]) -> None:
         res = await self.engine.write_program(
@@ -688,6 +752,8 @@ class MqttBridge:
             len(parts) == 3 and parts[1] == "installer" and parts[2] == "set"
         ):
             await self._handle_setting_cmd(parts[0], "installer" if len(parts) == 3 else "user", payload)
+        elif len(parts) == 3 and parts[1] == "boiler" and parts[2] == "set":
+            await self._handle_boiler_cmd(parts[0], payload)
         elif len(parts) == 4 and parts[1] == "program" and parts[3] == "set":
             await self._handle_program_cmd(parts[0], parts[2], payload)
 
@@ -764,7 +830,13 @@ async def run_forever(config: Config) -> None:
                 bridge = MqttBridge(config, engine, _AiomqttAdapter(client))
                 bridge.transport_errors = (aiomqtt.MqttError,)
                 try:
+                    # not writable while the broker does not let the bridge read what an earlier run left of a boiler write
+                    state_topic = bridge.topic(boiler_writes.STATE_TOPIC)
+                    engine.boiler_writes.state_readable = False
                     for sub in bridge.subscriptions():
+                        if sub == state_topic:
+                            engine.boiler_writes.state_readable = not _refused(await client.subscribe(sub, qos=1))
+                            continue
                         if sub not in (bridge.topic("+/state"), bridge.topic(f"{metadata_parts.TOPIC}/+/+")):
                             await client.subscribe(sub, qos=1)
                             continue
@@ -794,6 +866,7 @@ async def run_forever(config: Config) -> None:
                         await _end(tasks)
                         if bridge._report_task is not None:  # after the command loop, which starts it
                             await _end({bridge._report_task})
+                        await _end(set(bridge._unblocks))
                     # None of the three ends by itself: whichever did, say so and start over on a new connection.
                     for task in done:
                         error = task.exception()
