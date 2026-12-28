@@ -86,6 +86,7 @@ counters are read once an hour, live values every 15 to 60 s.
 | `base_topic` | `weishaupt` | First level of every topic. |
 | `writes_enabled` | `false` | Start value of the user-level write switch: room and hot-water setpoints, holiday settings, weekly programs, from 0.16.0 the operating mode of the heating circuits (56 settings). |
 | `installer_writes_enabled` | `false` | Start value of the installer-level write switch (limits, legionella, cascade…, from 0.16.0 circuit type, inputs and outputs: 128 settings). Acts only with `writes_enabled` on; each command must also carry `"confirm": true`. A change at run time lasts until the next start (below). |
+| `boiler_writes_enabled` | `false` | **Not tried on a real boiler: read [Writing to a boiler](#writing-to-a-boiler) first.** Allows the write of one setting of one boiler, on top of the two switches above. |
 | `allow_stock_ebusd` | `false` | Only with `ebusd_external` and an official ebusd. No effect with the bundled one. |
 | `max_writes_per_hour` | `30` | Hourly write budget, 1 to 200. |
 | `clock_sync_enabled` | `false` | `true`: every 30 minutes (first time 30 minutes after the start) the bridge sets the date and time of the whole installation from the clock of Home Assistant's machine, at second 00 of a minute. It is a write: it also needs `writes_enabled`, and counts in the hourly budget. Sending was not checked on a bus in 0.1.4: watch the time on a room unit after the first one. Each attempt is on `weishaupt/bridge/journal` (`"kind": "clock"`). **Up to 0.1.3 this option stopped all reading: update before switching it on.** |
@@ -208,10 +209,27 @@ for example `08,18`. Empty the option to switch the check off.
 
 ## Writing, in short
 
-Off by default. The boiler automats are never written. Each write is checked against the range of
+Off by default. The boiler automats are not written, except one setting with an option of its own ([below](#writing-to-a-boiler)). Each write is checked against the range of
 the setting, read from the device before, written, and read back; at most `max_writes_per_hour`
 per hour. Do not write while the vendor's service tool is connected to the bus. The manual gives
 the topics, the payloads and how to restore a value.
+
+### Writing to a boiler
+
+From 0.17.0, one setting: the minimum pump speed (P42) of a gas boiler WTC-A with software 03.15, with `boiler_writes_enabled` in
+addition to the two other write switches. Every other boiler and setting stays read only.
+
+**Before you turn this on.** This write is not proven like the others. One owner of a WTC 25-A with this software reports writing P42 this
+way and reading it back; the raw answers were not given. Whether the boiler then renews the check byte of its stored settings
+was not seen on a real boiler, and the bridge wrote to a simulated boiler only. If the byte is not renewed, the boiler may lock with
+fault 51 (settings not valid), at once or at its next start: no heating and no hot water until its settings are entered
+again. Do it only when you can stand at the boiler, and note all its settings (P10 to P72) first.
+
+The bridge writes only while the burner is off, not during a hot-water charge nor beside a system manager, and checks the stored
+settings again after two minutes. If they are not right, it writes to no boiler any more and names the value to set: do not
+switch the boiler off, set that value at its panel, check that it runs, then confirm in *Settings → Repairs* (with the
+integration 2.19.0) or send `{"boiler_unblock": true}` on `weishaupt/bridge/config/set`. The block is kept in the add-on's
+data folder: it outlives a restart and a power cut, not the removal of the add-on.
 
 ## Definitions 3.2
 

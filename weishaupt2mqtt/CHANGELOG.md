@@ -4,6 +4,17 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.17.0
+
+The bridge 0.8.0 and the definitions 4.10.0. A first setting of a boiler can be written: the minimum pump speed (P42) of a gas
+boiler WTC-A with software 03.15. **Off by default**, with the new option `boiler_writes_enabled`.
+
+**What you have to do**: nothing, if you do not write to a boiler. If you want to, **read "Writing to a boiler" in the documentation first**:
+this write was not tried on a real boiler with this add-on, and the boiler may lock with fault 51 if it does not renew the check
+byte of its stored settings. To write it from Home Assistant, update the integration `ha-weishaupt` to 2.19.0.
+
+- **`ebusd_external`**: load the definitions 4.10.0 in that ebusd, and start it with `--accesslevel=install;boiler` to write that setting.
+
 ## 0.16.0
 
 The bridge 0.7.0 and the definitions 4.9.0. 97 more settings of the system manager, the heating modules and the room units

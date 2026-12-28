@@ -1,5 +1,5 @@
 name: Weishaupt2MQTT
-version: "0.16.0"
+version: "0.17.0"
 slug: weishaupt2mqtt
 description: All-in-one Weishaupt eBUS to functional MQTT bridge (bundles ebusd, definitions, and write guards)
 url: https://github.com/aghulas/weishaupt2mqtt
@@ -28,6 +28,7 @@ options:
   base_topic: "weishaupt"
   writes_enabled: false
   installer_writes_enabled: false
+  boiler_writes_enabled: false
   allow_stock_ebusd: false
   max_writes_per_hour: 30
   clock_sync_enabled: false
@@ -52,6 +53,7 @@ schema:
   base_topic: str
   writes_enabled: bool
   installer_writes_enabled: bool
+  boiler_writes_enabled: bool
   allow_stock_ebusd: bool
   max_writes_per_hour: "int(1,200)"
   clock_sync_enabled: bool

@@ -41,6 +41,9 @@ configuration:
   installer_writes_enabled:
     name: Installer-level writes at start
     description: "Start value of the installer-level write switch. Acts only with user-level writes on; each command must also carry confirm."
+  boiler_writes_enabled:
+    name: Writes to the boiler (not tried on a real one)
+    description: "Off unless you know the risk. One setting: the minimum pump speed (P42) of a gas boiler WTC-A with software 03.15. One owner reports that this write works; whether the boiler renews the check byte of its stored settings was not seen, and this bridge wrote to a simulated boiler only. If not, the boiler may lock with fault 51 (settings not valid), at once or at its next start: no heating, no hot water. Note all its settings (P10 to P72) first and stay at the boiler. Needs the two write switches above too."
   allow_stock_ebusd:
     name: Allow an official ebusd
     description: "Only with an external ebusd that is an official build. No effect with the bundled one."
