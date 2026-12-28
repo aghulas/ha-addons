@@ -232,6 +232,9 @@ switch the boiler off, set that value at its panel, check that it runs, then con
 integration 2.19.0) or send `{"boiler_unblock": true}` on `weishaupt/bridge/config/set`. The block is kept in the add-on's
 data folder: it outlives a restart and a power cut, not the removal of the add-on.
 
+A fault that shows up only after this check, at the next start of the boiler for example, is not seen, and blocks nothing: watch the
+boiler through its next start.
+
 ## Definitions 3.2
 
 The definitions 3.2 rename two values of the oil boiler WTC-OB: the system pressure of its info

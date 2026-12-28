@@ -23,6 +23,8 @@ byte of its stored settings. To write it from Home Assistant, update the integra
   manager. It reads the stored settings and their check byte before, and two minutes after.
 - If something does not fit, if the boiler reports a fault meanwhile or sends no status any more, the bridge writes to no boiler any
   more, also after a restart or a power cut, and names the value to set at the panel.
+- **Limit**: a fault that shows up only after this check, at the next start of the boiler for example, is not seen. Watch the boiler
+  through its next start.
 - All other boilers and settings stay read only.
 
 **From the definitions 4.9.1 to 4.9.3**
@@ -34,7 +36,7 @@ byte of its stored settings. To write it from Home Assistant, update the integra
 
 Also in this version:
 
-- Definitions 4.10.0 in place of 4.9.0, checked by SHA-256 against the release's `sha256sums-4.10.0.txt` (archive `7f29a591…`,
+- Definitions 4.10.0 in place of 4.9.0, checked by SHA-256 against the release's `sha256sums-4.10.0.txt` (archive `ce898856…`,
   metadata `57f176e7…`). Nothing public is removed or renamed. 1035 hypotheses are behind `experimental_reads` (1050 before).
 - Bridge 0.8.0 in place of 0.7.0; its [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md) has the details.
 - ebusd `v26.1-weishaupt.3` unchanged.
