@@ -43,7 +43,7 @@ configuration:
     description: "Valeur de départ de l'interrupteur d'écriture installateur. N'agit qu'avec les écritures utilisateur actives ; chaque commande doit aussi porter confirm."
   boiler_writes_enabled:
     name: Écritures vers la chaudière (pas essayées sur une vraie)
-    description: "À laisser coupé si vous ne connaissez pas le risque. Un seul réglage : la vitesse mini de la pompe (P42) d'une chaudière gaz WTC-A au logiciel 03.15. Un propriétaire rapporte que cette écriture fonctionne ; personne n'a vu si la chaudière renouvelle l'octet de contrôle de ses réglages, et ce pont n'a écrit que vers une chaudière simulée. Sinon, elle peut se bloquer en défaut 51 (réglages non valides), tout de suite ou au prochain démarrage : ni chauffage, ni eau chaude. Notez d'abord tous ses réglages (P10 à P72) et restez près d'elle. Demande aussi les deux interrupteurs ci-dessus."
+    description: "À laisser coupé si vous ne connaissez pas le risque. Un seul réglage : la vitesse mini de la pompe (P42) d'une chaudière gaz WTC-A au logiciel 03.15. Un propriétaire rapporte l'avoir écrite et relue ; personne n'a vu si la chaudière renouvelle l'octet de contrôle de ses réglages, et ce pont n'a écrit que vers une chaudière simulée. Sinon, elle peut se bloquer en défaut 51 (réglages non valides), tout de suite ou au prochain démarrage : ni chauffage, ni eau chaude. Notez d'abord tous ses réglages (P10 à P72) et restez près d'elle. Demande aussi les deux interrupteurs ci-dessus."
   allow_stock_ebusd:
     name: Accepter un ebusd officiel
     description: "Seulement avec un ebusd externe de version officielle. Sans effet avec l'ebusd intégré."
