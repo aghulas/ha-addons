@@ -225,8 +225,9 @@ was not seen on a real boiler, and the bridge wrote to a simulated boiler only. 
 fault 51 (settings not valid), at once or at its next start: no heating and no hot water until its settings are entered
 again. Do it only when you can stand at the boiler, and note all its settings (P10 to P72) first.
 
-The bridge writes only while the burner is off, not during a hot-water charge nor beside a system manager, and checks the stored
-settings again after two minutes. If they are not right, it writes to no boiler any more and names the value to set: do not
+The bridge writes only while the burner is off and the boiler reports no fault, not during a hot-water charge nor beside a system
+manager, and checks the stored settings again after two minutes. If they are not right, if the boiler reports a fault meanwhile
+or sends no status any more, it writes to no boiler any more and names the value to set: do not
 switch the boiler off, set that value at its panel, check that it runs, then confirm in *Settings → Repairs* (with the
 integration 2.19.0) or send `{"boiler_unblock": true}` on `weishaupt/bridge/config/set`. The block is kept in the add-on's
 data folder: it outlives a restart and a power cut, not the removal of the add-on.
