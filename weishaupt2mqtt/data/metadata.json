@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "definitions": {
-  "version": "4.10.0",
-  "commit": "484f886",
+  "version": "4.10.1",
+  "commit": "54fa4b0",
   "messages": 3614,
   "csv_lines": 4081,
   "loaded_by_ebusd": 4152,
-  "sidecar_sha256": "9aa22a6f70c28880ec9eaa0b21180e37688f7a632171b4b96dfa1ca6d5c8fc0e"
+  "sidecar_sha256": "92a6e6ca21be6a52f22cec173bfe854de92a666d66fcdd640f711794b9357a34"
  },
  "languages": [
   "en",
@@ -102148,7 +102148,8 @@
    "poll": "cyclic",
    "poll_basis": "default",
    "evidence": [
-    "wtc-ob-third-party-reads"
+    "wtc-ob-third-party-reads",
+    "wtc-ob-20a-25a-owner-report"
    ],
    "fields": [
     {
@@ -102163,7 +102164,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -40.0
     }
    ]
   },
@@ -104862,7 +104864,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -105422,7 +105425,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -105982,7 +105986,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -106542,7 +106547,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -107102,7 +107108,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -107662,7 +107669,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -108222,7 +108230,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -108782,7 +108791,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -109342,7 +109352,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -109902,7 +109913,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -110462,7 +110474,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -111022,7 +111035,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -111582,7 +111596,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -112142,7 +112157,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -112702,7 +112718,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -113262,7 +113279,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -180564,7 +180582,8 @@
    "poll": "cyclic",
    "poll_basis": "default",
    "evidence": [
-    "wtc-ob-third-party-reads"
+    "wtc-ob-third-party-reads",
+    "wtc-ob-20a-25a-owner-report"
    ],
    "fields": [
     {
@@ -180579,7 +180598,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -40.0
     }
    ]
   },
@@ -183277,7 +183297,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -183837,7 +183858,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -184397,7 +184419,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -184957,7 +184980,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -185517,7 +185541,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -186077,7 +186102,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -186637,7 +186663,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -187197,7 +187224,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -187757,7 +187785,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -188317,7 +188346,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -188877,7 +188907,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -189437,7 +189468,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -189997,7 +190029,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -190557,7 +190590,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -191117,7 +191151,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -191677,7 +191712,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -199037,6 +199073,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "larger-cascades"
    ],
    "fields": [
@@ -199052,7 +199089,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -199133,6 +199171,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "larger-cascades"
    ],
    "fields": [
@@ -199148,7 +199187,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -219154,6 +219194,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "larger-cascades"
    ],
    "fields": [
@@ -219169,7 +219210,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -219250,6 +219292,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "larger-cascades"
    ],
    "fields": [
@@ -219265,7 +219308,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -239893,6 +239937,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "vendor-codes"
    ],
    "vendor_codes": [
@@ -239915,7 +239960,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -240003,6 +240049,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "vendor-codes"
    ],
    "vendor_codes": [
@@ -240025,7 +240072,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -335368,7 +335416,8 @@
    "poll": "cyclic",
    "poll_basis": "default",
    "evidence": [
-    "wtc-ob-third-party-reads"
+    "wtc-ob-third-party-reads",
+    "wtc-ob-20a-25a-owner-report"
    ],
    "fields": [
     {
@@ -335383,7 +335432,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -40.0
     }
    ]
   },
@@ -338081,7 +338131,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -338641,7 +338692,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -339201,7 +339253,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -339761,7 +339814,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -340321,7 +340375,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -340881,7 +340936,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -341441,7 +341497,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -342001,7 +342058,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -342561,7 +342619,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -343121,7 +343180,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -343681,7 +343741,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -344241,7 +344302,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -344801,7 +344863,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -345361,7 +345424,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -345921,7 +345985,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -346481,7 +346546,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -353841,6 +353907,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "larger-cascades"
    ],
    "fields": [
@@ -353856,7 +353923,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -353937,6 +354005,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "larger-cascades"
    ],
    "fields": [
@@ -353952,7 +354021,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -411674,6 +411744,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "vendor-codes"
    ],
    "vendor_codes": [
@@ -411696,7 +411767,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -411784,6 +411856,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "vendor-codes"
    ],
    "vendor_codes": [
@@ -411806,7 +411879,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -491518,7 +491592,8 @@
    "poll": "cyclic",
    "poll_basis": "default",
    "evidence": [
-    "wtc-ob-third-party-reads"
+    "wtc-ob-third-party-reads",
+    "wtc-ob-20a-25a-owner-report"
    ],
    "fields": [
     {
@@ -491533,7 +491608,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -40.0
     }
    ]
   },
@@ -494231,7 +494307,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -494791,7 +494868,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -495351,7 +495429,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -495911,7 +495990,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -496471,7 +496551,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -497031,7 +497112,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -497591,7 +497673,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -498151,7 +498234,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -498711,7 +498795,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -499271,7 +499356,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -499831,7 +499917,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -500391,7 +500478,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -500951,7 +501039,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -501511,7 +501600,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -502071,7 +502161,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -502631,7 +502722,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -509991,6 +510083,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "larger-cascades"
    ],
    "fields": [
@@ -510006,7 +510099,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -510087,6 +510181,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "larger-cascades"
    ],
    "fields": [
@@ -510102,7 +510197,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -530401,6 +530497,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "vendor-codes"
    ],
    "vendor_codes": [
@@ -530423,7 +530520,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -530511,6 +530609,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "vendor-codes"
    ],
    "vendor_codes": [
@@ -530533,7 +530632,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -601547,7 +601647,8 @@
    "poll": "cyclic",
    "poll_basis": "default",
    "evidence": [
-    "wtc-ob-third-party-reads"
+    "wtc-ob-third-party-reads",
+    "wtc-ob-20a-25a-owner-report"
    ],
    "fields": [
     {
@@ -601562,7 +601663,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -40.0
     }
    ]
   },
@@ -604260,7 +604362,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -604820,7 +604923,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -605380,7 +605484,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -605940,7 +606045,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -606500,7 +606606,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -607060,7 +607167,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -607620,7 +607728,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -608180,7 +608289,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -608740,7 +608850,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -609300,7 +609411,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -609860,7 +609972,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -610420,7 +610533,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -610980,7 +611094,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -611540,7 +611655,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -612100,7 +612216,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -612660,7 +612777,8 @@
       "pl": "Temperatura CWU (i34)",
       "it": "Temperatura ACS (i34)"
      },
-     "kind": "diagnostic"
+     "kind": "diagnostic",
+     "absent_below": -39.0
     },
     {
      "name": "combustionairtemp",
@@ -620020,6 +620138,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "larger-cascades"
    ],
    "fields": [
@@ -620035,7 +620154,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },
@@ -620116,6 +620236,7 @@
    "poll_basis": "default",
    "evidence": [
     "room-units-reads",
+    "wtc-ob-20a-25a-owner-report",
     "larger-cascades"
    ],
    "fields": [
@@ -620131,7 +620252,8 @@
       "nl": "temperatuur",
       "pl": "temperatura",
       "it": "temperatura"
-     }
+     },
+     "absent": -100.0
     }
    ]
   },

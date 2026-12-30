@@ -4,6 +4,28 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.17.2
+
+The bridge 0.8.2 and the definitions 4.10.1: a missing sensor is published as `null`, no longer as a temperature, and the clock can be set
+on an installation without a system manager. Both found by [raedically](https://github.com/raedically).
+
+**What you have to do**: nothing, unless an automation of yours compares one of the values below with -100 or -40: it gets `null` now.
+If `clock_sync_enabled` and `writes_enabled` are on and a room unit is your clock master, the bridge now does set the clock: make sure
+that the time and time zone of Home Assistant's machine are right.
+
+- `RoomTemp` and `OutsideTemp` of the room units: `null` for -100.0.
+- `DHWTemp` of an oil boiler WTC-OB: `null` for -40.0; the hot-water temperature in its fault history: `null` for -60, -50 and -40.
+- The clock of an installation without a system manager, where the room unit (WCM-FS) sends the time without a second: the bridge answered
+  `clock_unknown` each time (bridge 0.8.1).
+- No setting is opened or closed, no topic and no option changes.
+
+Also in this version:
+
+- Definitions 4.10.1 in place of 4.10.0, checked by SHA-256 against the release's `sha256sums-4.10.1.txt` (archive `b654d35f…`,
+  metadata `3d604272…`). The files ebusd loads are those of 4.10.0.
+- Bridge 0.8.2 in place of 0.8.0; its [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md) has the details.
+- ebusd `v26.1-weishaupt.3` unchanged.
+
 ## 0.17.1
 
 A new icon and banner, with the Weishaupt wordmark, of the same family as the icon of the integration `ha-weishaupt` 2.20.1; until now the
