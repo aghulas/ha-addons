@@ -14,7 +14,8 @@ One container holds everything:
   and their metadata (labels, ranges, write conditions);
 - the **bridge** itself (Python), with the write guards.
 
-Unofficial: not made or endorsed by Weishaupt, Kromschröder or the ebusd project. MQTT topics and
+Unofficial: not made or endorsed by Weishaupt, Kromschröder or the ebusd project. The Weishaupt name and
+logo are trademarks of their owner, used here only to say which heating systems the app is for. MQTT topics and
 payloads are specified in [docs/mqtt-contract.md](docs/mqtt-contract.md).
 
 **What it is not.** It does not create Home Assistant entities by itself (no MQTT discovery): the

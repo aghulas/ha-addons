@@ -4,6 +4,12 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 0.17.1
+
+A new icon and banner, with the Weishaupt wordmark, of the same family as the icon of the integration `ha-weishaupt` 2.20.1; until now the
+app showed the logo of ebusd. The app stays unofficial: not made or endorsed by Weishaupt. The bridge 0.8.0 and the definitions 4.10.0 do
+not change, and nothing has to be done.
+
 ## 0.17.0
 
 The bridge 0.8.0 and the definitions 4.10.0. A first setting of a boiler can be written: the minimum pump speed (P42) of a gas
