@@ -330,7 +330,8 @@ class AccessLevels(unittest.TestCase):
 
     def run_bash(self, body, **env):
         script = "set -euo pipefail\n" + level_functions() + "\n" + body + "\n"
-        full_env = dict(os.environ, EXPERIMENTAL_READS="false", EBUSD_EXTERNAL="false", METADATA_FILE="/nonexistent")
+        full_env = dict(os.environ, EXPERIMENTAL_READS="false", BOILER_WRITES_ENABLED="false",
+                        EBUSD_EXTERNAL="false", METADATA_FILE="/nonexistent")
         full_env.update(env)
         p = subprocess.run([BASH, "-c", script], env=full_env, capture_output=True, text=True, timeout=20)
         self.assertEqual(p.returncode, 0, p.stderr)
@@ -348,6 +349,7 @@ class AccessLevels(unittest.TestCase):
     def test_install_always(self):
         self.assertEqual(self.run_bash("ebusd_access_level"), "install\n")
         self.assertEqual(self.run_bash("ebusd_access_level", EXPERIMENTAL_READS="true"), "install;NOT_YET_CONFIRMED\n")
+        self.assertEqual(self.run_bash("ebusd_access_level", BOILER_WRITES_ENABLED="true"), "install;boiler\n")
         self.assertEqual(self.run_bash("experimental_reads_note"), "")
 
     def test_note_with_and_without_hypotheses(self):
