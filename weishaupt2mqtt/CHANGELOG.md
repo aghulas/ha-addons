@@ -4,6 +4,32 @@ Changes of the add-on itself. The bridge has its own
 [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md); the definitions,
 their [release notes](https://github.com/aghulas/ebusd-configuration/releases).
 
+## 2027.1.0
+
+The bridge 2027.1.0 and the definitions 4.11.0. A room unit that has no outside temperature for a moment no longer has -100 and wrong
+setpoints published as measurements, and a few more values are read.
+
+The number is now the year, the month and a counter, as Home Assistant's, and the same as the bridge's. It follows 0.17.2.
+
+**What you have to do**: nothing, unless an automation of yours compares `OutsideWeightedTemp` with -100: it gets `null` now. If you have a
+solar controller WCM-SOL and wrote a setting under `ka`: check it at the controller, that setting is not its own.
+
+- `OutsideWeightedTemp` of the room units: `null` for -100.0, as `OutsideTemp` since 0.17.2.
+- A room unit that has no outside temperature when the bridge starts: its live values are held back for up to three minutes, also right after
+  a start of the add-on.
+- Gas boilers WTC-GB: `OutsideSensorConfigured` (P10). Gas boiler WTC-A 03.15: `Counters`, the burner hours and starts since a reset. Gas
+  boiler WTC-A 02.16: ten more readings. Oil boiler WTC-OB: the parameters A17 to A43 have a label that says what they are.
+- Solar controller WCM-SOL (software 42.41): a circuit of its own, `wcmsol`, no longer taken for a system manager. Run on a simulated bus only.
+- With `experimental_reads` only: `AutomatEventCounters` of a WTC-A 12.00 or 02.16 is now `Counters`.
+- No setting is opened or closed, and no option changes.
+
+Also in this version:
+
+- Definitions 4.11.0 in place of 4.10.1, checked by SHA-256 against the release's `sha256sums-4.11.0.txt` (archive `69d358cb…`,
+  metadata `1e6900c3…`).
+- Bridge 2027.1.0 in place of 0.8.2; its [changelog](https://github.com/aghulas/weishaupt2mqtt/blob/main/CHANGELOG.md) has the details.
+- ebusd `v26.1-weishaupt.3` unchanged.
+
 ## 0.17.2
 
 The bridge 0.8.2 and the definitions 4.10.1: a missing sensor is published as `null`, no longer as a temperature, and the clock can be set

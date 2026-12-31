@@ -2,7 +2,7 @@
 
 This add-on reads a Weishaupt WTC / Kromschröder WCM heating system over eBUS and publishes it on
 MQTT under `weishaupt/…`. It bundles ebusd (the build `v26.1-weishaupt.3`, not reachable from
-outside the add-on), the Weishaupt definitions `weishaupt-4.10.1` (0.6.1 to 0.6.3 also bundled a pre-release of them
+outside the add-on), the Weishaupt definitions `weishaupt-4.11.0` (0.6.1 to 0.6.3 also bundled a pre-release of them
 for the option `definitions_preview`; 0.7.0 and later bundle none) and the bridge
 [weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt), whose README is the full manual:
 topics, writing, undoing, limits. This page covers the add-on only.
@@ -26,7 +26,7 @@ a bus.
   add-on bundles the definitions 3.x, which versions before 2.0.0 do not read; versions before
   1.5.0 cannot create their entry with this add-on alone either. An existing entry is switched
   from its *⋮ → Reconfigure* menu. From 0.4.0 the add-on bundles the definitions 3.2 (3.2.3 from
-  0.4.1; 3.3.0 from 0.4.2; 3.4.0 from 0.4.3; 3.5.0 from 0.4.4; 3.7.0 from 0.4.5; 3.8.0 from 0.5.1; 3.9.0 from 0.5.2; 4.0.0 from 0.7.0; 4.1.0 from 0.8.0; 4.2.0 from 0.9.0; 4.3.0 from 0.10.0; 4.4.0 from 0.11.0; 4.5.0 from 0.12.0; 4.6.0 from 0.13.0; 4.7.0 from 0.14.0; 4.7.1 from 0.14.2; 4.8.0 from 0.15.0; 4.9.0 from 0.16.0; 4.10.0 from 0.17.0; 4.10.1 from 0.17.2): update it before the integration 2.3.0, or together (see [Definitions 3.2](#definitions-32));
+  0.4.1; 3.3.0 from 0.4.2; 3.4.0 from 0.4.3; 3.5.0 from 0.4.4; 3.7.0 from 0.4.5; 3.8.0 from 0.5.1; 3.9.0 from 0.5.2; 4.0.0 from 0.7.0; 4.1.0 from 0.8.0; 4.2.0 from 0.9.0; 4.3.0 from 0.10.0; 4.4.0 from 0.11.0; 4.5.0 from 0.12.0; 4.6.0 from 0.13.0; 4.7.0 from 0.14.0; 4.7.1 from 0.14.2; 4.8.0 from 0.15.0; 4.9.0 from 0.16.0; 4.10.0 from 0.17.0; 4.10.1 from 0.17.2; 4.11.0 from 2027.1.0): update it before the integration 2.3.0, or together (see [Definitions 3.2](#definitions-32));
   for the definitions 3.3.0, the integration 2.3.2; for 3.4.0, 2.4.0; for 3.5.0, 2.4.1; for 3.7.0, 3.8.0 and 3.9.0, 2.5.0; for 4.0.0 and 4.1.0, 2.7.0; for 4.2.0, 2.8.0, for 4.3.0, 2.9.0, for 4.4.0, 2.10.0, for 4.5.0, 2.11.0, for 4.6.0, 2.12.0, for 4.7.0, 2.13.0, for 4.7.1, 2.14.0, for 4.8.0, 2.16.0 to see their new values, for 4.9.0, 2.17.0 and for 4.10.0, 2.19.0 to change its new settings (2.6.0 and
   earlier refuse definitions 4.x: update the integration together with the add-on 0.7.0).
 
@@ -44,7 +44,7 @@ a bus.
    Supervisor token detected, checking for MQTT service...
    Waiting for internal ebusd on 127.0.0.1:8888...
    Address 08: definitions loaded, no scan needed.
-   … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 4.10.1, circuits=[…], checksum=present
+   … INFO weishaupt2mqtt.bridge: Connected to ebusd (26.1.p20261120), definitions 4.11.0, circuits=[…], checksum=present
    ```
 
    `circuits=` lists the device codes found (`bc1`, `bc2`, `ka`, `em1`–`em3`, `fs1`–`fs3`, from 0.12.0 `fs4`, from 0.14.0 `fs5`–`fs8` and `bc5`; `ob` in
@@ -456,3 +456,10 @@ ebusd too.
 The add-on 0.17.2 bundles the release 4.10.1 and the bridge 0.8.2. A missing sensor is `null`, no longer a temperature, in four more
 readings: `RoomTemp` and `OutsideTemp` of the room units (-100.0 before), `DHWTemp` of an oil boiler (-40.0 before) and the hot-water
 temperature in its fault history. With `ebusd_external`, nothing has to be loaded: the files for ebusd are those of 4.10.0.
+
+The add-on 2027.1.0 bundles the release 4.11.0 and the bridge 2027.1.0; it follows 0.17.2, and the add-on and the bridge have the same
+number from here on. `OutsideWeightedTemp` of the room units is `null` for -100.0, and a room unit that has no outside temperature when the
+bridge starts is held back for up to three minutes. More readings, none of them written: the outside sensor setting of a WTC-GB
+(`OutsideSensorConfigured`, P10), the burner hours and starts since a reset of a WTC-A 03.15 (`Counters`), ten values of a WTC-A 02.16. A
+solar controller WCM-SOL (software 42.41) has a circuit of its own, `wcmsol`; before, it was taken for a system manager. With
+`ebusd_external`, load 4.11.0 in that ebusd too: the new readings are missing until then.

@@ -45,6 +45,7 @@ from .model import (
     ACCEPTED_DEFINITIONS,
     MODULE_ANSWERS,
     NEEDS_DEVICE_AT,
+    NO_OUTSIDE,
     Group,
     Hypothesis,
     Message,
@@ -89,7 +90,6 @@ SETTLE = 180.0
 # (measured 2026-12-26), the longest gap on record between two statuses of a boiler being 6 minutes.
 SILENT_AFTER = 900.0
 _LOAD = re.compile(r"(/Boiler\d+)Power$")
-NO_OUTSIDE = -100.0  # what a room unit answers for the outside temperature while it has none
 # Seconds after which a boiler identified without a file is named, when ebusd still has none for it: it identifies a
 # device before it loads its file. While ebusd says its scan is running, up to `NO_FILE_AT_MOST`.
 NO_FILE_AFTER = 10.0
@@ -226,7 +226,8 @@ class WeishauptEngine:
         self._heard: dict[str, _Heard] = {}  # passive message -> when ebusd last received it
         self._heard_taken = 0.0  # when ebusd was last asked for that (monotonic)
         self._starting_since: dict[str, float] = {}  # what `_starting` holds back, and since when
-        self._outside_seen: set[str] = set()  # the room units that have answered an outside temperature
+        # the room units that have answered an outside temperature, in this run or in an earlier one (`take_retained_state`)
+        self._outside_seen: set[str] = set()
         self._outside_back: set[str] = set()  # of those held back, the ones that answered one again in the last pass
         # what changed in a pass ebusd's loss cut short, named by the next pass that reads it: circuits,
         # `<circuit>/<program>`, `<circuit>/faults`
@@ -382,7 +383,7 @@ class WeishauptEngine:
         listed = discovery.listed_circuits(self.model, self.info)
         for circuit in listed:
             if circuit not in self.present_circuits and (
-                circuit == "broadcast" or await discovery.circuit_readable(self.client, circuit)
+                circuit == "broadcast" or await discovery.circuit_readable(self.client, circuit, self.model)
             ):
                 self.present_circuits.append(circuit)
                 self._new_circuits.append(circuit)
@@ -855,7 +856,7 @@ class WeishauptEngine:
         left = {key.split("/", 1)[0] for key in self.unread | self._unreported}
         try:
             return [circuit for circuit in self._of_present(sorted(left))
-                    if circuit == "broadcast" or await discovery.circuit_readable(self.client, circuit)]
+                    if circuit == "broadcast" or await discovery.circuit_readable(self.client, circuit, self.model)]
         except EbusdConnectionError as err:
             _LOGGER.warning("ebusd does not answer: %s", err)
             self.ebusd_reachable = False
@@ -882,7 +883,7 @@ class WeishauptEngine:
                 return await self.client.read(circuit, name, max_age=max_age)
             except EbusdNotFound as err:
                 if (full and circuit != "broadcast" and circuit in self.present_circuits
-                        and not await discovery.circuit_readable(self.client, circuit)):
+                        and not await discovery.circuit_readable(self.client, circuit, self.model)):
                     raise EbusdNotLoaded(str(err)) from err
                 raise
         except EbusdConnectionError:
@@ -977,6 +978,13 @@ class WeishauptEngine:
     @staticmethod
     def _outside_known(value: Any) -> bool:
         return isinstance(value, (int, float)) and value > NO_OUTSIDE
+
+    def take_retained_state(self, circuit: str, state: dict[str, Any]) -> None:
+        """What the broker kept of `<circuit>/state` from an earlier run: a room unit that had an outside temperature there
+        has a sensor. Without this a unit that has none when the bridge starts would pass for one that never had any, and
+        its first answers (-100.0 outside, setpoints of 0 or 45 °C) would be published."""
+        if circuit in self._room_units and self._outside_known(state.get("OutsideTemp")):
+            self._outside_seen.add(circuit)
 
     def _unit_held(self, circuit: str, read: dict[str, Any]) -> bool:
         """Whether the live values a pass `read` of a room unit are held back. A unit that had an outside temperature
